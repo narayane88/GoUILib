@@ -137,6 +137,10 @@ func PasswordInput(p InputProps) core.Node {
 		if p.ID == "" {
 			p.ID = "password-input"
 		}
+		sz := p.Size
+		if sz == "" {
+			sz = core.SizeMD
+		}
 		showLabel := ctx.T("form.showPassword", "Show password")
 		inpAttrs := core.MergeAttrs(core.Attrs{
 			"id":          p.ID,
@@ -147,18 +151,29 @@ func PasswordInput(p InputProps) core.Node {
 			"class":       "ui-input",
 		}, p.Attrs)
 		inpAttrs.SetBool("disabled", p.Disabled)
+		inpAttrs.SetBool("readonly", p.ReadOnly)
 		inpAttrs.SetBool("required", p.Required)
-		return core.H("div", core.Attrs{"class": core.Classes("ui-input-wrap ui-input-md", p.Class)},
-			core.H("span", core.Attrs{"class": "ui-input-icon-left"}, icons.Render(icons.Lock, icons.Options{Size: core.SizeSM})),
+		if p.Invalid {
+			inpAttrs["aria-invalid"] = "true"
+		}
+		wrapCls := core.Classes("ui-input-wrap", "ui-input-"+string(sz), p.Class)
+		if p.Invalid {
+			wrapCls = core.Classes(wrapCls, "is-invalid")
+		}
+		if p.Disabled {
+			wrapCls = core.Classes(wrapCls, "is-disabled")
+		}
+		return core.H("div", core.Attrs{"class": wrapCls},
+			core.H("span", core.Attrs{"class": "ui-input-icon-left", "aria-hidden": "true"}, icons.Render(icons.Lock, icons.Options{Size: core.SizeSM})),
 			core.H("input", inpAttrs),
 			core.H("button", core.Attrs{
-				"type":                 "button",
-				"class":                "ui-input-action",
-				"data-ui-toggle-pw":    p.ID,
-				"data-label-show":      showLabel,
-				"data-label-hide":      ctx.T("form.hidePassword", "Hide password"),
-				"aria-label":           showLabel,
-				"aria-pressed":         "false",
+				"type":              "button",
+				"class":             "ui-input-action",
+				"data-ui-toggle-pw": p.ID,
+				"data-label-show":   showLabel,
+				"data-label-hide":   ctx.T("form.hidePassword", "Hide password"),
+				"aria-label":        showLabel,
+				"aria-pressed":      "false",
 			},
 				core.H("span", core.Attrs{"class": "pw-show"}, icons.Render(icons.Eye, icons.Options{Size: core.SizeSM})),
 				core.H("span", core.Attrs{"class": "pw-hide", "hidden": core.BoolAttrValue}, icons.Render(icons.EyeOff, icons.Options{Size: core.SizeSM})),

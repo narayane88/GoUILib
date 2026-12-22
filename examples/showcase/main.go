@@ -202,7 +202,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 					buttons.Icon(icons.Heart, "Like", buttons.WithTone(core.ToneDanger), buttons.WithVariant(buttons.VariantSoft), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Bell, "Notifications", buttons.WithTone(core.ToneWarning), buttons.WithVariant(buttons.VariantSolid), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Settings, ctx.T("nav.settings", "Settings"), buttons.WithVariant(buttons.VariantGhost)),
-					buttons.Copy("", "go get github.com/narayane88/GoUILib@v1.0.1"),
+					buttons.Copy("", "go get github.com/narayane88/GoUILib@v1.1.0"),
 					buttons.ToggleButton(t3(ctx, "Bookmark", "बुकमार्क", "बुकमार्क"), icons.Bookmark, false),
 					buttons.UploadButton("demo-upload", "files", "", "image/*,.pdf", true),
 				),

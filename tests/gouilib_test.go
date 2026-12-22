@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/narayane88/GoUILib/assets"
 	"github.com/narayane88/GoUILib/components/buttons"
 	"github.com/narayane88/GoUILib/components/composite"
 	"github.com/narayane88/GoUILib/components/data"
@@ -181,5 +182,19 @@ func TestSecurityAndComponents(t *testing.T) {
 	resp := w.Body.String()
 	if !strings.Contains(resp, `lang="mr"`) || !strings.Contains(resp, `data-theme="nord"`) || !strings.Contains(resp, "जतन करा") {
 		t.Fatalf("SSR response missing expected theme/lang/translation attributes")
+	}
+
+	// Verify inner inputs suppress global :focus-visible outline/shadow so icons aren't overlapped
+	if !strings.Contains(assets.BaseCSS, ".ui-input:focus, .ui-input:focus-visible { outline: none; box-shadow: none; }") {
+		t.Fatalf("missing focus-visible reset on .ui-input")
+	}
+	if !strings.Contains(assets.BaseCSS, ".ui-stepper-field:focus, .ui-stepper-field:focus-visible { outline: none; box-shadow: none; }") {
+		t.Fatalf("missing focus-visible reset on .ui-stepper-field")
+	}
+
+	// Verify PasswordInput honors Size, Invalid, Disabled
+	pwHTML := forms.PasswordInput(forms.InputProps{ID: "pw-err", Size: core.SizeLG, Invalid: true, Disabled: true}).Render(ctx)
+	if !strings.Contains(pwHTML, "ui-input-lg") || !strings.Contains(pwHTML, "is-invalid") || !strings.Contains(pwHTML, "is-disabled") || !strings.Contains(pwHTML, `aria-invalid="true"`) {
+		t.Fatalf("PasswordInput did not propagate Size/Invalid/Disabled: %s", pwHTML)
 	}
 }

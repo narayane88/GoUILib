@@ -11,7 +11,7 @@ A rich, zero-dependency **Web + Desktop Go UI library** with:
 ## Installation
 
 ```bash
-go get github.com/narayane88/GoUILib@v1.0.1
+go get github.com/narayane88/GoUILib@v1.1.0
 ```
 
 Requires Go `1.26+`. Zero external dependencies — no vendoring or `replace` directive needed.
@@ -39,4 +39,4 @@ go vet ./... && go test -v ./...
 See [AI_USAGE.md](AI_USAGE.md) for a concise, copy-paste-ready package map, minimal Web/Desktop templates, data-attribute runtime reference, and rules for AI coding assistants generating GoUILib UIs.
 
 ## Release Notes
-See [CHANGELOG.md](CHANGELOG.md) for release history (`v1.0.1`).
+See [CHANGELOG.md](CHANGELOG.md) for release history (`v1.1.0`).

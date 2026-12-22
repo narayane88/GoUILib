@@ -2,6 +2,16 @@
 
 All notable changes to GoUILib are documented in this file.
 
+## [v1.1.0] - 2026-12-22
+
+### Fixed
+- **Clean Focus Ring on Icon/Addon Inputs**: Suppressed the global `:focus-visible` outline and `box-shadow` on `.ui-input`, `.ui-textarea`, `.ui-select`, `.ui-stepper-field`, `.ui-otp-box`, and `.ui-picker-select` so the focus ring wraps cleanly around `.ui-input-wrap` / `.ui-number-input` without cutting a vertical blue bar across the left lock/search icon.
+- **`PasswordInput` Prop Parity**: `forms.PasswordInput` now honors `Size`, `Invalid` (`aria-invalid="true"` + `.is-invalid`), `Disabled` (`.is-disabled`), and `ReadOnly`, matching `forms.TextInput`, and marks the decorative left lock icon `aria-hidden="true"`.
+
+### Improved
+- Input prefix/suffix icons (`.ui-input-icon-left`, `.ui-input-icon-right`) now transition smoothly to `var(--ui-primary)` when their input container is focused.
+- Added focus-ring and `PasswordInput` regression tests in `tests/gouilib_test.go`.
+
 ## [v1.0.1] - 2026-12-22
 
 ### Changed

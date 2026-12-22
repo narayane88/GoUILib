@@ -6,7 +6,7 @@ Use this document as context when asking an AI coding assistant to build Web or 
 
 ## 1. Library Overview & Stack
 - **Language / Runtime**: Pure Go `1.26`, **zero external dependencies** (standard library only).
-- **Module Path**: `github.com/narayane88/GoUILib` (install directly with `go get github.com/narayane88/GoUILib@v1.0.1`).
+- **Module Path**: `github.com/narayane88/GoUILib` (install directly with `go get github.com/narayane88/GoUILib@v1.1.0`).
 - **Targets**:
   - `github.com/narayane88/GoUILib/render/web` — standard `net/http` SSR renderer (`http.HandlerFunc`)
   - `github.com/narayane88/GoUILib/render/desktop` — standalone native app window launcher (Edge/Chrome `--app` mode, zero CGo) with `/__goui/action` JSON IPC bridge

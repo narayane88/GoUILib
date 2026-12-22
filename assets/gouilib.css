@@ -370,10 +370,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
   flex: 1 1 auto; width: 100%; min-width: 0; border: 0; background: transparent;
   padding: 0.52rem 0.75rem; font-size: 0.925rem; outline: none;
 }
+.ui-input:focus, .ui-input:focus-visible { outline: none; box-shadow: none; }
 .ui-input-sm .ui-input { padding: 0.35rem 0.6rem; font-size: 0.84rem; }
 .ui-input-lg .ui-input { padding: 0.7rem 0.95rem; font-size: 1rem; }
-.ui-input-icon-left  { display: inline-flex; padding-left: 0.7rem; color: var(--ui-fg-muted); }
-.ui-input-icon-right { display: inline-flex; padding-right: 0.7rem; color: var(--ui-fg-muted); }
+.ui-input-icon-left  { display: inline-flex; flex-shrink: 0; padding-left: 0.75rem; color: var(--ui-fg-muted); transition: color 0.15s ease; }
+.ui-input-icon-right { display: inline-flex; flex-shrink: 0; padding-right: 0.75rem; color: var(--ui-fg-muted); transition: color 0.15s ease; }
+.ui-input-wrap:focus-within .ui-input-icon-left,
+.ui-input-wrap:focus-within .ui-input-icon-right { color: var(--ui-primary); }
 .ui-input-kbd { margin-right: 0.5rem; }
 .ui-input-addon {
   padding: 0 0.75rem; align-self: stretch; display: inline-flex; align-items: center;
@@ -392,7 +395,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border-radius: var(--ui-radius-md); background: var(--ui-bg-surface); resize: vertical;
   line-height: 1.55; outline: none;
 }
-.ui-textarea:focus { border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-focus-ring); }
+.ui-textarea:focus, .ui-textarea:focus-visible { outline: none; border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-focus-ring); }
 
 .ui-select-wrap { position: relative; display: inline-flex; width: 100%; align-items: center; }
 .ui-select {
@@ -404,20 +407,23 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .ui-select::-ms-expand, .ui-picker-select::-ms-expand { display: none; }
 .ui-select::picker-icon, .ui-picker-select::picker-icon { display: none; content: none; }
-.ui-select:focus { border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-focus-ring); }
+.ui-select:focus, .ui-select:focus-visible { outline: none; border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-focus-ring); }
 .ui-select-chevron { position: absolute; right: 0.7rem; pointer-events: none; color: var(--ui-fg-muted); display: inline-flex; }
 
 /* Number Stepper */
 .ui-number-input {
   display: inline-flex; align-items: center; border: 1px solid var(--ui-border-default);
   border-radius: var(--ui-radius-md); overflow: hidden; background: var(--ui-bg-surface);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
+.ui-number-input:focus-within { border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-focus-ring); }
 .ui-stepper-btn {
   width: 2.2rem; height: 2.35rem; border: 0; background: var(--ui-bg-subtle);
   cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
 }
 .ui-stepper-btn:hover { background: var(--ui-bg-muted); }
 .ui-stepper-field { width: 4rem; border: 0; text-align: center; background: transparent; outline: none; padding: 0.35rem; }
+.ui-stepper-field:focus, .ui-stepper-field:focus-visible { outline: none; box-shadow: none; }
 
 /* Checkboxes & Radios */
 .ui-check, .ui-radio { display: inline-flex; align-items: flex-start; gap: 0.6rem; cursor: pointer; }
@@ -482,7 +488,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border: 1px solid var(--ui-border-default); border-radius: var(--ui-radius-md);
   background: var(--ui-bg-surface); outline: none;
 }
-.ui-otp-box:focus { border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-focus-ring); }
+.ui-otp-box:focus, .ui-otp-box:focus-visible { outline: none; border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-focus-ring); }
 .ui-rating { display: inline-flex; gap: 0.25rem; }
 .ui-rating-star { border: 0; background: transparent; padding: 0.15rem; color: var(--ui-fg-disabled); cursor: pointer; }
 .ui-rating-star.is-filled { color: var(--ui-warning); }
@@ -959,7 +965,12 @@ html.ui-theme-transitioning * {
 
 /* Subtle active highlight on select dropdown focus */
 .ui-select:focus,
-.ui-picker-select:focus {
+.ui-select:focus-visible,
+.ui-picker-select:focus,
+.ui-picker-select:focus-visible {
+  outline: none;
+  border-color: var(--ui-primary);
+  box-shadow: 0 0 0 3px var(--ui-focus-ring);
   transition: border-color 0.16s ease, box-shadow 0.2s ease;
 }
 
