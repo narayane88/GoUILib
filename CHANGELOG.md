@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to GoUILib are documented in this file.
+
+## [v1.0.0] - 2026-12-22
+
+### Added
+- **Core Primitives (`core/`)**: `Node`, `RenderContext`, safe HTML escaping, `SafeURL`, ARIA/data helpers, `EventBinding`, and pluggable `Renderer` interface.
+- **Selection-Based Theme System (`theme/`)**: 8 WCAG-verified preset palettes (`light`, `dark`, `high-contrast` AAA, `nord`, `dracula`, `ocean`, `forest`, `solarized`), runtime `data-theme` switching, `Extend`, `LoadJSON`, and scoped sub-themes.
+- **Multilingual Support (`i18n/`)**: Full **English (`en`)**, **Hindi (`hi`, हिन्दी)**, and **Marathi (`mr`, मराठी)** catalogs with 100% key parity, `mr → hi → en` fallback, interpolation, plurals, Devanagari numeral toggle (`०-९`), Indian currency formatting (`₹`), and Devanagari-safe typography/OpenType `locl` rules.
+- **Scalable Vector Icon Library (`icons/`)**: **199** built-in `24×24` SVG icons across 10 categories (Navigation, Actions, Status, Files, Communication, Controls, Media, Editor, Finance including `₹` Rupee, System & Misc), live search, and custom icon registration.
+- **Complete Button Catalog (`components/buttons`)**: Solid, Soft, Outline, Ghost, Link, Gradient, 7 semantic tones, sizes `xs`–`xl`, shapes (`square`/`rounded`/`pill`/`circle`), Icon-Only, Loading/Spinner, Toggle, Copy-to-Clipboard, Upload, ThemeToggle, Close, Split/Dropdown, Button Groups, Segmented Control, Chips, and FAB / Extended FAB.
+- **Essential UI Suite**: Layout, Typography, Forms (Password toggle, Stepper, Slider, OTP, Rating, ColorPicker, FileDropzone), Navigation (Navbar, Sidebar, Breadcrumbs, Tabs, Pagination, Stepper, TreeView, CommandPalette trigger), Overlays (Modal, Drawer, Alert, Tooltip, Toast, Progress, Spinner, Skeleton), Data Display (Table, List, DescriptionList, Accordion, Timeline, Calendar, Sparkline), and Composite Pickers (`ThemeSelectDropdown`, `ThemeSwatchGrid`, `LanguageSelector`, `DigitsToggle`, `IconGallery`).
+- **Dual Backends**: `render/web` (pure Go `net/http` SSR) and `render/desktop` (standalone OS app window via Edge/Chrome app mode with zero CGo + `/__goui/action` IPC bridge).
+- **Interaction Motion System (`assets/`)**: Radial click ripples, selection spring pops, star-rating cascade, theme transition wash, modal/drawer/menu/tab entrance animations, dismissal fade-out, and `prefers-reduced-motion: reduce` support.
+- **Documentation & Showcase**: Interactive dual-mode showcase (`examples/showcase`), `README.md`, `AI_USAGE.md`, and automated test suite (`tests/gouilib_test.go`).
+
+### Fixed (Pre-release Preview Verification)
+- Fixed semantic tone button specificity in `assets/gouilib.css` so `Success`, `Warning`, `Danger`, and `Info` display distinct theme colors.
+- Added `[hidden] { display: none !important; }` so icon gallery live search visually hides non-matching tiles.
+- Added explicit `appearance: none !important` and `::picker-icon { display: none; }` rules on `<select>` controls.
+- Localized Marathi/Hindi KPI sub-captions and icon count unit labels.

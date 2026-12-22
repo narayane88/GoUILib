@@ -26,3 +26,9 @@ Pass `--google-fonts` to optionally load `Noto Sans Devanagari` + `Inter` from G
 ```bash
 go vet ./... && go test -v ./...
 ```
+
+## AI Assistant Usage Guide
+See [AI_USAGE.md](AI_USAGE.md) for a concise, copy-paste-ready package map, minimal Web/Desktop templates, data-attribute runtime reference, and rules for AI coding assistants generating GoUILib UIs.
+
+## Release Notes
+See [CHANGELOG.md](CHANGELOG.md) for release history (`v1.0.0`).
