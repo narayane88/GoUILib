@@ -1,0 +1,415 @@
+package main
+
+import (
+	"context"
+	"flag"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"os/signal"
+
+	"gouilib/components/buttons"
+	"gouilib/components/composite"
+	"gouilib/components/data"
+	"gouilib/components/forms"
+	"gouilib/components/layout"
+	"gouilib/components/navigation"
+	"gouilib/components/overlays"
+	"gouilib/components/typography"
+	"gouilib/core"
+	"gouilib/i18n"
+	"gouilib/icons"
+	"gouilib/render/desktop"
+	"gouilib/render/web"
+	"gouilib/theme"
+)
+
+func main() {
+	mode := flag.String("mode", "web", "run mode: web or desktop")
+	addr := flag.String("addr", ":8080", "HTTP listen address for web mode")
+	googleFonts := flag.Bool("google-fonts", false, "load Noto Sans Devanagari from Google Fonts")
+	flag.Parse()
+
+	webOpts := web.Options{
+		Themes:      theme.DefaultManager,
+		Catalog:     i18n.DefaultCatalog,
+		GoogleFonts: *googleFonts,
+	}
+
+	if *mode == "desktop" {
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+		defer stop()
+		app := desktop.New(desktop.Config{
+			Title:   "GoUILib Showcase — Desktop",
+			Width:   1320,
+			Height:  860,
+			WebOpts: webOpts,
+			OnAction: func(action, payload string) (map[string]any, error) {
+				log.Printf("[IPC] action=%s payload=%s", action, payload)
+				return map[string]any{
+					"toast": fmt.Sprintf("Go Desktop IPC handled: %s", action),
+					"tone":  "success",
+				}, nil
+			},
+		})
+		fmt.Println("Launching GoUILib Desktop window... Press Ctrl+C to exit.")
+		if err := app.Run(ctx, buildShowcase); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+
+	renderer := web.New(webOpts)
+	http.HandleFunc("/", renderer.Handler(func(ctx *core.RenderContext) string {
+		switch ctx.Lang() {
+		case "mr":
+			return "GoUILib — मराठी UI लायब्ररी शोकेस"
+		case "hi":
+			return "GoUILib — हिन्दी UI लाइब्रेरी शोकेस"
+		default:
+			return "GoUILib — Rich Go UI Library Showcase"
+		}
+	}, buildShowcase))
+
+	fmt.Printf("GoUILib Showcase running at http://localhost%s\n", *addr)
+	log.Fatal(http.ListenAndServe(*addr, nil))
+}
+
+func t3(ctx *core.RenderContext, en, hi, mr string) string {
+	switch ctx.Lang() {
+	case "hi":
+		return hi
+	case "mr":
+		return mr
+	default:
+		return en
+	}
+}
+
+func buildShowcase(ctx *core.RenderContext) core.Node {
+	brand := core.Fragment(
+		core.H("span", core.Attrs{"style": "color: var(--ui-primary); display: inline-flex;"}, icons.Render(icons.Layers, icons.Options{Size: core.SizeLG})),
+		core.Text("GoUILib"),
+		typography.Badge("v1.0", core.TonePrimary, typography.BadgeSoft),
+	)
+
+	navLinks := []navigation.NavLink{
+		{Label: t3(ctx, "Themes", "थीम", "थीम"), Href: "#themes", Icon: icons.Palette},
+		{Label: t3(ctx, "Buttons", "बटन", "बटणे"), Href: "#buttons", Icon: icons.Zap},
+		{Label: t3(ctx, "Icons", "आयकन", "आयकॉन"), Href: "#icons", Icon: icons.Sparkles},
+		{Label: t3(ctx, "Forms", "फ़ॉर्म", "फॉर्म"), Href: "#forms", Icon: icons.Sliders},
+		{Label: t3(ctx, "Components", "कंपोनेंट", "घटक"), Href: "#data", Icon: icons.Grid},
+	}
+
+	navActions := core.Fragment(
+		composite.LanguageSelector(i18n.DefaultCatalog, "pills"),
+		composite.DigitsToggle(),
+		composite.ThemeSelectDropdown(theme.DefaultManager, ctx.Theme()),
+		buttons.ThemeToggleButton(core.SizeSM),
+	)
+
+	hero := core.H("section", core.Attrs{"class": "ui-hero"},
+		typography.Badge(
+			t3(ctx, "Web + Desktop • EN / हिन्दी / मराठी", "वेब + डेस्कटॉप • EN / हिन्दी / मराठी", "वेब + डेस्कटॉप • EN / हिन्दी / मराठी"),
+			core.ToneAccent, typography.BadgeSoft, icons.Globe,
+		),
+		core.H("h1", core.Attrs{"class": "ui-hero-title"}, core.Text(t3(ctx,
+			"Rich Go UI Library with Selection-Based Themes",
+			"चयन-आधारित थीम के साथ समृद्ध Go UI लाइब्रेरी",
+			"निवड-आधारित थीमसह समृद्ध Go UI लायब्ररी",
+		))),
+		core.H("p", core.Attrs{"class": "ui-hero-sub"}, core.Text(t3(ctx,
+			"8 curated color themes, 199 scalable vector SVG icons, complete button variants, essential UI components, and native Devanagari support for Marathi & Hindi.",
+			"8 तैयार कलर थीम, 199 स्केलेबल वेक्टर SVG आइकन, सभी प्रकार के बटन, आवश्यक UI कंपोनेंट और हिन्दी व मराठी का पूर्ण समर्थन।",
+			"8 निवडक कलर थीम, 199 स्केलेबल वेक्टर SVG आयकॉन, सर्व प्रकारची बटणे, आवश्यक UI घटक आणि मराठी (ळ, ऱ, जोडाक्षरे — महाराष्ट्र, शिक्षण, क्षमस्व) व हिन्दीसाठी पूर्ण समर्थन.",
+		))),
+		layout.HStack(layout.StackProps{Wrap: true, Gap: "0.65rem"},
+			buttons.Gradient(t3(ctx, "Explore Buttons", "बटन देखें", "बटणे पहा"), buttons.WithIcon(icons.Rocket), buttons.WithHref("#buttons")),
+			buttons.Outline(t3(ctx, "Open Modal", "मॉडल खोलें", "मॉडल उघडा"), buttons.WithIcon(icons.Layers), func(p *buttons.Props) {
+				p.Attrs = core.Attrs{"data-ui-modal-open": "demo-modal"}
+			}),
+			buttons.Secondary(t3(ctx, "Open Drawer", "ड्रॉअर खोलें", "ड्रॉअर उघडा"), buttons.WithIcon(icons.PanelLeft), func(p *buttons.Props) {
+				p.Attrs = core.Attrs{"data-ui-modal-open": "demo-drawer"}
+			}),
+			navigation.CommandPaletteTrigger("demo-modal"),
+		),
+	)
+
+	// Section 1: Theme Selector
+	themesSec := layout.Section("themes",
+		t3(ctx, "Selection-Based Themes (8 Presets)", "चयन-आधारित थीम (8 प्रीसेट)", "निवड-आधारित थीम (8 प्रीसेट)"),
+		t3(ctx, "Click any card to switch the entire library instantaneously — zero flicker, persisted across reloads.",
+			"किसी भी कार्ड पर क्लिक करें और पूरी लाइब्रेरी तुरंत बदलें — बिना फ़्लिकर के।",
+			"कोणत्याही कार्डवर क्लिक करून संपूर्ण UI त्वरित बदला — रीलोडनंतरही निवड जतन राहते."),
+		composite.ThemeSwatchGrid(theme.DefaultManager, ctx.Theme()),
+	)
+
+	// Section 2: KPI Stats + Multilingual Verification
+	kpiSec := layout.Grid(4, "1rem",
+		typography.Stat(typography.StatProps{Label: t3(ctx, "Vector Icons", "वेक्टर आइकन", "वेक्टर आयकॉन"), Value: fmt.Sprintf("%d", icons.Count()), Delta: t3(ctx, "10 categories", "10 श्रेणियाँ", "10 प्रकार"), Positive: true, Icon: icons.Sparkles, Tone: core.TonePrimary}),
+		typography.Stat(typography.StatProps{Label: t3(ctx, "Theme Presets", "थीम प्रीसेट", "थीम प्रीसेट"), Value: fmt.Sprintf("%d", len(theme.DefaultManager.List())), Delta: t3(ctx, "WCAG checked", "कंट्रास्ट जाँचित", "कॉन्ट्रास्ट तपासलेले"), Positive: true, Icon: icons.Palette, Tone: core.ToneAccent}),
+		typography.Stat(typography.StatProps{Label: t3(ctx, "Revenue (INR)", "राजस्व (रुपये)", "महसूल (रुपये)"), Value: i18n.FormatINR(1245680, ctx.DevanagariDigits), Delta: "+18.4%", Positive: true, Icon: icons.Rupee, Tone: core.ToneSuccess}),
+		typography.Stat(typography.StatProps{Label: t3(ctx, "Languages", "भाषाएँ", "भाषा"), Value: "3", Delta: "EN · हिन्दी · मराठी", Icon: icons.Languages, Tone: core.ToneInfo}),
+	)
+
+	// Section 3: Complete Button Catalog
+	buttonsSec := layout.Section("buttons",
+		t3(ctx, "All Button Types", "सभी प्रकार के बटन", "सर्व प्रकारची बटणे"),
+		t3(ctx, "Solid, soft, outline, ghost, link, gradient, semantic tones, sizes, shapes, icon-only, loading, toggle, copy, split, group, segmented & FAB.",
+			"सॉलिड, सॉफ्ट, आउटलाइन, घोस्ट, लिंक, ग्रेडिएंट, सभी आकार, शेप, आइकन, लोडिंग, टॉगल, कॉपी, स्प्लिट और ग्रुप बटन।",
+			"सॉलिड, सॉफ्ट, आउटलाइन, घोस्ट, लिंक, ग्रेडिएंट, आकार, गोलाकार, आयकॉन, लोडिंग, टॉगल, कॉपी, स्प्लिट, ग्रुप आणि FAB बटणे."),
+		layout.Grid(2, "1rem",
+			layout.Card(layout.CardProps{Title: t3(ctx, "Variants & Semantic Tones", "वेरिएंट और सिमैंटिक टोन", "वेरिएंट आणि रंग टोन")},
+				layout.VStack(layout.StackProps{Gap: "0.85rem"},
+					layout.HStack(layout.StackProps{Wrap: true, Gap: "0.5rem"},
+						buttons.Primary(ctx.T("action.save", "Save"), buttons.WithIcon(icons.Save)),
+						buttons.Secondary(ctx.T("action.edit", "Edit"), buttons.WithIcon(icons.Edit)),
+						buttons.Outline(ctx.T("action.filter", "Filter"), buttons.WithIcon(icons.Filter)),
+						buttons.Ghost(ctx.T("action.refresh", "Refresh"), buttons.WithIcon(icons.Refresh)),
+						buttons.LinkButton(ctx.T("action.viewAll", "View All"), buttons.WithIconRight(icons.ArrowRight)),
+						buttons.Gradient(t3(ctx, "Upgrade", "अपग्रेड", "अपग्रेड"), buttons.WithIcon(icons.Sparkles)),
+					),
+					layout.HStack(layout.StackProps{Wrap: true, Gap: "0.5rem"},
+						buttons.Success(t3(ctx, "Approve", "स्वीकृत", "मंजूर"), buttons.WithIcon(icons.CheckCircle)),
+						buttons.Warning(t3(ctx, "Caution", "चेतावनी", "सूचना"), buttons.WithIcon(icons.AlertTriangle)),
+						buttons.Danger(ctx.T("action.delete", "Delete"), buttons.WithIcon(icons.Trash)),
+						buttons.Info(t3(ctx, "Details", "विवरण", "तपशील"), buttons.WithIcon(icons.Info)),
+					),
+				),
+			),
+			layout.Card(layout.CardProps{Title: t3(ctx, "Sizes, Shapes & States", "आकार, शेप और स्टेट", "आकार, रूप आणि स्थिती")},
+				layout.VStack(layout.StackProps{Gap: "0.85rem"},
+					layout.HStack(layout.StackProps{Wrap: true, Gap: "0.5rem", Align: "center"},
+						buttons.Primary("XS", buttons.WithSize(core.SizeXS)),
+						buttons.Primary("SM", buttons.WithSize(core.SizeSM)),
+						buttons.Primary("MD", buttons.WithSize(core.SizeMD)),
+						buttons.Primary("LG", buttons.WithSize(core.SizeLG)),
+						buttons.Primary("XL", buttons.WithSize(core.SizeXL)),
+					),
+					layout.HStack(layout.StackProps{Wrap: true, Gap: "0.5rem", Align: "center"},
+						buttons.Outline(t3(ctx, "Square", "चौकोर", "चौकोनी"), buttons.WithShape(buttons.ShapeSquare)),
+						buttons.Outline(t3(ctx, "Pill", "पिल", "पिल"), buttons.WithShape(buttons.ShapePill)),
+						buttons.Primary(ctx.T("action.loading", "Loading..."), buttons.WithLoading(ctx.T("action.loading", "Loading..."))),
+						buttons.Primary(t3(ctx, "Disabled", "अक्षम", "बंद"), buttons.WithDisabled(true)),
+						buttons.Primary(t3(ctx, "Inbox", "इनबॉक्स", "इनबॉक्स"), buttons.WithIcon(icons.Inbox), buttons.WithBadge("12")),
+					),
+				),
+			),
+			layout.Card(layout.CardProps{Title: t3(ctx, "Icon, Copy, Toggle & Upload", "आइकन, कॉपी, टॉगल और अपलोड", "आयकॉन, कॉपी, टॉगल आणि अपलोड")},
+				layout.HStack(layout.StackProps{Wrap: true, Gap: "0.6rem"},
+					buttons.Icon(icons.SearchIcon, ctx.T("action.search", "Search"), buttons.WithVariant(buttons.VariantOutline)),
+					buttons.Icon(icons.Heart, "Like", buttons.WithTone(core.ToneDanger), buttons.WithVariant(buttons.VariantSoft), buttons.WithShape(buttons.ShapeCircle)),
+					buttons.Icon(icons.Bell, "Notifications", buttons.WithTone(core.ToneWarning), buttons.WithVariant(buttons.VariantSolid), buttons.WithShape(buttons.ShapeCircle)),
+					buttons.Icon(icons.Settings, ctx.T("nav.settings", "Settings"), buttons.WithVariant(buttons.VariantGhost)),
+					buttons.Copy("", "go get gouilib"),
+					buttons.ToggleButton(t3(ctx, "Bookmark", "बुकमार्क", "बुकमार्क"), icons.Bookmark, false),
+					buttons.UploadButton("demo-upload", "files", "", "image/*,.pdf", true),
+				),
+			),
+			layout.Card(layout.CardProps{Title: t3(ctx, "Groups, Split, Segmented, Chips & FAB", "ग्रुप, स्प्लिट, सेगमेंटेड, चिप्स और FAB", "ग्रुप, स्प्लिट, सेगमेंटेड, चिप्स आणि FAB")},
+				layout.VStack(layout.StackProps{Gap: "0.85rem"},
+					layout.HStack(layout.StackProps{Wrap: true, Gap: "0.75rem", Align: "center"},
+						buttons.Group(false,
+							buttons.Outline(ctx.T("action.previous", "Prev"), buttons.WithIcon(icons.ChevronLeft)),
+							buttons.Outline(ctx.T("action.today", "Today")),
+							buttons.Outline(ctx.T("action.next", "Next"), buttons.WithIconRight(icons.ChevronRight)),
+						),
+						buttons.SplitButton("demo-split", ctx.T("action.download", "Download"), core.TonePrimary, buttons.VariantSolid, icons.Download, []buttons.SplitItem{
+							{Label: "PDF Document", Icon: icons.FileText},
+							{Label: "Spreadsheet (CSV)", Icon: icons.FileSpreadsheet},
+							{Divider: true},
+							{Label: ctx.T("action.delete", "Delete"), Icon: icons.Trash, Danger: true},
+						}),
+					),
+					layout.HStack(layout.StackProps{Wrap: true, Gap: "0.75rem", Align: "center"},
+						buttons.SegmentedControl("view", []buttons.SegmentOption{
+							{Value: "grid", Label: t3(ctx, "Grid", "ग्रिड", "ग्रिड"), Icon: icons.Grid},
+							{Value: "list", Label: t3(ctx, "List", "सूची", "यादी"), Icon: icons.LayoutList},
+							{Value: "table", Label: t3(ctx, "Table", "तालिका", "तक्ता"), Icon: icons.TableIcon},
+						}, "grid"),
+						buttons.ChipButton("Go 1.26", icons.Code, true, false),
+						buttons.ChipButton("मराठी", icons.Languages, false, true),
+						buttons.FAB(buttons.FABProps{Icon: icons.Plus, Label: ctx.T("action.create", "Create"), Position: "inline"}),
+					),
+				),
+			),
+		),
+	)
+
+	// Section 4: Forms & Controls
+	formsSec := layout.Section("forms",
+		t3(ctx, "Forms & Input Controls", "फ़ॉर्म और इनपुट कंट्रोल", "फॉर्म आणि इनपुट घटक"),
+		t3(ctx, "Complete inputs with icons, addons, password visibility toggle, stepper, slider, OTP, rating, switches & dropzone.",
+			"आइकन, पासवर्ड टॉगल, स्टेपर, स्लाइडर, OTP, रेटिंग, स्विच और ड्रॉपज़ोन सहित सभी इनपुट।",
+			"आयकॉन, पासवर्ड टॉगल, स्टेपर, स्लाइडर, OTP, रेटिंग, स्विच आणि फाइल ड्रॉपझोन."),
+		layout.Grid(2, "1rem",
+			layout.Card(layout.CardProps{Title: t3(ctx, "Text, Search, Password & Addons", "टेक्स्ट, खोज और पासवर्ड", "मजकूर, शोध आणि पासवर्ड")},
+				layout.VStack(layout.StackProps{Gap: "0.85rem"},
+					forms.FormField(forms.FieldProps{ID: "name", Label: t3(ctx, "Full Name", "पूरा नाम", "पूर्ण नाव"), Required: true},
+						forms.TextInput(forms.InputProps{ID: "name", Placeholder: t3(ctx, "e.g. Rajesh Kulkarni", "उदा. राजेश कुलकर्णी", "उदा. राजेश कुलकर्णी"), IconLeft: icons.User}),
+					),
+					forms.FormField(forms.FieldProps{ID: "amt", Label: t3(ctx, "Budget Amount", "बजट राशि", "अंदाजपत्रक रक्कम")},
+						forms.TextInput(forms.InputProps{ID: "amt", Type: "number", Prefix: "₹", Suffix: "INR", Placeholder: "50000"}),
+					),
+					forms.FormField(forms.FieldProps{ID: "pw", Label: t3(ctx, "Password", "पासवर्ड", "पासवर्ड")},
+						forms.PasswordInput(forms.InputProps{ID: "pw", Value: "Secret@123"}),
+					),
+					forms.SearchInput("demo-search", "q", "", ""),
+				),
+			),
+			layout.Card(layout.CardProps{Title: t3(ctx, "Select, Toggles, Slider, OTP & Rating", "चयन, टॉगल, स्लाइडर, OTP और रेटिंग", "निवड, टॉगल, स्लाइडर, OTP आणि रेटिंग")},
+				layout.VStack(layout.StackProps{Gap: "0.9rem"},
+					forms.FormField(forms.FieldProps{ID: "role", Label: t3(ctx, "Role", "भूमिका", "भूमिका")},
+						forms.Select("role", "role", []forms.SelectOption{
+							{Value: "admin", Label: t3(ctx, "Administrator", "प्रशासक", "प्रशासक")},
+							{Value: "dev", Label: t3(ctx, "Developer", "डेवलपर", "डेव्हलपर"), Selected: true},
+							{Value: "design", Label: t3(ctx, "Designer", "डिज़ाइनर", "डिझायनर")},
+						}, ""),
+					),
+					layout.HStack(layout.StackProps{Wrap: true, Gap: "1.25rem"},
+						forms.Checkbox("chk1", "chk", "1", t3(ctx, "Email updates", "ईमेल सूचना", "ईमेल अद्यतने"), "", true, false),
+						forms.Switch("sw1", "sw", t3(ctx, "Auto-save", "ऑटो-सेव", "ऑटो-सेव्ह"), true, false),
+						forms.NumberInput("qty", "qty", "4", "0", "99", "1"),
+					),
+					forms.Slider("vol", "vol", 0, 100, 68, 1, t3(ctx, "Font Comfort", "फ़ॉन्ट आराम", "फॉन्ट आराम")),
+					layout.HStack(layout.StackProps{Wrap: true, Gap: "1.25rem", Align: "center"},
+						forms.OTPInput("otp-demo", "otp", 4),
+						forms.Rating("stars", 4, 5),
+						forms.ColorPicker("accent-pick", "accent", "#7c3aed", t3(ctx, "Accent", "एक्सेंट", "रंग")),
+					),
+				),
+			),
+		),
+	)
+
+	// Section 5: Navigation, Feedback & Overlays
+	navFeedbackSec := layout.Section("feedback",
+		t3(ctx, "Navigation, Alerts & Overlays", "नेविगेशन, अलर्ट और ओवरले", "नेव्हिगेशन, सूचना आणि ओव्हरले"),
+		"",
+		layout.Grid(2, "1rem",
+			layout.Card(layout.CardProps{Title: t3(ctx, "Breadcrumbs, Tabs, Stepper & Pagination", "ब्रेडक्रंब, टैब, स्टेपर और पेजिनेशन", "ब्रेडक्रंब, टॅब, स्टेपर आणि पृष्ठ क्रमांक")},
+				layout.VStack(layout.StackProps{Gap: "1rem"},
+					navigation.Breadcrumbs([]navigation.NavLink{
+						{Label: ctx.T("nav.home", "Home"), Href: "#"},
+						{Label: "GoUILib", Href: "#"},
+						{Label: t3(ctx, "Showcase", "शोकेस", "शोकेस")},
+					}),
+					navigation.Tabs("demo-tabs", navigation.TabsPill, []navigation.TabItem{
+						{ID: "overview", Label: t3(ctx, "Overview", "सारांश", "सारांश"), Icon: icons.Home, Content: typography.Text(t3(ctx, "Unified Go components rendered cleanly on Web and Desktop.", "वेब और डेस्कटॉप पर समान रूप से चलने वाले Go कंपोनेंट।", "वेब आणि डेस्कटॉप दोन्हीवर अचूक दिसणारे Go घटक."))},
+						{ID: "i18n", Label: "मराठी / हिन्दी", Icon: icons.Languages, Content: typography.Text("देवनागरी चाचणी: महाराष्ट्र, शिक्षण, ज्ञान, क्षमस्व, ळ आणि ऱ अक्षरे स्पष्ट दिसतात.")},
+						{ID: "code", Label: "Go API", Icon: icons.Code, Content: typography.CodeBlock("go", `buttons.Primary("Save", buttons.WithIcon(icons.Save))`)},
+					}),
+					navigation.Stepper([]navigation.Step{
+						{Title: t3(ctx, "Theme", "थीम", "थीम"), Done: true},
+						{Title: t3(ctx, "Icons", "आइकन", "आयकॉन"), Done: true},
+						{Title: t3(ctx, "Ship", "लॉन्च", "प्रकाशित"), Active: true},
+					}),
+					navigation.Pagination(2, 5, ""),
+				),
+			),
+			layout.Card(layout.CardProps{Title: t3(ctx, "Alerts, Progress, Toasts & Avatars", "अलर्ट, प्रोग्रेस, टोस्ट और अवतार", "सूचना, प्रगती, टोस्ट आणि अवतार")},
+				layout.VStack(layout.StackProps{Gap: "0.75rem"},
+					overlays.Alert(ctx.T("status.success", "Success"), t3(ctx, "All 8 themes passed contrast verification.", "सभी 8 थीम कंट्रास्ट जाँच में उत्तीर्ण।", "सर्व 8 थीम कॉन्ट्रास्ट तपासणीत उत्तीर्ण झाल्या."), core.ToneSuccess, true),
+					overlays.Alert(ctx.T("status.warning", "Warning"), t3(ctx, "Devanagari line-height is automatically boosted for matras.", "मात्राओं के लिए देवनागरी लाइन-हाइट स्वतः बढ़ाई जाती है।", "काना-मात्रा स्पष्ट दिसण्यासाठी देवनागरी ओळ-अंतर वाढवले आहे."), core.ToneWarning, true),
+					overlays.ProgressBar(t3(ctx, "Build Progress", "बिल्ड प्रगति", "बिल्ड प्रगती"), 78, core.TonePrimary, false, true),
+					layout.HStack(layout.StackProps{Wrap: true, Gap: "0.6rem", Align: "center"},
+						overlays.ToastTrigger(t3(ctx, "Success Toast", "सफल टोस्ट", "यशस्वी टोस्ट"), t3(ctx, "Saved successfully!", "सफलतापूर्वक सहेजा गया!", "यशस्वीरित्या जतन केले!"), core.ToneSuccess),
+						overlays.ToastTrigger(t3(ctx, "Info Toast", "सूचना टोस्ट", "माहिती टोस्ट"), t3(ctx, "Theme synced across tabs.", "थीम सिंक हो गई।", "थीम अद्ययावत झाली."), core.ToneInfo),
+						overlays.Spinner(core.SizeSM, core.TonePrimary, ctx.T("action.loading", "Loading...")),
+						typography.AvatarGroup(
+							typography.Avatar(typography.AvatarProps{Name: "Amit Deshmukh", Status: "online", Tone: core.TonePrimary}),
+							typography.Avatar(typography.AvatarProps{Name: "प्रिया जोशी", Status: "away", Tone: core.ToneAccent}),
+							typography.Avatar(typography.AvatarProps{Name: "राजेश कुलकर्णी", Tone: core.ToneSuccess}),
+						),
+					),
+				),
+			),
+		),
+	)
+
+	// Section 6: Data Display & Calendar
+	dataSec := layout.Section("data",
+		t3(ctx, "Data Table, Calendar, Accordion & Timeline", "तालिका, कैलेंडर, अकॉर्डियन और टाइमलाइन", "तक्ता, दिनदर्शिका, अकॉर्डियन आणि टाइमलाइन"),
+		"",
+		layout.Grid(2, "1rem",
+			layout.Card(layout.CardProps{Title: t3(ctx, "Sample Invoices", "नमूना चालान", "नमुना पावत्या"), Flush: true},
+				data.Table(data.TableProps{
+					Striped: true,
+					Columns: []data.Column{
+						{Header: t3(ctx, "ID", "क्र.", "क्र.")},
+						{Header: t3(ctx, "Project", "प्रोजेक्ट", "प्रकल्प")},
+						{Header: t3(ctx, "Amount", "राशि", "रक्कम"), Align: "right"},
+						{Header: t3(ctx, "Status", "स्थिति", "स्थिती")},
+					},
+					Rows: [][]core.Node{
+						{core.Text(ctx.Digits("#101")), core.Text(t3(ctx, "Pune Portal", "पुणे पोर्टल", "पुणे पोर्टल")), core.Text(i18n.FormatINR(84500, ctx.DevanagariDigits)), typography.DotBadge(ctx.T("status.success", "Paid"), core.ToneSuccess)},
+						{core.Text(ctx.Digits("#102")), core.Text(t3(ctx, "Mumbai App", "मुंबई ऐप", "मुंबई अ‍ॅप")), core.Text(i18n.FormatINR(142000, ctx.DevanagariDigits)), typography.DotBadge(t3(ctx, "Review", "समीक्षा", "तपासणी"), core.ToneWarning)},
+						{core.Text(ctx.Digits("#103")), core.Text(t3(ctx, "Nagpur ERP", "नागपुर ERP", "नागपूर ERP")), core.Text(i18n.FormatINR(315000, ctx.DevanagariDigits)), typography.DotBadge(ctx.T("status.info", "Active"), core.ToneInfo)},
+					},
+				}),
+			),
+			layout.Grid(2, "1rem",
+				data.CalendarMonth(2026, 12, 2, 31, 22),
+				layout.VStack(layout.StackProps{Gap: "0.75rem"},
+					data.Sparkline([]float64{12, 19, 15, 28, 24, 38, 34, 49}, 180, 48, core.TonePrimary),
+					data.Accordion([]data.AccordionItem{
+						{Title: t3(ctx, "Marathi & Hindi?", "मराठी व हिन्दी?", "मराठी आणि हिन्दी?"), Open: true, Content: typography.Muted(t3(ctx, "Built-in with Devanagari digit toggle and Marathi glyph shaping.", "देवनागरी अंक और सही मात्राओं के साथ अंतर्निर्मित समर्थन।", "देवनागरी अंक आणि मराठी जोडाक्षरांसह पूर्ण समर्थन."))},
+						{Title: t3(ctx, "Desktop mode?", "डेस्कटॉप मोड?", "डेस्कटॉप मोड?"), Content: typography.Muted(t3(ctx, "Run with --mode=desktop to launch a standalone app window.", "अलग विंडो खोलने के लिए --mode=desktop के साथ चलाएं।", "स्वतंत्र विंडोसाठी --mode=desktop वापरून चालवा."))},
+					}),
+				),
+			),
+		),
+	)
+
+	// Section 7: Searchable Vector Icon Gallery
+	iconSec := layout.Section("icons",
+		fmt.Sprintf("%s (%s)", t3(ctx, "Scalable Vector Icon Library", "स्केलेबल वेक्टर आइकन लाइब्रेरी", "स्केलेबल वेक्टर आयकॉन लायब्ररी"), ctx.Digits(fmt.Sprintf("%d", icons.Count()))),
+		t3(ctx, "Click any symbol to copy its Go constant name. Every icon inherits theme color automatically.",
+			"किसी भी आइकन का Go नाम कॉपी करने के लिए क्लिक करें।",
+			"कोणत्याही आयकॉनचे Go नाव कॉपी करण्यासाठी क्लिक करा."),
+		composite.IconGallery(""),
+	)
+
+	// Overlays (Modal & Drawer)
+	modal := overlays.Modal(overlays.ModalProps{
+		ID:       "demo-modal",
+		Title:    t3(ctx, "Quick Dialog", "त्वरित संवाद", "झटपट संवाद"),
+		Subtitle: t3(ctx, "Press Escape or click outside to close.", "बंद करने के लिए Escape दबाएं।", "बंद करण्यासाठी Escape दाबा."),
+		Body:     typography.Text(t3(ctx, "GoUILib modals adapt seamlessly across all 8 themes and languages.", "GoUILib मॉडल सभी 8 थीम और भाषाओं के साथ सहज रूप से बदलते हैं।", "GoUILib मॉडल्स सर्व 8 थीम आणि भाषांनुसार आपोआप बदलतात.")),
+		Footer: core.Fragment(
+			buttons.Ghost(ctx.T("action.cancel", "Cancel"), func(p *buttons.Props) { p.Attrs = core.Attrs{"data-ui-modal-close": "demo-modal"} }),
+			buttons.Primary(ctx.T("action.confirm", "Confirm"), buttons.WithIcon(icons.Check), func(p *buttons.Props) {
+				p.Attrs = core.Attrs{"data-ui-modal-close": "demo-modal", "data-ui-toast": ctx.T("status.success", "Success"), "data-toast-tone": "success"}
+			}),
+		),
+	})
+
+	drawer := overlays.Drawer("demo-drawer", t3(ctx, "Settings Drawer", "सेटिंग्स ड्रॉअर", "सेटिंग्ज ड्रॉअर"), "right",
+		layout.VStack(layout.StackProps{Gap: "1rem"},
+			typography.Label("", ctx.T("theme.choose", "Choose Theme"), false),
+			composite.ThemeSelectDropdown(theme.DefaultManager, ctx.Theme()),
+			layout.Divider(""),
+			typography.Label("", ctx.T("lang.choose", "Choose Language"), false),
+			composite.LanguageSelector(i18n.DefaultCatalog, "dropdown"),
+			layout.Divider(""),
+			forms.Switch("d-sw1", "dsw", t3(ctx, "Reduced motion", "कम एनीमेशन", "कमी अ‍ॅनिमेशन"), false, false),
+			forms.FileDropzone("d-drop", "files", "", true),
+		),
+		buttons.Primary(ctx.T("action.done", "Done"), buttons.WithBlock(), func(p *buttons.Props) {
+			p.Attrs = core.Attrs{"data-ui-modal-close": "demo-drawer"}
+		}),
+	)
+
+	footer := core.H("footer", core.Attrs{"style": "padding: 2rem 0 3rem; text-align: center; color: var(--ui-fg-muted); font-size: 0.85rem;"},
+		core.Text("GoUILib • Built with pure Go 1.26 • Web + Desktop • English, हिन्दी, मराठी"),
+	)
+
+	return core.Fragment(
+		navigation.Navbar(brand, navLinks, navActions),
+		layout.Container("xl", hero, themesSec, kpiSec, buttonsSec, formsSec, navFeedbackSec, dataSec, iconSec, footer),
+		modal,
+		drawer,
+		overlays.ToastContainer(),
+	)
+}
