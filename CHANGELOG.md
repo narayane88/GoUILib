@@ -2,6 +2,12 @@
 
 All notable changes to GoUILib are documented in this file.
 
+## [v1.0.1] - 2026-12-22
+
+### Changed
+- Updated Go module path in `go.mod` from `gouilib` to `github.com/narayane88/GoUILib` (matching GitHub repository casing exactly) so external projects can install directly via `go get github.com/narayane88/GoUILib@v1.0.1` without vendoring or a `replace` directive.
+- Updated all internal Go import paths across 14 `.go` files and documentation (`README.md`, `AI_USAGE.md`, `CHANGELOG.md`).
+
 ## [v1.0.0] - 2026-12-22
 
 ### Added

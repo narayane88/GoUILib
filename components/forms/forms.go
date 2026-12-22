@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"gouilib/core"
-	"gouilib/icons"
+	"github.com/narayane88/GoUILib/core"
+	"github.com/narayane88/GoUILib/icons"
 )
 
 // FieldProps wraps any input control with label, hint, error, and ARIA metadata.

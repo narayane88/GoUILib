@@ -3,7 +3,7 @@ package layout
 import (
 	"fmt"
 
-	"gouilib/core"
+	"github.com/narayane88/GoUILib/core"
 )
 
 // Container constrains page content width with responsive horizontal padding.

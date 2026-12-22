@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"gouilib/core"
-	"gouilib/icons"
+	"github.com/narayane88/GoUILib/core"
+	"github.com/narayane88/GoUILib/icons"
 )
 
 // Column describes a Table column definition.

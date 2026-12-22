@@ -3,8 +3,8 @@ package navigation
 import (
 	"fmt"
 
-	"gouilib/core"
-	"gouilib/icons"
+	"github.com/narayane88/GoUILib/core"
+	"github.com/narayane88/GoUILib/icons"
 )
 
 // NavLink represents a single link in Navbar, Sidebar, or Breadcrumbs.

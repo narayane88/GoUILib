@@ -3,10 +3,10 @@ package composite
 import (
 	"fmt"
 
-	"gouilib/core"
-	"gouilib/i18n"
-	"gouilib/icons"
-	"gouilib/theme"
+	"github.com/narayane88/GoUILib/core"
+	"github.com/narayane88/GoUILib/i18n"
+	"github.com/narayane88/GoUILib/icons"
+	"github.com/narayane88/GoUILib/theme"
 )
 
 // ThemeSelectDropdown renders a compact dropdown selector for choosing among all themes.

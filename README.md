@@ -8,6 +8,14 @@ A rich, zero-dependency **Web + Desktop Go UI library** with:
 - **Full Essential UI Suite**: Layout, Typography, Forms (including Password toggle, Stepper, Slider, OTP, Rating, ColorPicker, FileDropzone), Navigation (Navbar, Sidebar, Breadcrumbs, Tabs, Pagination, Stepper, TreeView, CommandPalette trigger), Overlays (Modal, Drawer, Alert, Tooltip, Toast, Progress, Spinner, Skeleton), Data Display (Table, List, DescriptionList, Accordion, Timeline, Calendar, Sparkline), and Composite Widgets (`ThemeSelector`, `LanguageSelector`, `IconGallery`).
 - **Dual Backends**: `render/web` (standard `net/http` SSR) and `render/desktop` (standalone native OS app window using system WebView/Chromium for accurate Devanagari shaping with zero CGo).
 
+## Installation
+
+```bash
+go get github.com/narayane88/GoUILib@v1.0.1
+```
+
+Requires Go `1.26+`. Zero external dependencies — no vendoring or `replace` directive needed.
+
 ## Quick Start
 
 Run the interactive showcase in **Web mode**:
@@ -31,4 +39,4 @@ go vet ./... && go test -v ./...
 See [AI_USAGE.md](AI_USAGE.md) for a concise, copy-paste-ready package map, minimal Web/Desktop templates, data-attribute runtime reference, and rules for AI coding assistants generating GoUILib UIs.
 
 ## Release Notes
-See [CHANGELOG.md](CHANGELOG.md) for release history (`v1.0.0`).
+See [CHANGELOG.md](CHANGELOG.md) for release history (`v1.0.1`).

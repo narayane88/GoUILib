@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"gouilib/core"
-	"gouilib/icons"
+	"github.com/narayane88/GoUILib/core"
+	"github.com/narayane88/GoUILib/icons"
 )
 
 // Variant defines the visual style treatment of a button.

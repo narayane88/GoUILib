@@ -6,10 +6,10 @@ Use this document as context when asking an AI coding assistant to build Web or 
 
 ## 1. Library Overview & Stack
 - **Language / Runtime**: Pure Go `1.26`, **zero external dependencies** (standard library only).
-- **Module Path**: `gouilib` (for consuming from another repo before publishing a remote module path, clone or use a `replace` directive in `go.mod`).
+- **Module Path**: `github.com/narayane88/GoUILib` (install directly with `go get github.com/narayane88/GoUILib@v1.0.1`).
 - **Targets**:
-  - `gouilib/render/web` — standard `net/http` SSR renderer (`http.HandlerFunc`)
-  - `gouilib/render/desktop` — standalone native app window launcher (Edge/Chrome `--app` mode, zero CGo) with `/__goui/action` JSON IPC bridge
+  - `github.com/narayane88/GoUILib/render/web` — standard `net/http` SSR renderer (`http.HandlerFunc`)
+  - `github.com/narayane88/GoUILib/render/desktop` — standalone native app window launcher (Edge/Chrome `--app` mode, zero CGo) with `/__goui/action` JSON IPC bridge
 - **Themes (8 presets)**: `light`, `dark`, `high-contrast`, `nord`, `dracula`, `ocean`, `forest`, `solarized`
 - **Languages (3 built-in)**: English (`en`), Hindi (`hi`, हिन्दी), Marathi (`mr`, मराठी) with Devanagari-safe typography, `mr → hi → en` fallback, optional Devanagari digits (`०-९`), and Indian currency formatting (`₹12,45,680`).
 - **Icons**: **199** built-in `24×24` SVG icons (`currentColor`, theme-tintable) across 10 categories.
@@ -21,21 +21,21 @@ Use this document as context when asking an AI coding assistant to build Web or 
 
 | Import Path | Purpose | Key Entry Points |
 | :--- | :--- | :--- |
-| `gouilib/core` | Base primitives & escaping | `Node`, `NodeFunc`, `RenderContext`, `H`, `Text`, `Raw`, `Fragment`, `If`, `IfElse`, `Map`, `Attrs`, `Classes`, `SafeURL`, `Size`, `Tone`, `On` |
-| `gouilib/theme` | Token schema & 8 presets | `DefaultManager`, `NewManager`, `List`, `Resolve`, `Extend`, `LoadJSON`, `EmitAllCSS`, `ContrastRatio` |
-| `gouilib/i18n` | EN / HI / MR catalog & formatters | `DefaultCatalog`, `T`, `Plural`, `ConfigureContext`, `ToDevanagariDigits`, `ToASCIIDigits`, `FormatINR`, `FormatDate` |
-| `gouilib/icons` | 199 scalable vector SVG icons | `Render`, `SVG`, `Register`, `Search`, `ByCategory`, `Count`, `Options`, constants (`icons.Save`, `icons.Rupee`, `icons.Palette`, ...) |
-| `gouilib/components/buttons` | Complete button system | `Button`, `Primary`, `Secondary`, `Outline`, `Ghost`, `LinkButton`, `Gradient`, `Success`, `Warning`, `Danger`, `Info`, `Icon`, `Copy`, `ToggleButton`, `UploadButton`, `ThemeToggleButton`, `CloseButton`, `FAB`, `Group`, `SplitButton`, `SegmentedControl`, `ChipButton` |
-| `gouilib/components/layout` | Structural layout containers | `Container`, `Section`, `HStack`, `VStack`, `Grid`, `AutoGrid`, `Card`, `Panel`, `Divider`, `VerticalDivider`, `Spacer`, `ScrollArea`, `SplitPane`, `AspectRatio` |
-| `gouilib/components/typography` | Text & display elements | `Heading`, `Text`, `Muted`, `Caption`, `Label`, `Code`, `CodeBlock`, `Blockquote`, `Kbd`, `Badge`, `DotBadge`, `Tag`, `Avatar`, `AvatarGroup`, `Stat`, `EmptyState` |
-| `gouilib/components/forms` | Form controls | `FormField`, `TextInput`, `PasswordInput`, `SearchInput`, `NumberInput`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `ColorPicker`, `FileDropzone`, `OTPInput`, `Rating`, `Fieldset` |
-| `gouilib/components/navigation` | App navigation | `Navbar`, `Sidebar`, `Breadcrumbs`, `Tabs`, `Pagination`, `Stepper`, `Link`, `TreeView`, `CommandPaletteTrigger` |
-| `gouilib/components/overlays` | Dialogs & feedback | `Alert`, `Modal`, `Drawer`, `Tooltip`, `ToastContainer`, `ToastTrigger`, `ProgressBar`, `Spinner`, `Skeleton` |
-| `gouilib/components/data` | Data display | `Table`, `List`, `DescriptionList`, `Accordion`, `Timeline`, `Sparkline`, `CalendarMonth` |
-| `gouilib/components/composite` | Ready-made pickers | `ThemeSelectDropdown`, `ThemeSwatchGrid`, `LanguageSelector`, `DigitsToggle`, `IconGallery` |
-| `gouilib/render/web` | HTTP/SSR page shell | `web.New(web.Options{...})`, `Handler`, `RenderPage`, `ContextFromRequest` |
-| `gouilib/render/desktop` | Desktop window + IPC | `desktop.New(desktop.Config{...})`, `Run(ctx, pageFn)` |
-| `gouilib/assets` | Embedded CSS & JS | `assets.BaseCSS`, `assets.BaseJS` |
+| `github.com/narayane88/GoUILib/core` | Base primitives & escaping | `Node`, `NodeFunc`, `RenderContext`, `H`, `Text`, `Raw`, `Fragment`, `If`, `IfElse`, `Map`, `Attrs`, `Classes`, `SafeURL`, `Size`, `Tone`, `On` |
+| `github.com/narayane88/GoUILib/theme` | Token schema & 8 presets | `DefaultManager`, `NewManager`, `List`, `Resolve`, `Extend`, `LoadJSON`, `EmitAllCSS`, `ContrastRatio` |
+| `github.com/narayane88/GoUILib/i18n` | EN / HI / MR catalog & formatters | `DefaultCatalog`, `T`, `Plural`, `ConfigureContext`, `ToDevanagariDigits`, `ToASCIIDigits`, `FormatINR`, `FormatDate` |
+| `github.com/narayane88/GoUILib/icons` | 199 scalable vector SVG icons | `Render`, `SVG`, `Register`, `Search`, `ByCategory`, `Count`, `Options`, constants (`icons.Save`, `icons.Rupee`, `icons.Palette`, ...) |
+| `github.com/narayane88/GoUILib/components/buttons` | Complete button system | `Button`, `Primary`, `Secondary`, `Outline`, `Ghost`, `LinkButton`, `Gradient`, `Success`, `Warning`, `Danger`, `Info`, `Icon`, `Copy`, `ToggleButton`, `UploadButton`, `ThemeToggleButton`, `CloseButton`, `FAB`, `Group`, `SplitButton`, `SegmentedControl`, `ChipButton` |
+| `github.com/narayane88/GoUILib/components/layout` | Structural layout containers | `Container`, `Section`, `HStack`, `VStack`, `Grid`, `AutoGrid`, `Card`, `Panel`, `Divider`, `VerticalDivider`, `Spacer`, `ScrollArea`, `SplitPane`, `AspectRatio` |
+| `github.com/narayane88/GoUILib/components/typography` | Text & display elements | `Heading`, `Text`, `Muted`, `Caption`, `Label`, `Code`, `CodeBlock`, `Blockquote`, `Kbd`, `Badge`, `DotBadge`, `Tag`, `Avatar`, `AvatarGroup`, `Stat`, `EmptyState` |
+| `github.com/narayane88/GoUILib/components/forms` | Form controls | `FormField`, `TextInput`, `PasswordInput`, `SearchInput`, `NumberInput`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `ColorPicker`, `FileDropzone`, `OTPInput`, `Rating`, `Fieldset` |
+| `github.com/narayane88/GoUILib/components/navigation` | App navigation | `Navbar`, `Sidebar`, `Breadcrumbs`, `Tabs`, `Pagination`, `Stepper`, `Link`, `TreeView`, `CommandPaletteTrigger` |
+| `github.com/narayane88/GoUILib/components/overlays` | Dialogs & feedback | `Alert`, `Modal`, `Drawer`, `Tooltip`, `ToastContainer`, `ToastTrigger`, `ProgressBar`, `Spinner`, `Skeleton` |
+| `github.com/narayane88/GoUILib/components/data` | Data display | `Table`, `List`, `DescriptionList`, `Accordion`, `Timeline`, `Sparkline`, `CalendarMonth` |
+| `github.com/narayane88/GoUILib/components/composite` | Ready-made pickers | `ThemeSelectDropdown`, `ThemeSwatchGrid`, `LanguageSelector`, `DigitsToggle`, `IconGallery` |
+| `github.com/narayane88/GoUILib/render/web` | HTTP/SSR page shell | `web.New(web.Options{...})`, `Handler`, `RenderPage`, `ContextFromRequest` |
+| `github.com/narayane88/GoUILib/render/desktop` | Desktop window + IPC | `desktop.New(desktop.Config{...})`, `Run(ctx, pageFn)` |
+| `github.com/narayane88/GoUILib/assets` | Embedded CSS & JS | `assets.BaseCSS`, `assets.BaseJS` |
 
 ---
 
@@ -49,14 +49,14 @@ import (
 	"log"
 	"net/http"
 
-	"gouilib/components/buttons"
-	"gouilib/components/composite"
-	"gouilib/components/layout"
-	"gouilib/core"
-	"gouilib/i18n"
-	"gouilib/icons"
-	"gouilib/render/web"
-	"gouilib/theme"
+	"github.com/narayane88/GoUILib/components/buttons"
+	"github.com/narayane88/GoUILib/components/composite"
+	"github.com/narayane88/GoUILib/components/layout"
+	"github.com/narayane88/GoUILib/core"
+	"github.com/narayane88/GoUILib/i18n"
+	"github.com/narayane88/GoUILib/icons"
+	"github.com/narayane88/GoUILib/render/web"
+	"github.com/narayane88/GoUILib/theme"
 )
 
 func main() {

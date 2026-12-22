@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"gouilib/core"
+	"github.com/narayane88/GoUILib/core"
 )
 
 // Name is a type-safe identifier for a registered vector icon.

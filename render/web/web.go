@@ -6,10 +6,10 @@ import (
 	"net/http"
 	"strings"
 
-	"gouilib/assets"
-	"gouilib/core"
-	"gouilib/i18n"
-	"gouilib/theme"
+	"github.com/narayane88/GoUILib/assets"
+	"github.com/narayane88/GoUILib/core"
+	"github.com/narayane88/GoUILib/i18n"
+	"github.com/narayane88/GoUILib/theme"
 )
 
 // Options configures the GoUILib Web renderer.

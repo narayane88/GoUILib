@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"gouilib/core"
+	"github.com/narayane88/GoUILib/core"
 )
 
 // Locale metadata describes a supported language.
