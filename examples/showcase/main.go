@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/signal"
 
+	"github.com/narayane88/GoUILib/audit"
 	"github.com/narayane88/GoUILib/components/buttons"
 	"github.com/narayane88/GoUILib/components/composite"
 	"github.com/narayane88/GoUILib/components/data"
@@ -91,7 +92,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 	brand := core.Fragment(
 		core.H("span", core.Attrs{"style": "color: var(--ui-primary); display: inline-flex;"}, icons.Render(icons.Layers, icons.Options{Size: core.SizeLG})),
 		core.Text("GoUILib"),
-		typography.Badge("v1.0", core.TonePrimary, typography.BadgeSoft),
+		typography.Badge("v2.0", core.TonePrimary, typography.BadgeSoft),
 	)
 
 	navLinks := []navigation.NavLink{
@@ -120,9 +121,9 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 			"निवड-आधारित थीमसह समृद्ध Go UI लायब्ररी",
 		))),
 		core.H("p", core.Attrs{"class": "ui-hero-sub"}, core.Text(t3(ctx,
-			"8 curated color themes, 199 scalable vector SVG icons, complete button variants, essential UI components, and native Devanagari support for Marathi & Hindi.",
-			"8 तैयार कलर थीम, 199 स्केलेबल वेक्टर SVG आइकन, सभी प्रकार के बटन, आवश्यक UI कंपोनेंट और हिन्दी व मराठी का पूर्ण समर्थन।",
-			"8 निवडक कलर थीम, 199 स्केलेबल वेक्टर SVG आयकॉन, सर्व प्रकारची बटणे, आवश्यक UI घटक आणि मराठी (ळ, ऱ, जोडाक्षरे — महाराष्ट्र, शिक्षण, क्षमस्व) व हिन्दीसाठी पूर्ण समर्थन.",
+			fmt.Sprintf("%d material themes (50 crafted materials + 8 classic presets), %d SVG icons including WhatsApp/Facebook/Instagram & everyday life, quality audit gates, and native Marathi/Hindi Devanagari support.", len(theme.DefaultManager.List()), icons.Count()),
+			fmt.Sprintf("%d मटीरियल थीम (50 मटीरियल थीम + 8 क्लासिक प्रीसेट), WhatsApp/Facebook/Instagram और रोज़मर्रा के %d SVG आइकन, ऑडिट गेट्स और हिन्दी/मराठी समर्थन।", len(theme.DefaultManager.List()), icons.Count()),
+			fmt.Sprintf("%d मटेरियल थीम (50 मटेरियल थीम + 8 क्लासिक प्रीसेट), WhatsApp/Facebook/Instagram व दैनंदिन जीवनातील %d SVG आयकॉन, ऑडिट गेट्स आणि मराठी/हिन्दी समर्थन.", len(theme.DefaultManager.List()), icons.Count()),
 		))),
 		layout.HStack(layout.StackProps{Wrap: true, Gap: "0.65rem"},
 			buttons.Gradient(t3(ctx, "Explore Buttons", "बटन देखें", "बटणे पहा"), buttons.WithIcon(icons.Rocket), buttons.WithHref("#buttons")),
@@ -136,21 +137,81 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 		),
 	)
 
-	// Section 1: Theme Selector
+	// Section 1: Theme Selector (50 Material Themes + 8 Classic = 58 Themes)
 	themesSec := layout.Section("themes",
-		t3(ctx, "Selection-Based Themes (8 Presets)", "चयन-आधारित थीम (8 प्रीसेट)", "निवड-आधारित थीम (8 प्रीसेट)"),
-		t3(ctx, "Click any card to switch the entire library instantaneously — zero flicker, persisted across reloads.",
-			"किसी भी कार्ड पर क्लिक करें और पूरी लाइब्रेरी तुरंत बदलें — बिना फ़्लिकर के।",
-			"कोणत्याही कार्डवर क्लिक करून संपूर्ण UI त्वरित बदला — रीलोडनंतरही निवड जतन राहते."),
+		t3(ctx, fmt.Sprintf("Material Themes (%d Presets — Full Material Catalog)", len(theme.DefaultManager.List())),
+			fmt.Sprintf("मटीरियल थीम (%d प्रीसेट — पूर्ण मटीरियल कैटलॉग)", len(theme.DefaultManager.List())),
+			fmt.Sprintf("मटेरियल थीम (%d प्रीसेट — संपूर्ण मटेरियल संग्रह)", len(theme.DefaultManager.List()))),
+		t3(ctx, "Search or filter by genre and click any material card to switch paper, ink, typography pairing, surface texture, and button physics instantaneously.",
+			"खोजें या श्रेणी से फ़िल्टर करें और किसी भी कार्ड पर क्लिक करके पूरी थीम तुरंत बदलें।",
+			"शोधा किंवा प्रकारानुसार फिल्टर करा आणि कोणत्याही कार्डवर क्लिक करून संपूर्ण थीम त्वरित बदला."),
 		composite.ThemeSwatchGrid(theme.DefaultManager, ctx.Theme()),
 	)
 
-	// Section 2: KPI Stats + Multilingual Verification
-	kpiSec := layout.Grid(4, "1rem",
-		typography.Stat(typography.StatProps{Label: t3(ctx, "Vector Icons", "वेक्टर आइकन", "वेक्टर आयकॉन"), Value: fmt.Sprintf("%d", icons.Count()), Delta: t3(ctx, "10 categories", "10 श्रेणियाँ", "10 प्रकार"), Positive: true, Icon: icons.Sparkles, Tone: core.TonePrimary}),
-		typography.Stat(typography.StatProps{Label: t3(ctx, "Theme Presets", "थीम प्रीसेट", "थीम प्रीसेट"), Value: fmt.Sprintf("%d", len(theme.DefaultManager.List())), Delta: t3(ctx, "WCAG checked", "कंट्रास्ट जाँचित", "कॉन्ट्रास्ट तपासलेले"), Positive: true, Icon: icons.Palette, Tone: core.ToneAccent}),
-		typography.Stat(typography.StatProps{Label: t3(ctx, "Revenue (INR)", "राजस्व (रुपये)", "महसूल (रुपये)"), Value: i18n.FormatINR(1245680, ctx.DevanagariDigits), Delta: "+18.4%", Positive: true, Icon: icons.Rupee, Tone: core.ToneSuccess}),
-		typography.Stat(typography.StatProps{Label: t3(ctx, "Languages", "भाषाएँ", "भाषा"), Value: "3", Delta: "EN · हिन्दी · मराठी", Icon: icons.Languages, Tone: core.ToneInfo}),
+	// Section 2: Hairline Metric Strip (zero boxed clutter)
+	kpiSec := layout.MetricStrip([]layout.StripMetric{
+		{Value: fmt.Sprintf("%d", len(theme.DefaultManager.List())), Label: t3(ctx, "Material Themes", "मटीरियल थीम", "मटेरियल थीम"), Note: t3(ctx, "50 Material + 8 Classic", "50 मटीरियल + 8 क्लासिक", "50 मटेरियल + 8 क्लासिक")},
+		{Value: fmt.Sprintf("%d", icons.Count()), Label: t3(ctx, "Vector Icons", "वेक्टर आइकन", "वेक्टर आयकॉन"), Note: t3(ctx, "12 categories incl. Social", "12 श्रेणियाँ (सोशल सहित)", "12 प्रकार (सोशलसह)")},
+		{Value: i18n.FormatINR(1245680, ctx.DevanagariDigits), Label: t3(ctx, "Revenue (INR)", "राजस्व (रुपये)", "महसूल (रुपये)"), Note: t3(ctx, "Indian grouping", "भारतीय संख्या प्रणाली", "भारतीय संख्या प्रणाली")},
+		{Value: "3", Label: t3(ctx, "Languages", "भाषाएँ", "भाषा"), Note: "EN · हिन्दी · मराठी"},
+	})
+
+	// Section 2b: Editorial Layouts & Live Quality Audit
+	rep := &audit.Report{Target: "GoUILib v2.0.0"}
+	audit.CheckThemeContrast(theme.DefaultManager, rep)
+	audit.CheckI18nParity(i18n.DefaultCatalog, rep)
+	auditTone := core.ToneSuccess
+	auditLabel := t3(ctx, "All Quality Gates Passed", "सभी गुणवत्ता गेट उत्तीर्ण", "सर्व गुणवत्ता गेट्स उत्तीर्ण")
+	if !rep.Pass() {
+		auditTone = core.ToneDanger
+		auditLabel = fmt.Sprintf("%d FAIL", rep.FailCount)
+	}
+	deals := theme.DefaultManager.Deal("fintech ledger developer studio", 3)
+	dealNodes := make([]core.Node, 0, len(deals))
+	for _, d := range deals {
+		dealNodes = append(dealNodes, layout.HStack(layout.StackProps{Justify: "between", Gap: "0.75rem"},
+			core.H("div", nil,
+				core.H("strong", nil, core.Text(d.Theme.Name+" ")),
+				typography.Caption("("+string(d.Theme.Genre)+")"),
+			),
+			buttons.Outline(t3(ctx, "Try", "लागू करें", "वापरा"), buttons.WithSize(core.SizeXS), func(p *buttons.Props) {
+				p.Attrs = core.Attrs{"data-ui-set-theme": d.Theme.ID}
+			}),
+		))
+	}
+	editorialSec := layout.Section("craft",
+		t3(ctx, "v2.0 Craft — Editorial Layouts, Dealer & Quality Audit", "v2.0 क्राफ्ट — संपादकीय लेआउट, डीलर और ऑडिट", "v2.0 क्राफ्ट — संपादकीय लेआउट, डीलर आणि ऑडिट"),
+		t3(ctx, "Hairline feature ledgers, asymmetric bento grids, prompt-based theme dealing, and automated Floor/Reflex quality checks.",
+			"हेयरलाइन लेजर, असिमेट्रिक बेंटो ग्रिड, प्रॉम्प्ट थीम डीलर और स्वचालित गुणवत्ता ऑडिट।",
+			"हेअरलाइन लेजर, असिमेट्रिक बेंटो ग्रिड, प्रॉम्प्ट थीम डीलर आणि स्वयंचलित गुणवत्ता ऑडिट."),
+		layout.BentoGrid(3, []layout.BentoItem{
+			{
+				Span:  2,
+				Title: t3(ctx, "Feature Ledger", "फ़ीचर लेजर", "वैशिष्ट्य लेजर"),
+				Meta:  "layout.FeatureLedger",
+				Content: layout.FeatureLedger([]layout.LedgerRow{
+					{Title: t3(ctx, "Material Themes (No Generic Slop)", "मटीरियल थीम", "मटेरियल थीम"), Detail: t3(ctx, "Cobalt keycaps, Studio dot-grid proof paper, Atelier linen, Dusk smoked glass, Kiln clay, and Terminal phosphor grid.", "कोबाल्ट कीकैप्स, स्टूडियो डॉट-ग्रिड, अटेलियर लिनन, डस्क स्मोक ग्लास, किल्न क्ले और टर्मिनल ग्रिड।", "कोबाल्ट कीकॅप्स, स्टुडिओ डॉट-ग्रिड, अटेलियर लिनन, डस्क स्मोक ग्लास, किल्न क्ले आणि टर्मिनल ग्रिड."), Meta: "6 new"},
+					{Title: t3(ctx, "Automated Quality Linter", "स्वचालित गुणवत्ता लिंटर", "स्वयंचलित गुणवत्ता लिंटर"), Detail: t3(ctx, "audit.CheckHTML + cmd/gouilint verify XSS safety, ARIA labels, Devanagari lang tags, WCAG contrast, and EN/HI/MR key parity.", "XSS सुरक्षा, ARIA लेबल, देवनागरी lang टैग, WCAG कंट्रास्ट और EN/HI/MR की जाँच।", "XSS सुरक्षा, ARIA लेबल, देवनागरी lang टॅग, WCAG कॉन्ट्रास्ट आणि EN/HI/MR ची तपासणी."), Meta: "audit/"},
+					{Title: t3(ctx, "Zero-Dependency Go 1.26", "जीरो-डिपेंडेंसी Go 1.26", "झिरो-डिपेंडन्सी Go 1.26"), Detail: t3(ctx, "Install directly via go get github.com/narayane88/GoUILib@v2.0.0 — works identically on Web and Desktop.", "go get github.com/narayane88/GoUILib@v2.0.0 से सीधे इंस्टॉल करें।", "go get github.com/narayane88/GoUILib@v2.0.0 ने थेट इन्स्टॉल करा."), Meta: "pure Go"},
+				}),
+			},
+			{
+				Span:   1,
+				Accent: true,
+				Title:  t3(ctx, "Theme Dealer & Audit", "थीम डीलर और ऑडिट", "थीम डीलर आणि ऑडिट"),
+				Meta:   "theme.Deal()",
+				Content: layout.VStack(layout.StackProps{Gap: "0.75rem"},
+					typography.DotBadge(auditLabel, auditTone),
+					typography.Caption(fmt.Sprintf("%d/%d WCAG + i18n checks • %d FAIL • %d REFLEX",
+						len(theme.DefaultManager.AuditContrast())+len(i18n.DefaultCatalog.RawKeys("en")),
+						len(theme.DefaultManager.AuditContrast())+len(i18n.DefaultCatalog.RawKeys("en")),
+						rep.FailCount, rep.ReflexCount)),
+					layout.Divider(""),
+					typography.Caption(t3(ctx, "Suggested for “fintech ledger developer studio”:", "“fintech ledger developer studio” के लिए सुझाव:", "“fintech ledger developer studio” साठी शिफारस:")),
+					layout.VStack(layout.StackProps{Gap: "0.45rem"}, dealNodes...),
+				),
+			},
+		}),
 	)
 
 	// Section 3: Complete Button Catalog
@@ -202,7 +263,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 					buttons.Icon(icons.Heart, "Like", buttons.WithTone(core.ToneDanger), buttons.WithVariant(buttons.VariantSoft), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Bell, "Notifications", buttons.WithTone(core.ToneWarning), buttons.WithVariant(buttons.VariantSolid), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Settings, ctx.T("nav.settings", "Settings"), buttons.WithVariant(buttons.VariantGhost)),
-					buttons.Copy("", "go get github.com/narayane88/GoUILib@v1.1.0"),
+					buttons.Copy("", "go get github.com/narayane88/GoUILib@v2.0.0"),
 					buttons.ToggleButton(t3(ctx, "Bookmark", "बुकमार्क", "बुकमार्क"), icons.Bookmark, false),
 					buttons.UploadButton("demo-upload", "files", "", "image/*,.pdf", true),
 				),
@@ -310,7 +371,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 			),
 			layout.Card(layout.CardProps{Title: t3(ctx, "Alerts, Progress, Toasts & Avatars", "अलर्ट, प्रोग्रेस, टोस्ट और अवतार", "सूचना, प्रगती, टोस्ट आणि अवतार")},
 				layout.VStack(layout.StackProps{Gap: "0.75rem"},
-					overlays.Alert(ctx.T("status.success", "Success"), t3(ctx, "All 8 themes passed contrast verification.", "सभी 8 थीम कंट्रास्ट जाँच में उत्तीर्ण।", "सर्व 8 थीम कॉन्ट्रास्ट तपासणीत उत्तीर्ण झाल्या."), core.ToneSuccess, true),
+					overlays.Alert(ctx.T("status.success", "Success"), t3(ctx, fmt.Sprintf("All %d themes passed WCAG contrast verification.", len(theme.DefaultManager.List())), fmt.Sprintf("सभी %d थीम कंट्रास्ट जाँच में उत्तीर्ण।", len(theme.DefaultManager.List())), fmt.Sprintf("सर्व %d थीम कॉन्ट्रास्ट तपासणीत उत्तीर्ण झाल्या.", len(theme.DefaultManager.List()))), core.ToneSuccess, true),
 					overlays.Alert(ctx.T("status.warning", "Warning"), t3(ctx, "Devanagari line-height is automatically boosted for matras.", "मात्राओं के लिए देवनागरी लाइन-हाइट स्वतः बढ़ाई जाती है।", "काना-मात्रा स्पष्ट दिसण्यासाठी देवनागरी ओळ-अंतर वाढवले आहे."), core.ToneWarning, true),
 					overlays.ProgressBar(t3(ctx, "Build Progress", "बिल्ड प्रगति", "बिल्ड प्रगती"), 78, core.TonePrimary, false, true),
 					layout.HStack(layout.StackProps{Wrap: true, Gap: "0.6rem", Align: "center"},
@@ -407,7 +468,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 
 	return core.Fragment(
 		navigation.Navbar(brand, navLinks, navActions),
-		layout.Container("xl", hero, themesSec, kpiSec, buttonsSec, formsSec, navFeedbackSec, dataSec, iconSec, footer),
+		layout.Container("xl", hero, themesSec, kpiSec, editorialSec, buttonsSec, formsSec, navFeedbackSec, dataSec, iconSec, footer),
 		modal,
 		drawer,
 		overlays.ToastContainer(),

@@ -23,8 +23,8 @@ import (
 func TestThemesAndWCAGContrast(t *testing.T) {
 	mgr := theme.NewManager()
 	list := mgr.List()
-	if len(list) != 8 {
-		t.Fatalf("expected 8 preset themes, got %d", len(list))
+	if len(list) != 58 {
+		t.Fatalf("expected 58 preset themes (50 material themes + 8 classic), got %d", len(list))
 	}
 
 	css := mgr.EmitAllCSS()

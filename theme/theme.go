@@ -59,12 +59,47 @@ type ColorTokens struct {
 	Info      SemanticColor `json:"info"`
 }
 
+// Genre classifies a theme's broad typographic and material family.
+type Genre string
+
+const (
+	GenreModernMinimal Genre = "modern-minimal"
+	GenreEditorial     Genre = "editorial"
+	GenreAtmospheric   Genre = "atmospheric"
+	GenrePlayful       Genre = "playful"
+	GenreClassic       Genre = "classic"
+)
+
+// Posture expresses how strongly a theme commits its accent color.
+type Posture string
+
+const (
+	PostureRestrained  Posture = "restrained"
+	PostureCommitted   Posture = "committed"
+	PostureFullPalette Posture = "full-palette"
+	PostureDrenched    Posture = "drenched"
+)
+
+// SurfacePattern selects subtle CSS material texture emitted for a theme.
+type SurfacePattern string
+
+const (
+	SurfaceNone   SurfacePattern = "none"
+	SurfaceDots   SurfacePattern = "dots"
+	SurfaceGrid   SurfacePattern = "grid"
+	SurfaceGlass  SurfacePattern = "glass"
+	SurfaceKeycap SurfacePattern = "keycap"
+)
+
 // TypographyTokens defines font families and line-height defaults tuned for Latin + Devanagari.
 type TypographyTokens struct {
-	FontSans       string `json:"fontSans"`
-	FontMono       string `json:"fontMono"`
-	LineHeightBase string `json:"lineHeightBase"`
-	LineHeightHead string `json:"lineHeightHead"`
+	FontSans        string `json:"fontSans"`
+	FontDisplay     string `json:"fontDisplay,omitempty"`
+	FontMono        string `json:"fontMono"`
+	LineHeightBase  string `json:"lineHeightBase"`
+	LineHeightHead  string `json:"lineHeightHead"`
+	TrackingDisplay string `json:"trackingDisplay,omitempty"`
+	DisplayWeight   string `json:"displayWeight,omitempty"`
 }
 
 // RadiusTokens controls corner rounding across components.
@@ -84,12 +119,17 @@ type ShadowTokens struct {
 	XL string `json:"xl"`
 }
 
-// Theme represents a complete selectable visual theme.
+// Theme represents a complete selectable visual theme / material contract.
 type Theme struct {
 	ID          string           `json:"id"`
 	Name        string           `json:"name"`
 	NameKey     string           `json:"nameKey,omitempty"`
 	Description string           `json:"description,omitempty"`
+	Genre       Genre            `json:"genre,omitempty"`
+	Posture     Posture          `json:"posture,omitempty"`
+	Material    string           `json:"material,omitempty"`
+	Surface     SurfacePattern   `json:"surface,omitempty"`
+	Keywords    []string         `json:"keywords,omitempty"`
 	Polarity    Polarity         `json:"polarity"`
 	Preview     [3]string        `json:"preview"` // swatch preview colors [bg, primary, accent]
 	Colors      ColorTokens      `json:"colors"`
@@ -101,10 +141,13 @@ type Theme struct {
 // DefaultTypography returns Devanagari-friendly font stacks with offline system fallbacks.
 func DefaultTypography() TypographyTokens {
 	return TypographyTokens{
-		FontSans:       `"Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif`,
-		FontMono:       `"JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`,
-		LineHeightBase: "1.6",
-		LineHeightHead: "1.35",
+		FontSans:        `"Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif`,
+		FontDisplay:     `"Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif`,
+		FontMono:        `"JetBrains Mono", "Cascadia Code", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`,
+		LineHeightBase:  "1.6",
+		LineHeightHead:  "1.28",
+		TrackingDisplay: "-0.022em",
+		DisplayWeight:   "750",
 	}
 }
 
@@ -171,6 +214,24 @@ func (m *Manager) Register(t *Theme) {
 	}
 	if t.Typography.FontSans == "" {
 		t.Typography = DefaultTypography()
+	}
+	if t.Typography.FontDisplay == "" {
+		t.Typography.FontDisplay = t.Typography.FontSans
+	}
+	if t.Typography.TrackingDisplay == "" {
+		t.Typography.TrackingDisplay = "-0.02em"
+	}
+	if t.Typography.DisplayWeight == "" {
+		t.Typography.DisplayWeight = "700"
+	}
+	if t.Genre == "" {
+		t.Genre = GenreClassic
+	}
+	if t.Posture == "" {
+		t.Posture = PostureRestrained
+	}
+	if t.Surface == "" {
+		t.Surface = SurfaceNone
 	}
 	if t.Radius.MD == "" {
 		t.Radius = DefaultRadii()
@@ -320,9 +381,15 @@ func (t *Theme) EmitVars() string {
 	writeSemantic("info", t.Colors.Info)
 
 	write("font-sans", t.Typography.FontSans)
+	write("font-display", t.Typography.FontDisplay)
 	write("font-mono", t.Typography.FontMono)
 	write("lh-base", t.Typography.LineHeightBase)
 	write("lh-head", t.Typography.LineHeightHead)
+	write("tracking-display", t.Typography.TrackingDisplay)
+	write("display-weight", t.Typography.DisplayWeight)
+	write("surface-pattern", string(t.Surface))
+	write("genre", string(t.Genre))
+	write("posture", string(t.Posture))
 
 	write("radius-sm", t.Radius.SM)
 	write("radius-md", t.Radius.MD)

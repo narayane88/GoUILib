@@ -1,17 +1,23 @@
-# GoUILib
+# GoUILib v2.0.0
 
-A rich, zero-dependency **Web + Desktop Go UI library** with:
-- **Selection-Based Theme System (8 Presets)**: `light`, `dark`, `high-contrast`, `nord`, `dracula`, `ocean`, `forest`, `solarized` — instant runtime switching, custom token overrides, JSON theme loading, and scoped sub-themes.
-- **First-Class Multilingual Support (`en`, `hi`, `mr`)**: English, Hindi (**हिन्दी**), and Marathi (**मराठी**) with Devanagari-safe typography, `lang` OpenType glyph selection (`ळ`, `ऱ`, conjuncts), fallback chain (`mr → hi → en`), optional Devanagari numeral toggle (`०-९`), and Indian currency formatting (`₹12,45,680`).
-- **199 Built-In Scalable Vector Icons (`icons/`)**: Crisp `24×24` SVG icons tinted automatically with `currentColor`, organized across 10 categories with live search and custom icon registration.
-- **Complete Button Catalog (`components/buttons`)**: Solid, Soft, Outline, Ghost, Link, Gradient, 7 semantic tones, sizes `xs`–`xl`, shapes (`square`, `rounded`, `pill`, `circle`), Icon-Only, Loading/Spinner, Toggle (`aria-pressed`), Copy-to-Clipboard, Split/Dropdown, Button Groups, Segmented Controls, Chips, Upload trigger, and FAB / Extended FAB.
-- **Full Essential UI Suite**: Layout, Typography, Forms (including Password toggle, Stepper, Slider, OTP, Rating, ColorPicker, FileDropzone), Navigation (Navbar, Sidebar, Breadcrumbs, Tabs, Pagination, Stepper, TreeView, CommandPalette trigger), Overlays (Modal, Drawer, Alert, Tooltip, Toast, Progress, Spinner, Skeleton), Data Display (Table, List, DescriptionList, Accordion, Timeline, Calendar, Sparkline), and Composite Widgets (`ThemeSelector`, `LanguageSelector`, `IconGallery`).
-- **Dual Backends**: `render/web` (standard `net/http` SSR) and `render/desktop` (standalone native OS app window using system WebView/Chromium for accurate Devanagari shaping with zero CGo).
+A rich, zero-dependency **Web + Desktop Go UI library** with **58 material themes, 303 vector icons (including Social & Brands and Everyday Life), editorial layouts, and automated anti-AI-slop quality audit gates** — plus first-class **English / Hindi (हिन्दी) / Marathi (मराठी)** support.
+
+### Highlights
+- **58 Material-Based Themes (`theme/`)**:
+  - **50 Crafted Material Themes**: `almanac`, `arcade`, `atelier`, `bloom`, `blueprint`, `broadside`, `brutal`, `carnival`, `cobalt`, `console`, `coral`, `darkroom`, `dose`, `dusk`, `editorial`, `formwork`, `furrow`, `garden`, `grid`, `halftone`, `hedgerow`, `hum`, `ink`, `kiln`, `loom`, `lumen`, `manifesto`, `midnight`, `newsprint`, `overprint`, `pasteup`, `piste`, `refract`, `ribbon`, `rim`, `riso`, `solstice`, `specimen`, `spore`, `sport`, `squeeze`, `sticker`, `studio`, `terminal`, `terrazzo`, `ultraviolet`, `vantage`, `vellum`, `wayfind`, `werkstatt`.
+  - **8 Classic Presets**: `light`, `dark`, `high-contrast` (AAA), `nord`, `dracula`, `ocean`, `forest`, `solarized`.
+  - **Prompt-Based Theme Dealer**: `theme.DefaultManager.Deal(prompt, 3, exclude...)` recommends fitting materials by keyword, genre, and polarity.
+- **Anti-AI-Slop Quality Audit Linter (`audit/` + `cmd/gouilint`)**: Enforces Floor (`FAIL`) and Reflex (`REFLEX`) gates for XSS/URL safety, ARIA labels, `aria-pressed`, unique IDs, `lang` attribute for Devanagari shaping, WCAG AA/AAA contrast across all 14 themes, and EN/HI/MR key parity.
+- **Editorial Layout Primitives (`components/layout`)**: `BentoGrid`, `FeatureLedger`, `MetricStrip`, `SplitStudio`, and `Specimen` with tabular numerals and display typography pairings.
+- **First-Class Multilingual Support (`en`, `hi`, `mr`)**: 100% key parity across English, Hindi (**हिन्दी**), and Marathi (**मराठी**), Devanagari `locl` shaping hints (`ळ`, `ऱ`, conjuncts), `mr → hi → en` fallback, optional Devanagari digit toggle (`०-९`), and Indian currency formatting (`₹12,45,680`).
+- **303 Built-In Scalable Vector Icons (`icons/`)**: Crisp `24×24` SVG icons across **12 categories** including **Social & Brands** (`WhatsApp`, `Facebook`, `Instagram`, `YouTube`, `TwitterX`, `LinkedIn`, `GitHub`, `Telegram`, `Discord`, `Reddit`, `Pinterest`, `Snapchat`, `Spotify`, `Slack`, `TikTok`, `Google`, `Apple`, `Android`, `Microsoft`, `Chrome`, `Amazon`, `Figma`, `Notion`, `ZoomMeet`, etc.) and **Everyday Life** (`Car`, `Bike`, `Bus`, `Train`, `Plane`, `Hospital`, `HeartPulse`, `Pill`, `Stethoscope`, `Coffee`, `Utensils`, `Pizza`, `Gift`, `Lamp`, `Fan`, `Tv`, `Book`, `GraduationCap`, `Hammer`, `Wrench`, `Umbrella`, `Fingerprint`, `IdCard`, and more).
+- **Complete Button Catalog (`components/buttons`)** & **Essential UI Suite**: Forms, Navigation, Overlays, Data Display, Composite Pickers (with genre-filterable `ThemeSwatchGrid`), and smooth interaction motion system respecting `prefers-reduced-motion`.
+- **Dual Backends**: `render/web` (pure Go `net/http` SSR with design decision stamp comment) and `render/desktop` (standalone OS app window via Edge/Chrome app mode with zero CGo + JSON IPC bridge).
 
 ## Installation
 
 ```bash
-go get github.com/narayane88/GoUILib@v1.1.0
+go get github.com/narayane88/GoUILib@v2.0.0
 ```
 
 Requires Go `1.26+`. Zero external dependencies — no vendoring or `replace` directive needed.
@@ -28,15 +34,20 @@ Run the interactive showcase in **Desktop window mode**:
 go run ./examples/showcase --mode=desktop
 ```
 
-Pass `--google-fonts` to optionally load `Noto Sans Devanagari` + `Inter` from Google Fonts (by default GoUILib works 100% offline using high-quality system fonts such as `Nirmala UI` on Windows).
-
-## Running Tests
+Run the built-in quality & contrast audit linter:
 ```bash
-go vet ./... && go test -v ./...
+go run ./cmd/gouilint
 ```
 
-## AI Assistant Usage Guide
-See [AI_USAGE.md](AI_USAGE.md) for a concise, copy-paste-ready package map, minimal Web/Desktop templates, data-attribute runtime reference, and rules for AI coding assistants generating GoUILib UIs.
+## Verification
+```bash
+go vet ./... && go test -v ./... && go build ./...
+```
+
+## AI Agent Support
+- [AGENTS.md](AGENTS.md) — repo rules for Claude Code, Codex, Cursor, OpenCode, and Antigravity.
+- [skills/gouilib/SKILL.md](skills/gouilib/SKILL.md) — reusable agent skill for building GoUILib UIs.
+- [AI_USAGE.md](AI_USAGE.md) — complete package map, copy-paste Go patterns, and data-attribute reference.
 
 ## Release Notes
-See [CHANGELOG.md](CHANGELOG.md) for release history (`v1.1.0`).
+See [CHANGELOG.md](CHANGELOG.md) for full release history (`v2.0.0`).

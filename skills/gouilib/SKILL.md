@@ -1,0 +1,31 @@
+---
+name: gouilib
+description: Build crisp, anti-AI-slop Web and Desktop Go UIs using github.com/narayane88/GoUILib v2.0.0 with 14 material themes, 199 SVG icons, English/Hindi/Marathi i18n, and automated quality audit gates.
+---
+
+# GoUILib v2.0.0 Design & Build Skill
+
+This skill helps AI agents build distinctive, high-craft Go Web and Desktop interfaces with **zero external dependencies**, **58 material themes**, **303 vector icons**, and first-class **English / Hindi (हिन्दी) / Marathi (मराठी)** support.
+
+## Workflow
+1. **Pick a Material Theme (never default blindly)**:
+   Use `theme.DefaultManager.Deal(prompt, 3)` to select from 14 materials:
+   - *Editorial*: `studio` (dot-grid proof paper, cadmium orange), `atelier` (warm ivory linen, terracotta)
+   - *Modern Minimal*: `cobalt` (hairline technical paper, keycap buttons, electric cobalt)
+   - *Atmospheric*: `dusk` (twilight slate, smoked glass, periwinkle/apricot), `terminal` (carbon grid, emerald)
+   - *Playful*: `kiln` (warm clay stoneware, ochre & sage)
+   - *Classic*: `light`, `dark`, `high-contrast` (AAA), `nord`, `dracula`, `ocean`, `forest`, `solarized`
+2. **Compose with Varied Anatomy**:
+   Mix `layout.MetricStrip`, `layout.FeatureLedger`, `layout.BentoGrid`, `layout.SplitStudio`, and `layout.Specimen` alongside `buttons`, `forms`, `navigation`, `overlays`, `data`, and `composite`.
+3. **Wire Multilingual Support & Icons**:
+   - Pass `core.RenderContext` through `i18n.DefaultCatalog.ConfigureContext(ctx, locale, devanagariDigits)`.
+   - Use `i18n.FormatINR` for rupee values and `ctx.Digits(...)` for numeric badges/counters.
+   - Use `icons.Render(icons.<Name>, ...)` from the 199 built-in theme-tintable SVG icons.
+4. **Verify With Quality Audit Gates**:
+   - Run `audit.FullAudit(target, htmlDoc, theme.DefaultManager, i18n.DefaultCatalog)` in tests or run `go run github.com/narayane88/GoUILib/cmd/gouilint`.
+   - Zero `FAIL` (Floor) findings allowed before finishing.
+
+## Install
+```bash
+go get github.com/narayane88/GoUILib@v2.0.0
+```

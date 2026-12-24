@@ -1,19 +1,21 @@
-# GoUILib — AI Assistant Usage Guide
+# GoUILib v2.0.0 — AI Assistant Usage Guide
 
-Use this document as context when asking an AI coding assistant to build Web or Desktop UIs with **GoUILib**.
+Use this guide as context when asking any AI coding assistant to build Web or Desktop UIs with **GoUILib v2.0.0** (featuring 58 material themes, 303 SVG icons, editorial layouts, and automated anti-AI-slop audit gates).
 
 ---
 
 ## 1. Library Overview & Stack
 - **Language / Runtime**: Pure Go `1.26`, **zero external dependencies** (standard library only).
-- **Module Path**: `github.com/narayane88/GoUILib` (install directly with `go get github.com/narayane88/GoUILib@v1.1.0`).
+- **Module Path**: `github.com/narayane88/GoUILib` (install directly with `go get github.com/narayane88/GoUILib@v2.0.0`).
 - **Targets**:
-  - `github.com/narayane88/GoUILib/render/web` — standard `net/http` SSR renderer (`http.HandlerFunc`)
-  - `github.com/narayane88/GoUILib/render/desktop` — standalone native app window launcher (Edge/Chrome `--app` mode, zero CGo) with `/__goui/action` JSON IPC bridge
-- **Themes (8 presets)**: `light`, `dark`, `high-contrast`, `nord`, `dracula`, `ocean`, `forest`, `solarized`
-- **Languages (3 built-in)**: English (`en`), Hindi (`hi`, हिन्दी), Marathi (`mr`, मराठी) with Devanagari-safe typography, `mr → hi → en` fallback, optional Devanagari digits (`०-९`), and Indian currency formatting (`₹12,45,680`).
-- **Icons**: **199** built-in `24×24` SVG icons (`currentColor`, theme-tintable) across 10 categories.
-- **Built-in Motion**: Click ripples, selection spring pops, star-rating cascade, modal/drawer/tab transitions, and `prefers-reduced-motion: reduce` support.
+  - `github.com/narayane88/GoUILib/render/web` — standard `net/http` SSR renderer with automatic CSS decision stamp comment
+  - `github.com/narayane88/GoUILib/render/desktop` — standalone OS app window launcher (Edge/Chrome `--app` mode, zero CGo) with `/__goui/action` JSON IPC bridge
+- **Themes (58 presets)**:
+  - **50 Material Themes**: `cobalt`, `studio`, `atelier`, `dusk`, `kiln`, `terminal`, plus 44 more editorial, modern-minimal, atmospheric, and playful materials (`almanac`, `blueprint`, `coral`, `dose`, `furrow`, `grid`, `loom`, `riso`, `vellum`, etc.)
+  - **8 Classic Presets**: `light`, `dark`, `high-contrast` (AAA), `nord`, `dracula`, `ocean`, `forest`, `solarized`
+- **Icons**: **303** built-in `24×24` SVG icons (`currentColor`, theme-tintable) across **12 categories** (including Social & Brands and Everyday Life).
+- **Anti-Slop Linter**: `github.com/narayane88/GoUILib/audit` + CLI `cmd/gouilint`.
+- **Built-in Motion**: Click ripples, selection spring pops, star-rating cascade, modal/drawer/tab transitions, tactile Cobalt keycap press, and `prefers-reduced-motion: reduce` support.
 
 ---
 
@@ -22,17 +24,19 @@ Use this document as context when asking an AI coding assistant to build Web or 
 | Import Path | Purpose | Key Entry Points |
 | :--- | :--- | :--- |
 | `github.com/narayane88/GoUILib/core` | Base primitives & escaping | `Node`, `NodeFunc`, `RenderContext`, `H`, `Text`, `Raw`, `Fragment`, `If`, `IfElse`, `Map`, `Attrs`, `Classes`, `SafeURL`, `Size`, `Tone`, `On` |
-| `github.com/narayane88/GoUILib/theme` | Token schema & 8 presets | `DefaultManager`, `NewManager`, `List`, `Resolve`, `Extend`, `LoadJSON`, `EmitAllCSS`, `ContrastRatio` |
+| `github.com/narayane88/GoUILib/theme` | Token schema, 14 materials & dealer | `DefaultManager`, `Deal`, `ByGenre`, `Genres`, `AuditContrast`, `Extend`, `LoadJSON`, `EmitAllCSS`, `ContrastRatio` |
+| `github.com/narayane88/GoUILib/audit` | Anti-AI-slop & a11y quality gates | `CheckHTML`, `CheckNode`, `CheckThemeContrast`, `CheckI18nParity`, `FullAudit`, `Report` |
+| `github.com/narayane88/GoUILib/cmd/gouilint` | CLI linter for CI / agents | `go run github.com/narayane88/GoUILib/cmd/gouilint -file page.html` |
 | `github.com/narayane88/GoUILib/i18n` | EN / HI / MR catalog & formatters | `DefaultCatalog`, `T`, `Plural`, `ConfigureContext`, `ToDevanagariDigits`, `ToASCIIDigits`, `FormatINR`, `FormatDate` |
 | `github.com/narayane88/GoUILib/icons` | 199 scalable vector SVG icons | `Render`, `SVG`, `Register`, `Search`, `ByCategory`, `Count`, `Options`, constants (`icons.Save`, `icons.Rupee`, `icons.Palette`, ...) |
 | `github.com/narayane88/GoUILib/components/buttons` | Complete button system | `Button`, `Primary`, `Secondary`, `Outline`, `Ghost`, `LinkButton`, `Gradient`, `Success`, `Warning`, `Danger`, `Info`, `Icon`, `Copy`, `ToggleButton`, `UploadButton`, `ThemeToggleButton`, `CloseButton`, `FAB`, `Group`, `SplitButton`, `SegmentedControl`, `ChipButton` |
-| `github.com/narayane88/GoUILib/components/layout` | Structural layout containers | `Container`, `Section`, `HStack`, `VStack`, `Grid`, `AutoGrid`, `Card`, `Panel`, `Divider`, `VerticalDivider`, `Spacer`, `ScrollArea`, `SplitPane`, `AspectRatio` |
+| `github.com/narayane88/GoUILib/components/layout` | Layout + v2 editorial primitives | `Container`, `Section`, `HStack`, `VStack`, `Grid`, `AutoGrid`, `Card`, `Panel`, `Divider`, `SplitPane`, `BentoGrid`, `FeatureLedger`, `MetricStrip`, `SplitStudio`, `Specimen` |
 | `github.com/narayane88/GoUILib/components/typography` | Text & display elements | `Heading`, `Text`, `Muted`, `Caption`, `Label`, `Code`, `CodeBlock`, `Blockquote`, `Kbd`, `Badge`, `DotBadge`, `Tag`, `Avatar`, `AvatarGroup`, `Stat`, `EmptyState` |
 | `github.com/narayane88/GoUILib/components/forms` | Form controls | `FormField`, `TextInput`, `PasswordInput`, `SearchInput`, `NumberInput`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `ColorPicker`, `FileDropzone`, `OTPInput`, `Rating`, `Fieldset` |
 | `github.com/narayane88/GoUILib/components/navigation` | App navigation | `Navbar`, `Sidebar`, `Breadcrumbs`, `Tabs`, `Pagination`, `Stepper`, `Link`, `TreeView`, `CommandPaletteTrigger` |
 | `github.com/narayane88/GoUILib/components/overlays` | Dialogs & feedback | `Alert`, `Modal`, `Drawer`, `Tooltip`, `ToastContainer`, `ToastTrigger`, `ProgressBar`, `Spinner`, `Skeleton` |
 | `github.com/narayane88/GoUILib/components/data` | Data display | `Table`, `List`, `DescriptionList`, `Accordion`, `Timeline`, `Sparkline`, `CalendarMonth` |
-| `github.com/narayane88/GoUILib/components/composite` | Ready-made pickers | `ThemeSelectDropdown`, `ThemeSwatchGrid`, `LanguageSelector`, `DigitsToggle`, `IconGallery` |
+| `github.com/narayane88/GoUILib/components/composite` | Ready-made pickers | `ThemeSelectDropdown`, `ThemeSwatchGrid` (with genre filter bar), `LanguageSelector`, `DigitsToggle`, `IconGallery` |
 | `github.com/narayane88/GoUILib/render/web` | HTTP/SSR page shell | `web.New(web.Options{...})`, `Handler`, `RenderPage`, `ContextFromRequest` |
 | `github.com/narayane88/GoUILib/render/desktop` | Desktop window + IPC | `desktop.New(desktop.Config{...})`, `Run(ctx, pageFn)` |
 | `github.com/narayane88/GoUILib/assets` | Embedded CSS & JS | `assets.BaseCSS`, `assets.BaseJS` |
@@ -41,7 +45,7 @@ Use this document as context when asking an AI coding assistant to build Web or 
 
 ## 3. Minimal Copy-Paste Patterns
 
-### Web App (`net/http`)
+### Pick a Theme Automatically via `Deal()` + Web App
 ```go
 package main
 
@@ -60,6 +64,9 @@ import (
 )
 
 func main() {
+	recommended := theme.DefaultManager.Deal("fintech ledger developer", 1)
+	theme.DefaultManager.SetDefault(recommended[0].Theme.ID)
+
 	r := web.New(web.Options{
 		Themes:  theme.DefaultManager,
 		Catalog: i18n.DefaultCatalog,
@@ -68,6 +75,13 @@ func main() {
 		func(ctx *core.RenderContext) string { return "My App" },
 		func(ctx *core.RenderContext) core.Node {
 			return layout.Container("lg",
+				layout.MetricStrip([]layout.StripMetric{
+					{Value: i18n.FormatINR(1245680, ctx.DevanagariDigits), Label: "Revenue"},
+					{Value: "99.9%", Label: "Uptime"},
+				}),
+				layout.FeatureLedger([]layout.LedgerRow{
+					{Title: "Material Themes", Detail: "Switch across 14 editorial & classic themes."},
+				}),
 				layout.HStack(layout.StackProps{Wrap: true, Gap: "0.75rem"},
 					composite.LanguageSelector(i18n.DefaultCatalog, "pills"),
 					composite.ThemeSelectDropdown(theme.DefaultManager, ctx.Theme()),
@@ -80,43 +94,34 @@ func main() {
 }
 ```
 
-### Desktop App + Go IPC Callback
+### Run Quality Audit Gates in Tests
 ```go
-app := desktop.New(desktop.Config{
-	Title:  "My Desktop App",
-	Width:  1280,
-	Height: 820,
-	OnAction: func(action, payload string) (map[string]any, error) {
-		return map[string]any{"toast": "Handled: " + action, "tone": "success"}, nil
-	},
-})
-if err := app.Run(ctx, buildPage); err != nil {
-	log.Fatal(err)
+rep := audit.FullAudit("dashboard", htmlDoc, theme.DefaultManager, i18n.DefaultCatalog)
+if !rep.Pass() {
+	t.Fatal(rep.FormatText())
 }
 ```
 
 ---
 
-## 4. Rules for AI Assistants Modifying or Extending GoUILib
-1. **Use semantic CSS tokens only**: Always style with `var(--ui-bg-surface)`, `var(--ui-fg-primary)`, `var(--ui-primary)`, `var(--ui-border-default)`, etc. Never hardcode light/dark hex colors inside components.
+## 4. Anti-AI-Slop Craft Rules
+1. **Use semantic CSS tokens only**: Never hardcode light/dark hex colors inside components.
 2. **Keep `.ui-tone-*` working**: Do not redefine `--t-*` after `.ui-tone-*` selectors in `assets/gouilib.css`.
-3. **Preserve `[hidden] { display: none !important; }`**: Required so flex/grid components (icon tiles, modals, drawers, menus, tab panels) hide reliably.
-4. **Always escape user text**: Use `core.Text(s)` for text content and `core.SafeURL(u)` for `href`/`src`. Reserve `core.Raw(s)` strictly for trusted registered SVGs/markup.
-5. **Multilingual parity**: Whenever adding a built-in message key to `i18n/messages.go`, add it to **all three maps**: `MessagesEN`, `MessagesHI`, and `MessagesMR`.
-6. **Respect accessibility**:
-   - Every icon-only button needs an `aria-label`.
-   - Toggle buttons must expose `aria-pressed`.
-   - Keep `lang` on `<html>` (`en`, `hi`, `mr`) so Devanagari OpenType shaping (`ळ`, `ऱ`, conjuncts) works properly.
-   - Respect `prefers-reduced-motion: reduce` for any new animation.
-7. **Always verify before finishing**:
+3. **Preserve `[hidden] { display: none !important; }`**: Required so flex/grid components hide reliably.
+4. **Keep inner input `:focus-visible` cleared**: Outer wrappers (`.ui-input-wrap:focus-within`) own the single clean focus ring.
+5. **Vary page anatomy**: Prefer `MetricStrip`, `FeatureLedger`, `BentoGrid`, and `SplitStudio` over rows of identical bordered cards.
+6. **Always escape user text**: `core.Text(s)` and `core.SafeURL(u)`.
+7. **Multilingual parity**: Add every new message key to `MessagesEN`, `MessagesHI`, and `MessagesMR`.
+8. **Verify every change**:
    ```bash
-   go vet ./... && go test -v ./... && go build ./...
+   go vet ./... && go test -v ./... && go build ./... && go run ./cmd/gouilint
    ```
 
 ---
 
-## 5. Handy Interactive Data Attributes (Built-in JS Runtime)
-- `data-ui-set-theme="<id>"` — switch active theme & persist cookie/localStorage
+## 5. Handy Interactive Data Attributes
+- `data-ui-set-theme="<id>"` — switch active theme & persist
+- `data-ui-genre-filter="all|modern-minimal|editorial|atmospheric|playful|classic"` — filter theme cards by material genre
 - `data-ui-theme-toggle="true"` — toggle light/dark polarity
 - `data-ui-set-lang="en|hi|mr"` — switch locale & persist
 - `data-ui-digits-toggle="true"` — toggle Western (`0-9`) / Devanagari (`०-९`) digits
@@ -125,8 +130,3 @@ if err := app.Run(ctx, buildPage); err != nil {
 - `data-ui-toast="<msg>"` + `data-toast-tone="success|warning|danger|info"` — show toast
 - `data-ui-on-click="<action>"` + `data-ui-click-payload="<val>"` — fire Desktop IPC callback
 - `data-ui-icon-filter="true"` — live-filter `#ui-icon-grid` tiles
-
----
-
-## 6. Example Prompt You Can Paste Into Any AI Tool
-> "Using `GoUILib` (see `AI_USAGE.md`), build a responsive dashboard screen with a `Navbar`, `ThemeSwatchGrid`, `LanguageSelector` (`en`/`hi`/`mr`), KPI `Stat` cards using `i18n.FormatINR`, a `Table` of records, a `Modal` creation form using `forms.FormField` and `buttons.Primary`/`Danger`, and wire Desktop IPC actions."

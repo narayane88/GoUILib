@@ -101,8 +101,8 @@ func (r *Renderer) RenderPage(ctx *core.RenderContext, title string, body core.N
 
 	var b strings.Builder
 	b.WriteString("<!DOCTYPE html>\n")
-	fmt.Fprintf(&b, `<html lang="%s" dir="%s" data-theme="%s">`+"\n",
-		html.EscapeString(lang), html.EscapeString(dir), html.EscapeString(activeTheme.ID))
+	fmt.Fprintf(&b, `<html lang="%s" dir="%s" data-theme="%s" data-theme-polarity="%s">`+"\n",
+		html.EscapeString(lang), html.EscapeString(dir), html.EscapeString(activeTheme.ID), html.EscapeString(string(activeTheme.Polarity)))
 	b.WriteString("<head>\n")
 	b.WriteString(`<meta charset="utf-8">` + "\n")
 	b.WriteString(`<meta name="viewport" content="width=device-width, initial-scale=1">` + "\n")
@@ -112,7 +112,13 @@ func (r *Renderer) RenderPage(ctx *core.RenderContext, title string, body core.N
 			strings.ReplaceAll(r.opts.FaviconSVG, `"`, `'`))
 	}
 	b.WriteString(head.String())
+	digitsMode := "ascii"
+	if ctx.DevanagariDigits {
+		digitsMode = "devanagari"
+	}
 	b.WriteString("<style>\n")
+	fmt.Fprintf(&b, "/* GoUILib · v2.0.0 · theme=%s · genre=%s · posture=%s · surface=%s · lang=%s · digits=%s */\n",
+		activeTheme.ID, activeTheme.Genre, activeTheme.Posture, activeTheme.Surface, lang, digitsMode)
 	b.WriteString(r.opts.Themes.EmitAllCSS())
 	b.WriteString("\n")
 	b.WriteString(assets.BaseCSS)

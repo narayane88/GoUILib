@@ -24,7 +24,7 @@ func ThemeSelectDropdown(mgr *theme.Manager, activeID string) core.Node {
 			if t.NameKey != "" {
 				label = ctx.T(t.NameKey, t.Name)
 			}
-			oa := core.Attrs{"value": t.ID}
+			oa := core.Attrs{"value": t.ID, "data-theme-polarity": string(t.Polarity)}
 			oa.SetBool("selected", t.ID == activeID)
 			opts = append(opts, core.H("option", oa, core.Text(label)))
 		}
@@ -40,7 +40,8 @@ func ThemeSelectDropdown(mgr *theme.Manager, activeID string) core.Node {
 	})
 }
 
-// ThemeSwatchGrid renders interactive preview swatch cards for every registered theme.
+// ThemeSwatchGrid renders interactive preview swatch cards for every registered theme,
+// with a genre filter bar and live search across the material catalog.
 func ThemeSwatchGrid(mgr *theme.Manager, activeID string) core.Node {
 	return core.NodeFunc(func(ctx *core.RenderContext) string {
 		if mgr == nil {
@@ -49,6 +50,26 @@ func ThemeSwatchGrid(mgr *theme.Manager, activeID string) core.Node {
 		if activeID == "" {
 			activeID = ctx.Theme()
 		}
+		// Build genre filter pills
+		genres := mgr.Genres()
+		pills := make([]core.Node, 0, len(genres)+1)
+		pills = append(pills, core.H("button", core.Attrs{
+			"type":                  "button",
+			"class":                 "ui-genre-pill is-active",
+			"data-ui-genre-filter":  "all",
+			"aria-pressed":          "true",
+		}, core.Text(ctx.T("theme.genre.all", "All")+" ("+ctx.Digits(fmt.Sprintf("%d", len(mgr.List())))+")")))
+		for _, g := range genres {
+			count := len(mgr.ByGenre(g))
+			gLabel := ctx.T("theme.genre."+string(g), string(g))
+			pills = append(pills, core.H("button", core.Attrs{
+				"type":                 "button",
+				"class":                "ui-genre-pill",
+				"data-ui-genre-filter": string(g),
+				"aria-pressed":         "false",
+			}, core.Text(gLabel+" ("+ctx.Digits(fmt.Sprintf("%d", count))+")")))
+		}
+
 		cards := make([]core.Node, 0, len(mgr.List()))
 		for _, t := range mgr.List() {
 			isAct := t.ID == activeID
@@ -60,26 +81,56 @@ func ThemeSwatchGrid(mgr *theme.Manager, activeID string) core.Node {
 			if t.NameKey != "" {
 				name = ctx.T(t.NameKey, t.Name)
 			}
+			genreLabel := ctx.T("theme.genre."+string(t.Genre), string(t.Genre))
 			swatches := core.H("div", core.Attrs{"class": "ui-theme-swatches", "aria-hidden": "true"},
 				core.H("span", core.Attrs{"style": core.Style("background", t.Preview[0])}),
 				core.H("span", core.Attrs{"style": core.Style("background", t.Preview[1])}),
 				core.H("span", core.Attrs{"style": core.Style("background", t.Preview[2])}),
 			)
+			descText := t.Material
+			if descText == "" {
+				descText = t.Description
+			}
+			searchHay := t.ID + " " + t.Name + " " + string(t.Genre) + " " + string(t.Polarity) + " " + descText
+			for _, kw := range t.Keywords {
+				searchHay += " " + kw
+			}
 			cards = append(cards, core.H("button", core.Attrs{
-				"type":              "button",
-				"class":             cls,
-				"data-ui-set-theme": t.ID,
-				"aria-pressed":      fmt.Sprintf("%v", isAct),
+				"type":                "button",
+				"class":               cls,
+				"data-ui-set-theme":   t.ID,
+				"data-theme-genre":    string(t.Genre),
+				"data-theme-polarity": string(t.Polarity),
+				"data-theme-search":   searchHay,
+				"aria-pressed":        fmt.Sprintf("%v", isAct),
+				"title":               descText,
 			},
 				swatches,
 				core.H("div", core.Attrs{"class": "ui-theme-card-meta"},
 					core.H("span", core.Attrs{"class": "ui-theme-card-name"}, core.Text(name)),
 					core.H("span", core.Attrs{"class": "ui-theme-card-mode"}, core.Text(string(t.Polarity))),
 				),
+				core.H("span", core.Attrs{"class": "ui-theme-card-genre"}, core.Text(genreLabel)),
+				core.If(descText != "", core.H("span", core.Attrs{"class": "ui-theme-card-desc"}, core.Text(descText))),
 				core.H("span", core.Attrs{"class": "ui-theme-card-check"}, icons.Render(icons.Check, icons.Options{Size: core.SizeXS})),
 			))
 		}
-		return core.H("div", core.Attrs{"class": "ui-theme-grid", "role": "group", "aria-label": ctx.T("theme.choose", "Choose Theme")}, cards...).Render(ctx)
+		return core.Fragment(
+			core.H("div", core.Attrs{"class": "ui-theme-toolbar"},
+				core.H("div", core.Attrs{"class": "ui-theme-filters", "role": "group", "aria-label": "Filter themes by material genre"}, pills...),
+				core.H("div", core.Attrs{"class": "ui-input-wrap ui-input-sm ui-theme-search-wrap"},
+					core.H("span", core.Attrs{"class": "ui-input-icon-left", "aria-hidden": "true"}, icons.Render(icons.SearchIcon, icons.Options{Size: core.SizeXS})),
+					core.H("input", core.Attrs{
+						"type":                  "search",
+						"class":                 "ui-input",
+						"placeholder":           ctx.T("action.search", "Search") + " themes...",
+						"data-ui-theme-filter":  "true",
+						"aria-label":            ctx.T("action.search", "Search") + " themes",
+					}),
+				),
+			),
+			core.H("div", core.Attrs{"class": "ui-theme-grid", "role": "group", "aria-label": ctx.T("theme.choose", "Choose Theme")}, cards...),
+		).Render(ctx)
 	})
 }
 
@@ -177,22 +228,43 @@ func IconGallery(filterQuery string) core.Node {
 		case "mr":
 			unit = "आयकॉन"
 		}
+		cats := icons.Categories()
+		catPills := make([]core.Node, 0, len(cats)+1)
+		catPills = append(catPills, core.H("button", core.Attrs{
+			"type":              "button",
+			"class":             "ui-genre-pill is-active",
+			"data-ui-icon-cat":  "all",
+			"aria-pressed":      "true",
+		}, core.Text(ctx.T("theme.genre.all", "All")+" ("+ctx.Digits(fmt.Sprintf("%d", len(list)))+")")))
+		for _, c := range cats {
+			cnt := len(icons.ByCategory(c))
+			if cnt == 0 {
+				continue
+			}
+			catPills = append(catPills, core.H("button", core.Attrs{
+				"type":              "button",
+				"class":             "ui-genre-pill",
+				"data-ui-icon-cat":  string(c),
+				"aria-pressed":      "false",
+			}, core.Text(string(c)+" ("+ctx.Digits(fmt.Sprintf("%d", cnt))+")")))
+		}
 		return core.H("div", core.Attrs{"class": "ui-icon-gallery"},
 			core.H("div", core.Attrs{"class": "ui-icon-toolbar"},
 				core.H("div", core.Attrs{"class": "ui-input-wrap ui-input-md ui-icon-search-wrap"},
-					core.H("span", core.Attrs{"class": "ui-input-icon-left"}, icons.Render(icons.SearchIcon, icons.Options{Size: core.SizeSM})),
+					core.H("span", core.Attrs{"class": "ui-input-icon-left", "aria-hidden": "true"}, icons.Render(icons.SearchIcon, icons.Options{Size: core.SizeSM})),
 					core.H("input", core.Attrs{
-						"type":                 "search",
-						"class":                "ui-input",
-						"placeholder":          searchPH,
-						"data-ui-icon-filter":  "true",
-						"aria-label":           ctx.T("action.search", "Search"),
+						"type":                "search",
+						"class":               "ui-input",
+						"placeholder":         searchPH,
+						"data-ui-icon-filter": "true",
+						"aria-label":          ctx.T("action.search", "Search"),
 					}),
 				),
 				core.H("span", core.Attrs{"class": "ui-badge ui-badge-soft ui-tone-primary", "id": "ui-icon-count", "data-icon-unit": unit},
 					core.Text(ctx.Digits(fmt.Sprintf("%d", len(list)))+" "+unit),
 				),
 			),
+			core.H("div", core.Attrs{"class": "ui-icon-cats", "role": "group", "aria-label": "Filter icons by category"}, catPills...),
 			core.H("div", core.Attrs{"class": "ui-icon-grid", "id": "ui-icon-grid"}, cards...),
 		).Render(ctx)
 	})

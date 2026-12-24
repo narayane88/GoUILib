@@ -1,8 +1,11 @@
 package theme
 
-// BuiltinThemes returns all 8 built-in selectable preset themes.
+// BuiltinThemes returns all 58 built-in selectable preset themes (50 material themes + 8 classic presets).
 func BuiltinThemes() []*Theme {
-	return []*Theme{
+	out := make([]*Theme, 0, 58)
+	out = append(out, CoreMaterials()...)
+	out = append(out, ExtendedMaterials()...)
+	out = append(out,
 		LightTheme(),
 		DarkTheme(),
 		HighContrastTheme(),
@@ -11,7 +14,8 @@ func BuiltinThemes() []*Theme {
 		OceanTheme(),
 		ForestTheme(),
 		SolarizedTheme(),
-	}
+	)
+	return out
 }
 
 // LightTheme returns the crisp default light palette.
@@ -247,7 +251,7 @@ func NordTheme() *Theme {
 				Fg: "#2e3440", SoftBg: "#474133", SoftFg: "#f5dfb2", Border: "#c7a86c",
 			},
 			Danger: SemanticColor{
-				Base: "#bf616a", Hover: "#cf747d", Active: "#ab5059",
+				Base: "#b04c56", Hover: "#bf616a", Active: "#983f48",
 				Fg: "#ffffff", SoftBg: "#473238", SoftFg: "#e8a5ab", Border: "#9c4c54",
 			},
 			Info: SemanticColor{

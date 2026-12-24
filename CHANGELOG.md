@@ -2,6 +2,22 @@
 
 All notable changes to GoUILib are documented in this file.
 
+## [v2.0.0] - 2026-12-24
+
+### Added — Material Edition
+- **50 New Material-Based Themes (`theme/materials.go`, `theme/materials_catalog.go`)** — bringing the library from 8 to **58 WCAG-verified themes** (50 material themes + 8 classic presets), complete with live theme search and genre filter pills (`Modern Minimal`, `Editorial`, `Atmospheric`, `Playful`, `Classic`).
+- **104 New Social Brand & Everyday Life Vector Icons (`icons/catalog_c.go`)** — expanding the library from 199 to **303 crisp `24×24` SVG icons** across **12 categories**, including `WhatsApp`, `Facebook`, `Instagram`, `YouTube`, `X/Twitter`, `LinkedIn`, `GitHub`, `Telegram`, `Discord`, `Spotify`, `Google`, `Apple`, `Android`, transport, health/medical, food, home, education, tools, weather, and identity icons, with category filter pills.
+- **Dynamic Light/Dark Polarity Swap**: Added `data-theme-polarity="light|dark"` on `<html>` so the quick Light/Dark toggle icon stays accurate across all 58+ themes.
+- **Upgraded `theme.Theme` Schema & Dealer (`theme/deal.go`)**: Added `Genre`, `Posture`, `Material`, `SurfacePattern`, `Keywords`, `FontDisplay`, `TrackingDisplay`, `DisplayWeight`, plus `Manager.Deal(prompt, count, exclude...)`, `ByGenre`, `Genres`, and `AuditContrast`.
+- **Anti-AI-Slop Quality Audit Package (`audit/`) & CLI (`cmd/gouilint`)**: Enforces Floor (`FAIL`) and Reflex (`REFLEX`) gates across XSS/URL safety, icon-button `aria-label`, toggle `aria-pressed`, duplicate IDs, `<html>` `lang` attribute (critical for Devanagari shaping), `<img alt>`, inline hex overuse, competing gradient buttons, uppercase transforms, WCAG contrast across all 58 themes, and EN/HI/MR key parity.
+- **Editorial Layout Primitives (`components/layout/editorial.go`)**: `BentoGrid`, `FeatureLedger`, `MetricStrip`, `SplitStudio`, and `Specimen` with tabular numerals (`font-variant-numeric: tabular-nums`) and display typography pairing.
+- **Design Decision Stamp (`render/web/web.go`)**: Emits a top CSS comment stamping `theme`, `genre`, `posture`, `surface`, `lang`, and `digits` on every rendered page.
+- **Genre-Filterable & Searchable `ThemeSwatchGrid` (`components/composite/composite.go`)**: Filter all 58 materials live by genre and search query with localized `en`/`hi`/`mr` labels.
+- **Agent Docs & Skill**: Added `AGENTS.md`, `skills/gouilib/SKILL.md`, and upgraded `AI_USAGE.md` and `README.md` for `v2.0.0`.
+
+### Fixed
+- Darkened `nord` theme `Danger.Base` from `#bf616a` to `#b04c56` so white button text meets WCAG AA (`>= 4.5:1`).
+
 ## [v1.1.0] - 2026-12-22
 
 ### Fixed
