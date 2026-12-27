@@ -17,10 +17,11 @@ This skill helps AI agents build distinctive, high-craft Go Web and Desktop inte
    - *Classic*: `light`, `dark`, `high-contrast` (AAA), `nord`, `dracula`, `ocean`, `forest`, `solarized`
 2. **Compose with Varied Anatomy**:
    Mix `layout.MetricStrip`, `layout.FeatureLedger`, `layout.BentoGrid`, `layout.SplitStudio`, and `layout.Specimen` alongside `buttons`, `forms`, `navigation`, `overlays`, `data`, and `composite`.
-3. **Wire Multilingual Support & Icons**:
+3. **Wire Multilingual Support, Icon Menus & Icons**:
+   - In new projects, default to `composite.LanguageIconMenu(i18n.DefaultCatalog, composite.IconMenuOptions{IncludeDigits: true})` and `composite.ThemeIconMenu(theme.DefaultManager, ctx.Theme())` inside `navigation.Navbar` for compact desktop + mobile headers.
    - Pass `core.RenderContext` through `i18n.DefaultCatalog.ConfigureContext(ctx, locale, devanagariDigits)`.
-   - Use `i18n.FormatINR` for rupee values and `ctx.Digits(...)` for numeric badges/counters.
-   - Use `icons.Render(icons.<Name>, ...)` from the 199 built-in theme-tintable SVG icons.
+   - Use `i18n.FormatINR` for rupee values, `ctx.Digits(...)` for numeric badges/counters, and `EnterKeyHint` / `InputMode` on touchscreen forms so the built-in `visualViewport` engine keeps focused fields visible above the virtual keyboard.
+   - Use `icons.Render(icons.<Name>, ...)` from the 303 built-in theme-tintable SVG icons.
 4. **Verify With Quality Audit Gates**:
    - Run `audit.FullAudit(target, htmlDoc, theme.DefaultManager, i18n.DefaultCatalog)` in tests or run `go run github.com/narayane88/GoUILib/cmd/gouilint`.
    - Zero `FAIL` (Floor) findings allowed before finishing.

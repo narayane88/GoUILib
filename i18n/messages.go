@@ -62,6 +62,12 @@ var MessagesEN = map[string]string{
 	"theme.genre.atmospheric":    "Atmospheric",
 	"theme.genre.playful":        "Playful",
 	"theme.genre.classic":        "Classic",
+	"theme.searchPlaceholder":    "Search themes...",
+	"theme.openMenu":             "Select theme",
+	"lang.openMenu":              "Select language",
+	"nav.openMenu":               "Open menu",
+	"nav.closeMenu":              "Close menu",
+	"nav.showRail":               "Show panel",
 
 	// Language selector
 	"lang.label":    "Language",
@@ -192,6 +198,12 @@ var MessagesHI = map[string]string{
 	"theme.genre.atmospheric":    "एटमॉस्फेरिक",
 	"theme.genre.playful":        "वार्म / प्लेफ़ुल",
 	"theme.genre.classic":        "क्लासिक",
+	"theme.searchPlaceholder":    "थीम खोजें...",
+	"theme.openMenu":             "थीम चुनें",
+	"lang.openMenu":              "भाषा चुनें",
+	"nav.openMenu":               "मेनू खोलें",
+	"nav.closeMenu":              "मेनू बंद करें",
+	"nav.showRail":               "पैनल दिखाएं",
 
 	// Language selector
 	"lang.label":    "भाषा",
@@ -322,6 +334,12 @@ var MessagesMR = map[string]string{
 	"theme.genre.atmospheric":    "अ‍ॅटमॉस्फेरिक",
 	"theme.genre.playful":        "वॉर्म / प्लेफुल",
 	"theme.genre.classic":        "क्लासिक",
+	"theme.searchPlaceholder":    "थीम शोधा...",
+	"theme.openMenu":             "थीम निवडा",
+	"lang.openMenu":              "भाषा निवडा",
+	"nav.openMenu":               "मेनू उघडा",
+	"nav.closeMenu":              "मेनू बंद करा",
+	"nav.showRail":               "पॅनेल दाखवा",
 
 	// Language selector
 	"lang.label":    "भाषा",

@@ -105,6 +105,7 @@ if !rep.Pass() {
 ---
 
 ## 4. Anti-AI-Slop Craft Rules
+0. **Default Pickers for New Projects**: Use `composite.LanguageIconMenu(i18n.DefaultCatalog, composite.IconMenuOptions{IncludeDigits: true})` and `composite.ThemeIconMenu(theme.DefaultManager, ctx.Theme())` inside `navigation.Navbar` for crisp, compact, mobile-ready icon list menus.
 1. **Use semantic CSS tokens only**: Never hardcode light/dark hex colors inside components.
 2. **Keep `.ui-tone-*` working**: Do not redefine `--t-*` after `.ui-tone-*` selectors in `assets/gouilib.css`.
 3. **Preserve `[hidden] { display: none !important; }`**: Required so flex/grid components hide reliably.

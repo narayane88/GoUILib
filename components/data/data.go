@@ -17,15 +17,17 @@ type Column struct {
 
 // TableProps configures a responsive, themed data Table.
 type TableProps struct {
-	Columns    []Column
-	Rows       [][]core.Node
-	Striped    bool
-	Compact    bool
-	EmptyText  string
-	Caption    string
+	Columns       []Column
+	Rows          [][]core.Node
+	Striped       bool
+	Compact       bool
+	StackOnMobile bool // transforms rows into labeled key-value cards on phones (< 640px)
+	EmptyText     string
+	Caption       string
 }
 
-// Table renders a styled responsive HTML table with optional striping and empty state.
+// Table renders a styled responsive HTML table with optional striping, empty state,
+// and opt-in stacked card layout on mobile phones.
 func Table(p TableProps) core.Node {
 	return core.NodeFunc(func(ctx *core.RenderContext) string {
 		cls := "ui-table"
@@ -34,6 +36,9 @@ func Table(p TableProps) core.Node {
 		}
 		if p.Compact {
 			cls = core.Classes(cls, "is-compact")
+		}
+		if p.StackOnMobile {
+			cls = core.Classes(cls, "is-stack-mobile")
 		}
 		ths := make([]core.Node, 0, len(p.Columns))
 		for _, col := range p.Columns {
@@ -54,10 +59,16 @@ func Table(p TableProps) core.Node {
 				tds := make([]core.Node, 0, len(row))
 				for i, cell := range row {
 					align := ""
+					label := ""
 					if i < len(p.Columns) {
 						align = p.Columns[i].Align
+						label = p.Columns[i].Header
 					}
-					tds = append(tds, core.H("td", core.Attrs{"style": core.Style("text-align", align)}, cell))
+					tdAttrs := core.Attrs{"style": core.Style("text-align", align)}
+					if p.StackOnMobile && label != "" {
+						tdAttrs["data-label"] = label
+					}
+					tds = append(tds, core.H("td", tdAttrs, cell))
 				}
 				trs = append(trs, core.H("tr", nil, tds...))
 			}

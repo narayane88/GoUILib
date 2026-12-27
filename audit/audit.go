@@ -88,6 +88,9 @@ var (
 	reGradient   = regexp.MustCompile(`\bui-btn-gradient\b`)
 	reAllCaps    = regexp.MustCompile(`(?i)text-transform\s*:\s*uppercase`)
 	reStamp      = regexp.MustCompile(`(?s)/\*\s*GoUILib\s*·`)
+	reViewport   = regexp.MustCompile(`(?i)<meta\b[^>]*name="viewport"[^>]*width=device-width[^>]*>`)
+	reLargeWidth = regexp.MustCompile(`(?i)style="[^"]*(?:min-width|width)\s*:\s*([4-9]\d\d|\d{4,})px`)
+	re100vh      = regexp.MustCompile(`(?i)style="[^"]*height\s*:\s*100vh\b`)
 )
 
 // CheckHTML runs Floor and Reflex quality checks on rendered HTML.
@@ -134,6 +137,19 @@ func CheckHTML(target, htmlDoc string) *Report {
 		if !reStamp.MatchString(htmlDoc) {
 			r.add("R06", TierNote, "page CSS missing GoUILib design stamp comment", "use render/web v2.0+ to emit the theme/locale decision stamp")
 		}
+		if !reViewport.MatchString(htmlDoc) {
+			r.add("G08", TierFloor, "HTML document missing responsive <meta name=\"viewport\" content=\"width=device-width,...\">", "use render/web to emit responsive viewport metadata")
+		}
+	}
+
+	// R07: Large fixed inline pixel widths risk horizontal overflow on phones
+	if len(reLargeWidth.FindAllString(htmlDoc, -1)) > 0 {
+		r.add("R07", TierReflex, "large fixed inline pixel width/min-width (>= 400px) detected", "use max-width, relative units, or layout.ResponsiveGrid")
+	}
+
+	// R08: Prefer 100dvh over 100vh for mobile virtual keyboard & browser-bar safety
+	if len(re100vh.FindAllString(htmlDoc, -1)) > 0 {
+		r.add("R08", TierReflex, "inline height: 100vh detected", "use 100dvh or var(--ui-vv-height, 100dvh) for mobile keyboard safety")
 	}
 
 	// G07: Images must carry alt attribute

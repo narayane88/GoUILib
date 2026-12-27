@@ -92,7 +92,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 	brand := core.Fragment(
 		core.H("span", core.Attrs{"style": "color: var(--ui-primary); display: inline-flex;"}, icons.Render(icons.Layers, icons.Options{Size: core.SizeLG})),
 		core.Text("GoUILib"),
-		typography.Badge("v2.0", core.TonePrimary, typography.BadgeSoft),
+		typography.Badge("v2.1", core.TonePrimary, typography.BadgeSoft),
 	)
 
 	navLinks := []navigation.NavLink{
@@ -103,10 +103,11 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 		{Label: t3(ctx, "Components", "कंपोनेंट", "घटक"), Href: "#data", Icon: icons.Grid},
 	}
 
+	// Recommended default for new projects: compact icon-based Language & Theme list menus
+	// Keeps desktop AND mobile headers crisp, single-row, and uncluttered.
 	navActions := core.Fragment(
-		composite.LanguageSelector(i18n.DefaultCatalog, "pills"),
-		composite.DigitsToggle(),
-		composite.ThemeSelectDropdown(theme.DefaultManager, ctx.Theme()),
+		composite.LanguageIconMenu(i18n.DefaultCatalog, composite.IconMenuOptions{IncludeDigits: true}),
+		composite.ThemeIconMenu(theme.DefaultManager, ctx.Theme()),
 		buttons.ThemeToggleButton(core.SizeSM),
 	)
 
@@ -263,7 +264,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 					buttons.Icon(icons.Heart, "Like", buttons.WithTone(core.ToneDanger), buttons.WithVariant(buttons.VariantSoft), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Bell, "Notifications", buttons.WithTone(core.ToneWarning), buttons.WithVariant(buttons.VariantSolid), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Settings, ctx.T("nav.settings", "Settings"), buttons.WithVariant(buttons.VariantGhost)),
-					buttons.Copy("", "go get github.com/narayane88/GoUILib@v2.0.0"),
+					buttons.Copy("", "go get github.com/narayane88/GoUILib@v2.1.0"),
 					buttons.ToggleButton(t3(ctx, "Bookmark", "बुकमार्क", "बुकमार्क"), icons.Bookmark, false),
 					buttons.UploadButton("demo-upload", "files", "", "image/*,.pdf", true),
 				),
@@ -308,13 +309,13 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 			layout.Card(layout.CardProps{Title: t3(ctx, "Text, Search, Password & Addons", "टेक्स्ट, खोज और पासवर्ड", "मजकूर, शोध आणि पासवर्ड")},
 				layout.VStack(layout.StackProps{Gap: "0.85rem"},
 					forms.FormField(forms.FieldProps{ID: "name", Label: t3(ctx, "Full Name", "पूरा नाम", "पूर्ण नाव"), Required: true},
-						forms.TextInput(forms.InputProps{ID: "name", Placeholder: t3(ctx, "e.g. Rajesh Kulkarni", "उदा. राजेश कुलकर्णी", "उदा. राजेश कुलकर्णी"), IconLeft: icons.User}),
+						forms.TextInput(forms.InputProps{ID: "name", Placeholder: t3(ctx, "e.g. Rajesh Kulkarni", "उदा. राजेश कुलकर्णी", "उदा. राजेश कुलकर्णी"), IconLeft: icons.User, EnterKeyHint: "next", AutoComplete: "name"}),
 					),
 					forms.FormField(forms.FieldProps{ID: "amt", Label: t3(ctx, "Budget Amount", "बजट राशि", "अंदाजपत्रक रक्कम")},
-						forms.TextInput(forms.InputProps{ID: "amt", Type: "number", Prefix: "₹", Suffix: "INR", Placeholder: "50000"}),
+						forms.TextInput(forms.InputProps{ID: "amt", Type: "number", Prefix: "₹", Suffix: "INR", Placeholder: "50000", InputMode: "decimal", EnterKeyHint: "next"}),
 					),
 					forms.FormField(forms.FieldProps{ID: "pw", Label: t3(ctx, "Password", "पासवर्ड", "पासवर्ड")},
-						forms.PasswordInput(forms.InputProps{ID: "pw", Value: "Secret@123"}),
+						forms.PasswordInput(forms.InputProps{ID: "pw", Value: "Secret@123", EnterKeyHint: "done", AutoComplete: "current-password"}),
 					),
 					forms.SearchInput("demo-search", "q", "", ""),
 				),
@@ -396,7 +397,8 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 		layout.Grid(2, "1rem",
 			layout.Card(layout.CardProps{Title: t3(ctx, "Sample Invoices", "नमूना चालान", "नमुना पावत्या"), Flush: true},
 				data.Table(data.TableProps{
-					Striped: true,
+					Striped:       true,
+					StackOnMobile: true,
 					Columns: []data.Column{
 						{Header: t3(ctx, "ID", "क्र.", "क्र.")},
 						{Header: t3(ctx, "Project", "प्रोजेक्ट", "प्रकल्प")},
@@ -466,9 +468,17 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 		core.Text("GoUILib • Built with pure Go 1.26 • Web + Desktop • English, हिन्दी, मराठी"),
 	)
 
+	bottomNav := navigation.BottomNav([]navigation.NavLink{
+		{Label: t3(ctx, "Themes", "थीम", "थीम"), Href: "#themes", Icon: icons.Palette, Active: true},
+		{Label: t3(ctx, "Buttons", "बटन", "बटणे"), Href: "#buttons", Icon: icons.Zap},
+		{Label: t3(ctx, "Forms", "फ़ॉर्म", "फॉर्म"), Href: "#forms", Icon: icons.Sliders},
+		{Label: t3(ctx, "Icons", "आयकन", "आयकॉन"), Href: "#icons", Icon: icons.Sparkles},
+	})
+
 	return core.Fragment(
 		navigation.Navbar(brand, navLinks, navActions),
 		layout.Container("xl", hero, themesSec, kpiSec, editorialSec, buttonsSec, formsSec, navFeedbackSec, dataSec, iconSec, footer),
+		bottomNav,
 		modal,
 		drawer,
 		overlays.ToastContainer(),

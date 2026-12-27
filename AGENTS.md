@@ -20,6 +20,9 @@ Instructions for AI coding assistants (Claude Code, Codex, Cursor, OpenCode, Ant
 6. Always run icon/button accessibility checks: `aria-label` on icon-only buttons, `aria-pressed` on toggles, `lang` on `<html>`, and `prefers-reduced-motion: reduce`.
 
 ## Anti-AI-Slop Craft Rules
+- Default new projects to `composite.LanguageIconMenu` and `composite.ThemeIconMenu` in `navigation.Navbar` (compact icon-based list menus with search & active checkmarks).
+- Use `layout.ResponsiveGrid`, `layout.ResponsiveStack`, `navigation.BottomNav`, and `TableProps{StackOnMobile: true}` for device-responsive apps.
+- Preserve `interactive-widget=resizes-content`, `--ui-kb-offset`, and `window.visualViewport` auto-scroll so focused textboxes stay visible above touchscreen keyboards.
 - Use `theme.DefaultManager.Deal(prompt, 3, recent...)` to pick a fitting material theme instead of defaulting every app to generic blue-on-white.
 - Prefer `layout.FeatureLedger`, `layout.MetricStrip`, `layout.BentoGrid`, and `layout.SplitStudio` over monotonous rows of identical bordered cards.
 - Keep gradient buttons to at most 1–2 primary hero actions per view.

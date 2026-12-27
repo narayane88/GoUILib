@@ -2,6 +2,28 @@
 
 All notable changes to GoUILib are documented in this file.
 
+## [v2.1.0] - 2026-12-27
+
+### Added — Device Responsive UI, Virtual Keyboard Engine & Icon-Based Picker Menus
+- **Responsive Viewport & Safe-Area Tokens (`render/web/web.go`, `assets/gouilib.css`)**: Added `viewport-fit=cover, interactive-widget=resizes-content`, CSS safe-area tokens (`--ui-safe-*`), dynamic `dvh` heights (`--ui-vv-height`), `clamp()` fluid typography/spacing, and Devanagari-safe mobile wrapping.
+- **Virtual Keyboard-Friendly Touchscreen Engine (`assets/gouilib.js`, `components/forms/forms.go`)**:
+  - Live `window.visualViewport` tracking publishes `--ui-kb-offset` / `--ui-vv-height` and toggles `html.ui-keyboard-open`.
+  - Auto-scrolls focused inputs (with label and error hint clearance) completely above the soft keyboard both on `focusin` and after keyboard animation settles.
+  - Temporarily tucks `.ui-bottom-nav` and `.ui-fab` while typing; lifts bottom-sheet modals & drawers so Save/Submit stays reachable.
+  - Added `InputMode`, `EnterKeyHint`, `AutoCapitalize`, and `AutoComplete` on `forms.InputProps` with automatic touch defaults for `email`, `tel`, `number`, `url`, `search`, `password`, and `OTPInput`, plus `Enter`-to-next-field navigation and clean dismiss on `enterkeyhint="done"`.
+- **Icon-Based Language & Theme List Menus (`components/composite/icon_menus.go`)** — recommended default pickers for new projects:
+  - `composite.LanguageIconMenu`: compact `icons.Languages` trigger opening a `role="menu"` list with script glyphs (`Aa`/`अ`/`ळ`), native names, active checkmark, and optional Devanagari digits (`०-९`) toggle row.
+  - `composite.ThemeIconMenu`: compact `icons.Palette` trigger with live active color dot opening a searchable, scrollable 58-theme list with swatch icons, `Sun`/`Moon` polarity icons, genre tags, and active checkmarks (bottom-sheet layout on `< 640px` phones).
+- **Responsive Navigation & Layout Primitives**:
+  - Collapsible mobile hamburger drawer inside `navigation.Navbar` (`< 1024px`).
+  - `navigation.BottomNav` (thumb-friendly fixed mobile tab bar `< 768px` with safe-area padding).
+  - `navigation.ResponsiveSidebar` (persistent rail on desktop, slide-over drawer on mobile/tablet).
+  - `layout.ResponsiveGrid`, `layout.ResponsiveStack`, `layout.HideOn`/`ShowOn`, and `layout.ResponsiveRail` (`components/layout/responsive.go`).
+- **Component Mobile & Touch Polish**:
+  - Opt-in `TableProps.StackOnMobile` converting rows into labeled cards (`data-label`) on `< 640px`.
+  - Bottom-sheet `Modal`, full-width `Toast`, swipeable single-row filter/tab bars, 2×2 `MetricStrip`, compact 2-col theme & 4-col icon grids, stacked `DescriptionList`, `>= 44×44px` coarse-pointer tap targets, `16px` phone inputs (prevents iOS auto-zoom), and suppressed sticky hover tooltips on `@media (hover: none)`.
+- **Responsive Audit Gates (`audit/audit.go`)**: Added `G08` (missing responsive viewport meta), `R07` (large fixed inline width `>= 400px`), and `R08` (`100vh` instead of `100dvh`).
+
 ## [v2.0.0] - 2026-12-24
 
 ### Added — Material Edition

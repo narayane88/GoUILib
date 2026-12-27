@@ -63,7 +63,8 @@
     document.querySelectorAll("[data-ui-set-theme]").forEach(function (btn) {
       const match = btn.getAttribute("data-ui-set-theme") === id;
       btn.classList.toggle("is-active", match);
-      btn.setAttribute("aria-pressed", String(match));
+      if (btn.hasAttribute("aria-pressed")) btn.setAttribute("aria-pressed", String(match));
+      if (btn.hasAttribute("aria-checked")) btn.setAttribute("aria-checked", String(match));
       if (match) pulseSelect(btn);
     });
     if (window.goui && typeof window.goui.onThemeChange === "function") {
@@ -209,6 +210,16 @@
       if (out) out.textContent = t.value;
     } else if (t.matches("[data-ui-theme-filter]")) {
       filterThemes();
+    } else if (t.matches("[data-ui-theme-menu-filter]")) {
+      const menuId = t.getAttribute("data-ui-theme-menu-filter");
+      const q = t.value.trim().toLowerCase();
+      const menu = document.getElementById(menuId);
+      if (menu) {
+        menu.querySelectorAll(".ui-tmenu-row").forEach(function (row) {
+          const hay = (row.getAttribute("data-tmenu-search") || "").toLowerCase();
+          row.hidden = q !== "" && !hay.includes(q);
+        });
+      }
     } else if (t.matches("[data-ui-icon-filter]")) {
       filterIcons();
     } else if (t.matches("[data-ui-otp]")) {
@@ -261,6 +272,9 @@
     const setThemeBtn = e.target.closest("[data-ui-set-theme]");
     if (setThemeBtn) {
       applyTheme(setThemeBtn.getAttribute("data-ui-set-theme"));
+      if (setThemeBtn.closest(".ui-menu-panel")) {
+        closeAllMenus();
+      }
       return;
     }
     if (e.target.closest("[data-ui-theme-toggle]")) {
@@ -410,15 +424,171 @@
       }
       return;
     }
+    const navToggle = e.target.closest("[data-ui-nav-toggle]");
+    if (navToggle) {
+      const id = navToggle.getAttribute("data-ui-nav-toggle");
+      const drawer = document.getElementById(id);
+      if (drawer) {
+        const willOpen = drawer.hidden;
+        closeAllMenus();
+        drawer.hidden = !willOpen;
+        navToggle.setAttribute("aria-expanded", String(willOpen));
+        navToggle.setAttribute("aria-label", willOpen ? navToggle.getAttribute("data-label-close") : navToggle.getAttribute("data-label-open"));
+        const oIcon = navToggle.querySelector(".ui-nav-icon-open");
+        const cIcon = navToggle.querySelector(".ui-nav-icon-close");
+        if (oIcon) oIcon.hidden = willOpen;
+        if (cIcon) cIcon.hidden = !willOpen;
+      }
+      return;
+    }
+    if (e.target.closest("[data-ui-nav-close]")) {
+      const drawer = document.getElementById("ui-navbar-drawer");
+      const btn = document.querySelector("[data-ui-nav-toggle='ui-navbar-drawer']");
+      if (drawer) drawer.hidden = true;
+      if (btn) {
+        btn.setAttribute("aria-expanded", "false");
+        btn.setAttribute("aria-label", btn.getAttribute("data-label-open") || "Open menu");
+        const oIcon = btn.querySelector(".ui-nav-icon-open");
+        const cIcon = btn.querySelector(".ui-nav-icon-close");
+        if (oIcon) oIcon.hidden = false;
+        if (cIcon) cIcon.hidden = true;
+      }
+    }
+
     const actionBtn = e.target.closest("[data-ui-on-click]");
     if (actionBtn && window.goui && typeof window.goui.send === "function") {
       window.goui.send(actionBtn.getAttribute("data-ui-on-click"), actionBtn.getAttribute("data-ui-click-payload") || "");
     }
   });
 
+  // ==========================================================================
+  // Virtual Keyboard-Friendly Touchscreen Engine (visualViewport + auto-scroll)
+  // Keeps the focused textbox, label, and error hint 100% visible above the
+  // on-screen keyboard on phones, tablets, and touch laptops.
+  // ==========================================================================
+  const EDITABLE_SEL = 'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]), textarea, select, [contenteditable="true"]';
+  let activeField = null;
+  let kbTimer = null;
+
+  function findScrollParent(el) {
+    let cur = el && el.parentElement;
+    while (cur && cur !== document.body && cur !== document.documentElement) {
+      const cs = getComputedStyle(cur);
+      const oy = cs.overflowY;
+      if ((oy === "auto" || oy === "scroll") && cur.scrollHeight > cur.clientHeight + 2) {
+        return cur;
+      }
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+
+  function ensureFieldVisible(el) {
+    if (!el || el.getAttribute("data-ui-scroll-on-focus") === "false") return;
+    // Measure enclosing field/wrap so label + input + error hint stay visible together
+    const target = el.closest(".ui-field") || el.closest(".ui-input-wrap") || el;
+    const vv = window.visualViewport;
+    const visTop = vv ? vv.offsetTop : 0;
+    const visHeight = vv ? vv.height : window.innerHeight;
+    const nav = document.querySelector(".ui-navbar");
+    const navH = nav ? nav.getBoundingClientRect().height : 0;
+    const topBound = visTop + navH + 14;
+    const bottomBound = visTop + visHeight - 20;
+
+    const r = el.getBoundingClientRect();
+    const tr = target.getBoundingClientRect();
+    const fullyVisible = tr.top >= topBound && r.bottom <= bottomBound;
+    if (fullyVisible) return;
+
+    const scroller = findScrollParent(el);
+    if (scroller) {
+      const sr = scroller.getBoundingClientRect();
+      const sBottom = Math.min(sr.bottom, bottomBound);
+      const sTop = Math.max(sr.top, topBound);
+      if (r.bottom > sBottom) {
+        scroller.scrollBy({ top: (r.bottom - sBottom) + 28, behavior: "smooth" });
+      } else if (tr.top < sTop) {
+        scroller.scrollBy({ top: (tr.top - sTop) - 16, behavior: "smooth" });
+      }
+      return;
+    }
+    if (r.bottom > bottomBound) {
+      const desired = window.scrollY + (r.bottom - bottomBound) + 32;
+      window.scrollTo({ top: Math.max(0, desired), behavior: "smooth" });
+    } else if (tr.top < topBound) {
+      const desired = window.scrollY - (topBound - tr.top) - 16;
+      window.scrollTo({ top: Math.max(0, desired), behavior: "smooth" });
+    }
+  }
+
+  function updateVisualViewport() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const rawDiff = window.innerHeight - vv.height - vv.offsetTop;
+    // Ignore small deltas (< 120px) caused by browser URL bar show/hide
+    const kbOpen = rawDiff > 120;
+    const kbOffset = kbOpen ? Math.round(rawDiff) : 0;
+    root.style.setProperty("--ui-kb-offset", kbOffset + "px");
+    root.style.setProperty("--ui-vv-height", Math.round(vv.height) + "px");
+    root.classList.toggle("ui-keyboard-open", kbOpen);
+    if (kbOpen && activeField) {
+      ensureFieldVisible(activeField);
+    }
+  }
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", updateVisualViewport);
+    window.visualViewport.addEventListener("scroll", updateVisualViewport);
+  }
+
+  document.addEventListener("focusin", function (e) {
+    if (!e.target || !e.target.matches || !e.target.matches(EDITABLE_SEL)) return;
+    activeField = e.target;
+    clearTimeout(kbTimer);
+    // Run immediately + after soft keyboard finishes animating into view
+    requestAnimationFrame(function () { ensureFieldVisible(e.target); });
+    kbTimer = setTimeout(function () {
+      updateVisualViewport();
+      ensureFieldVisible(e.target);
+    }, 280);
+  });
+
+  document.addEventListener("focusout", function () {
+    clearTimeout(kbTimer);
+    kbTimer = setTimeout(function () {
+      if (!document.activeElement || !document.activeElement.matches || !document.activeElement.matches(EDITABLE_SEL)) {
+        activeField = null;
+        root.classList.remove("ui-keyboard-open");
+        root.style.setProperty("--ui-kb-offset", "0px");
+        root.style.setProperty("--ui-vv-height", "100dvh");
+      }
+    }, 150);
+  });
+
+  // Smooth Enter-to-next-field navigation on enterkeyhint="next" & dismiss on "done"
   document.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target && e.target.matches && e.target.matches("input, select")) {
+      const hint = (e.target.getAttribute("enterkeyhint") || "").toLowerCase();
+      if (hint === "next") {
+        e.preventDefault();
+        const scope = e.target.closest("form, .ui-modal, .ui-drawer") || document;
+        const fields = Array.from(scope.querySelectorAll(EDITABLE_SEL)).filter(function (f) {
+          return !f.disabled && f.offsetParent !== null;
+        });
+        const idx = fields.indexOf(e.target);
+        if (idx >= 0 && idx + 1 < fields.length) {
+          fields[idx + 1].focus();
+        }
+        return;
+      } else if (hint === "done") {
+        e.target.blur();
+        return;
+      }
+    }
     if (e.key === "Escape") {
       closeAllMenus();
+      const drawer = document.getElementById("ui-navbar-drawer");
+      if (drawer) drawer.hidden = true;
       document.querySelectorAll("[data-ui-modal]").forEach(function (m) { m.hidden = true; });
     }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -431,9 +601,15 @@
     }
   });
 
+  // Mark body if a BottomNav is rendered so spacing lifts cleanly
+  if (document.querySelector(".ui-bottom-nav")) {
+    document.body.classList.add("has-bottom-nav");
+  }
+
   window.goui = Object.assign(window.goui || {}, {
     applyTheme: applyTheme,
     setLang: setLang,
     toast: showToast,
+    ensureFieldVisible: ensureFieldVisible,
   });
 })();

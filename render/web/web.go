@@ -105,7 +105,7 @@ func (r *Renderer) RenderPage(ctx *core.RenderContext, title string, body core.N
 		html.EscapeString(lang), html.EscapeString(dir), html.EscapeString(activeTheme.ID), html.EscapeString(string(activeTheme.Polarity)))
 	b.WriteString("<head>\n")
 	b.WriteString(`<meta charset="utf-8">` + "\n")
-	b.WriteString(`<meta name="viewport" content="width=device-width, initial-scale=1">` + "\n")
+	b.WriteString(`<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">` + "\n")
 	fmt.Fprintf(&b, "<title>%s</title>\n", html.EscapeString(title))
 	if r.opts.FaviconSVG != "" {
 		fmt.Fprintf(&b, `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%s">`+"\n",

@@ -64,9 +64,64 @@ type InputProps struct {
 	Invalid     bool
 	Clearable   bool
 	Shortcut    string // e.g. "/" or "Ctrl+K"
-	Size        core.Size
-	Class       string
-	Attrs       core.Attrs
+	Size           core.Size
+	InputMode      string // e.g. "text", "email", "tel", "numeric", "decimal", "search", "url"
+	EnterKeyHint   string // e.g. "enter", "done", "go", "next", "previous", "search", "send"
+	AutoCapitalize string // e.g. "none", "sentences", "words", "characters"
+	AutoComplete   string // e.g. "off", "name", "email", "current-password", "new-password"
+	Class          string
+	Attrs          core.Attrs
+}
+
+func applyTouchKeyboardDefaults(attrs core.Attrs, typ string, p InputProps) {
+	im, ek, ac := p.InputMode, p.EnterKeyHint, p.AutoCapitalize
+	switch typ {
+	case "email":
+		if im == "" {
+			im = "email"
+		}
+		if ac == "" {
+			ac = "none"
+		}
+	case "tel":
+		if im == "" {
+			im = "tel"
+		}
+	case "number":
+		if im == "" {
+			im = "decimal"
+		}
+	case "url":
+		if im == "" {
+			im = "url"
+		}
+		if ac == "" {
+			ac = "none"
+		}
+	case "search":
+		if im == "" {
+			im = "search"
+		}
+		if ek == "" {
+			ek = "search"
+		}
+	case "password":
+		if ac == "" {
+			ac = "none"
+		}
+	}
+	if im != "" && attrs["inputmode"] == "" {
+		attrs["inputmode"] = im
+	}
+	if ek != "" && attrs["enterkeyhint"] == "" {
+		attrs["enterkeyhint"] = ek
+	}
+	if ac != "" && attrs["autocapitalize"] == "" {
+		attrs["autocapitalize"] = ac
+	}
+	if p.AutoComplete != "" && attrs["autocomplete"] == "" {
+		attrs["autocomplete"] = p.AutoComplete
+	}
 }
 
 // TextInput renders a styled single-line input with optional icons/addons.
@@ -96,6 +151,7 @@ func TextInput(p InputProps) core.Node {
 	if p.Invalid {
 		inpAttrs["aria-invalid"] = "true"
 	}
+	applyTouchKeyboardDefaults(inpAttrs, typ, p)
 	wrapCls := core.Classes("ui-input-wrap", "ui-input-"+string(sz), p.Class)
 	if p.Invalid {
 		wrapCls = core.Classes(wrapCls, "is-invalid")
@@ -156,6 +212,7 @@ func PasswordInput(p InputProps) core.Node {
 		if p.Invalid {
 			inpAttrs["aria-invalid"] = "true"
 		}
+		applyTouchKeyboardDefaults(inpAttrs, "password", p)
 		wrapCls := core.Classes("ui-input-wrap", "ui-input-"+string(sz), p.Class)
 		if p.Invalid {
 			wrapCls = core.Classes(wrapCls, "is-invalid")
@@ -422,6 +479,7 @@ func OTPInput(id, name string, length int) core.Node {
 		boxes = append(boxes, core.H("input", core.Attrs{
 			"type":         "text",
 			"inputmode":    "numeric",
+			"enterkeyhint": "next",
 			"maxlength":    "1",
 			"class":        "ui-otp-box",
 			"data-ui-otp":  id,

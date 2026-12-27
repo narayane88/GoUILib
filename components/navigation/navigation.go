@@ -18,35 +18,163 @@ type NavLink struct {
 	OnClick  string
 }
 
-// Navbar renders a sticky top application header.
+// Navbar renders a sticky, device-responsive top application header.
+// On desktop (>= 1024px) links and actions display inline.
+// On tablet/mobile (< 1024px) navigation links collapse into an accessible slide-down drawer
+// triggered by a hamburger button while keeping brand and primary icon actions single-row.
 func Navbar(brand core.Node, links []NavLink, actions core.Node) core.Node {
-	var linkNodes []core.Node
-	for _, l := range links {
-		cls := "ui-nav-link"
-		if l.Active {
-			cls = core.Classes(cls, "is-active")
+	return core.NodeFunc(func(ctx *core.RenderContext) string {
+		var linkNodes []core.Node
+		var mobileLinkNodes []core.Node
+		for _, l := range links {
+			cls := "ui-nav-link"
+			mcls := "ui-nav-drawer-link"
+			if l.Active {
+				cls = core.Classes(cls, "is-active")
+				mcls = core.Classes(mcls, "is-active")
+			}
+			buildKids := func() []core.Node {
+				kids := make([]core.Node, 0, 3)
+				if l.Icon != "" {
+					kids = append(kids, icons.Render(l.Icon, icons.Options{Size: core.SizeSM}))
+				}
+				kids = append(kids, core.H("span", nil, core.Text(l.Label)))
+				if l.Badge != "" {
+					kids = append(kids, core.H("span", core.Attrs{"class": "ui-nav-badge"}, core.Text(ctx.Digits(l.Badge))))
+				}
+				return kids
+			}
+			a := core.Attrs{"class": cls, "href": core.SafeURL(l.Href)}
+			ma := core.Attrs{"class": mcls, "href": core.SafeURL(l.Href), "data-ui-nav-close": "true"}
+			if l.Active {
+				a["aria-current"] = "page"
+				ma["aria-current"] = "page"
+			}
+			linkNodes = append(linkNodes, core.H("a", a, buildKids()...))
+			mobileLinkNodes = append(mobileLinkNodes, core.H("a", ma, buildKids()...))
 		}
-		kids := make([]core.Node, 0, 3)
-		if l.Icon != "" {
-			kids = append(kids, icons.Render(l.Icon, icons.Options{Size: core.SizeSM}))
+
+		const menuID = "ui-navbar-drawer"
+		openLabel := ctx.T("nav.openMenu", "Open menu")
+		closeLabel := ctx.T("nav.closeMenu", "Close menu")
+		hasMenu := len(linkNodes) > 0
+
+		hamburger := core.If(hasMenu, core.H("button", core.Attrs{
+			"type":                  "button",
+			"class":                 "ui-btn ui-btn-ghost ui-tone-secondary ui-btn-icon ui-btn-sm ui-nav-hamburger",
+			"aria-label":            openLabel,
+			"aria-expanded":         "false",
+			"aria-controls":         menuID,
+			"data-ui-nav-toggle":    menuID,
+			"data-label-open":       openLabel,
+			"data-label-close":      closeLabel,
+		},
+			core.H("span", core.Attrs{"class": "ui-nav-icon-open", "aria-hidden": "true"}, icons.Render(icons.Menu, icons.Options{Size: core.SizeMD})),
+			core.H("span", core.Attrs{"class": "ui-nav-icon-close", "aria-hidden": "true", "hidden": core.BoolAttrValue}, icons.Render(icons.X, icons.Options{Size: core.SizeMD})),
+		))
+
+		drawer := core.If(hasMenu, core.H("nav", core.Attrs{
+			"id":         menuID,
+			"class":      "ui-nav-drawer",
+			"aria-label": "Mobile navigation",
+			"hidden":     core.BoolAttrValue,
+		}, mobileLinkNodes...))
+
+		return core.H("header", core.Attrs{"class": "ui-navbar"},
+			core.H("div", core.Attrs{"class": "ui-navbar-inner"},
+				core.H("div", core.Attrs{"class": "ui-navbar-brand"}, brand),
+				core.If(hasMenu, core.H("nav", core.Attrs{"class": "ui-navbar-links", "aria-label": "Main"}, linkNodes...)),
+				core.If(actions != nil, core.H("div", core.Attrs{"class": "ui-navbar-actions"}, actions)),
+				hamburger,
+			),
+			drawer,
+		).Render(ctx)
+	})
+}
+
+// BottomNav renders a thumb-friendly fixed bottom tab bar on phones (< 768px)
+// with safe-area bottom inset padding. Automatically tucks away while a virtual keyboard is open.
+func BottomNav(items []NavLink) core.Node {
+	return core.NodeFunc(func(ctx *core.RenderContext) string {
+		if len(items) == 0 {
+			return ""
 		}
-		kids = append(kids, core.Text(l.Label))
-		if l.Badge != "" {
-			kids = append(kids, core.H("span", core.Attrs{"class": "ui-nav-badge"}, core.Text(l.Badge)))
+		nodes := make([]core.Node, 0, len(items))
+		for _, it := range items {
+			cls := "ui-bottom-nav-item"
+			if it.Active {
+				cls = core.Classes(cls, "is-active")
+			}
+			a := core.Attrs{"class": cls, "href": core.SafeURL(it.Href)}
+			if it.Active {
+				a["aria-current"] = "page"
+			}
+			var kids []core.Node
+			if it.Icon != "" {
+				kids = append(kids, core.H("span", core.Attrs{"class": "ui-bottom-nav-icon", "aria-hidden": "true"}, icons.Render(it.Icon, icons.Options{Size: core.SizeMD})))
+			}
+			if it.Label != "" {
+				kids = append(kids, core.H("span", core.Attrs{"class": "ui-bottom-nav-label"}, core.Text(it.Label)))
+			}
+			nodes = append(nodes, core.H("a", a, kids...))
 		}
-		a := core.Attrs{"class": cls, "href": core.SafeURL(l.Href)}
-		if l.Active {
-			a["aria-current"] = "page"
+		return core.H("nav", core.Attrs{
+			"class":      "ui-bottom-nav",
+			"aria-label": "Bottom navigation",
+		}, nodes...).Render(ctx)
+	})
+}
+
+// ResponsiveSidebar wraps a Sidebar so it stays persistent on desktop (>= 1024px)
+// and collapses into a toggleable slide-over drawer on tablet/mobile (< 1024px).
+func ResponsiveSidebar(id, toggleLabel string, groups []SidebarGroup, footer, main core.Node) core.Node {
+	return core.NodeFunc(func(ctx *core.RenderContext) string {
+		if id == "" {
+			id = "ui-resp-sidebar"
 		}
-		linkNodes = append(linkNodes, core.H("a", a, kids...))
-	}
-	return core.H("header", core.Attrs{"class": "ui-navbar"},
-		core.H("div", core.Attrs{"class": "ui-navbar-inner"},
-			core.H("div", core.Attrs{"class": "ui-navbar-brand"}, brand),
-			core.If(len(linkNodes) > 0, core.H("nav", core.Attrs{"class": "ui-navbar-links", "aria-label": "Main"}, linkNodes...)),
-			core.If(actions != nil, core.H("div", core.Attrs{"class": "ui-navbar-actions"}, actions)),
-		),
-	)
+		if toggleLabel == "" {
+			toggleLabel = ctx.T("nav.menu", "Toggle Menu")
+		}
+		sb := Sidebar(groups, footer)
+		trigger := core.H("button", core.Attrs{
+			"type":                "button",
+			"class":               "ui-btn ui-btn-outline ui-tone-secondary ui-btn-sm ui-rsb-trigger",
+			"aria-expanded":       "false",
+			"aria-controls":       id,
+			"data-ui-modal-open":  id,
+		},
+			icons.Render(icons.Sidebar, icons.Options{Size: core.SizeSM}),
+			core.H("span", core.Attrs{"class": "ui-btn-label"}, core.Text(toggleLabel)),
+		)
+		drawer := core.H("div", core.Attrs{
+			"id":                  id,
+			"class":               "ui-drawer-backdrop ui-drawer-left ui-rsb-drawer",
+			"hidden":              core.BoolAttrValue,
+			"data-ui-modal":       "true",
+			"data-ui-modal-close": id,
+		},
+			core.H("aside", core.Attrs{"class": "ui-drawer", "role": "dialog", "aria-modal": "true", "aria-label": toggleLabel},
+				core.H("div", core.Attrs{"class": "ui-drawer-header"},
+					core.H("span", core.Attrs{"class": "ui-modal-title"}, core.Text(toggleLabel)),
+					core.H("button", core.Attrs{
+						"type":                "button",
+						"class":               "ui-btn ui-btn-ghost ui-tone-secondary ui-btn-sm ui-btn-icon ui-shape-circle",
+						"data-ui-modal-close": id,
+						"aria-label":          ctx.T("action.close", "Close"),
+					}, icons.Render(icons.X, icons.Options{Size: core.SizeSM})),
+				),
+				core.H("div", core.Attrs{"class": "ui-drawer-body"}, sb),
+			),
+		)
+		return core.H("div", core.Attrs{"class": "ui-rsb-layout"},
+			core.H("div", core.Attrs{"class": "ui-rsb-desktop"}, sb),
+			core.H("div", core.Attrs{"class": "ui-rsb-main"},
+				core.H("div", core.Attrs{"class": "ui-rsb-bar"}, trigger),
+				main,
+			),
+			drawer,
+		).Render(ctx)
+	})
 }
 
 // SidebarGroup groups navigation items under an optional heading.
