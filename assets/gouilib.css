@@ -1685,3 +1685,209 @@ html.ui-keyboard-open .ui-fab-bottom-left {
   .ui-theme-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
   .ui-icon-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
 }
+
+/* ==========================================================================
+   GoUILib v2.2.0 — 9-Principle Interaction & UX Craft Layer
+   1. Pulse to confirm     4. Rubber-band the edges   7. Fitts's Law
+   2. Grow same element    5. Reveal with masks       8. Hick's Law
+   3. Blur icon swaps      6. Stage the focus         9. Doherty Threshold
+   ========================================================================== */
+
+/* 1. Pulse to confirm — expanding semantic confirmation ring */
+.ui-confirm-pulse {
+  position: relative;
+  animation: ui-confirm-bounce 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.ui-confirm-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  pointer-events: none;
+  border: 2px solid var(--ui-success);
+  opacity: 0;
+  animation: ui-confirm-ring 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes ui-confirm-bounce {
+  0%   { transform: scale(0.95); }
+  55%  { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+@keyframes ui-confirm-ring {
+  0%   { transform: scale(0.94); opacity: 0.72; }
+  100% { transform: scale(1.16); opacity: 0; }
+}
+
+/* 2. Grow the same element — fluid disclosure & expandable controls */
+.ui-acc-item[open] .ui-acc-body,
+.ui-rrail-mobile[open] .ui-acc-body {
+  animation: ui-grow-reveal 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: top center;
+}
+@keyframes ui-grow-reveal {
+  from { opacity: 0; transform: translateY(-6px) scaleY(0.96); }
+  to   { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+.ui-search-expand {
+  width: 11.5rem;
+  transition: width 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.14s ease, box-shadow 0.16s ease;
+}
+.ui-search-expand:focus-within {
+  width: min(22rem, 100%);
+}
+.ui-grow-panel {
+  overflow: hidden;
+  transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ui-grow-panel:not([hidden]) {
+  animation: ui-grow-reveal 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 3. Blur your icon swaps — optical blur+scale crossfade instead of hard snaps */
+.ui-icon-swap,
+.ui-theme-icon-light,
+.ui-theme-icon-dark,
+.pw-show,
+.pw-hide,
+.ui-nav-icon-open,
+.ui-nav-icon-close,
+.ui-imenu-row.is-active .ui-imenu-check {
+  animation: ui-icon-blur-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: filter, transform, opacity;
+}
+@keyframes ui-icon-blur-in {
+  0%   { opacity: 0; filter: blur(4px); transform: scale(0.76) rotate(-8deg); }
+  100% { opacity: 1; filter: blur(0);   transform: scale(1) rotate(0deg); }
+}
+
+/* 4. Rubber-band the edges — elastic overscroll feedback on scrollable strips & sheets */
+.ui-theme-filters, .ui-icon-cats, .ui-tablist, .ui-btn-group,
+.ui-imenu-list, .ui-modal-body, .ui-drawer-body, .ui-table-wrap {
+  overscroll-behavior: contain;
+}
+.ui-edge-bounce-start { animation: ui-rubber-start 0.34s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.ui-edge-bounce-end   { animation: ui-rubber-end 0.34s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.ui-edge-bounce-top   { animation: ui-rubber-top 0.34s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.ui-edge-bounce-bot   { animation: ui-rubber-bot 0.34s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes ui-rubber-start { 0% { transform: translateX(0); } 38% { transform: translateX(10px); } 100% { transform: translateX(0); } }
+@keyframes ui-rubber-end   { 0% { transform: translateX(0); } 38% { transform: translateX(-10px); } 100% { transform: translateX(0); } }
+@keyframes ui-rubber-top   { 0% { transform: translateY(0); } 38% { transform: translateY(10px); } 100% { transform: translateY(0); } }
+@keyframes ui-rubber-bot   { 0% { transform: translateY(0); } 38% { transform: translateY(-10px); } 100% { transform: translateY(0); } }
+
+/* 5. Reveal with masks — soft edge-fade masks on swipe bars & clip-path curtain reveals */
+@media (max-width: 639px) {
+  .ui-theme-filters, .ui-icon-cats, .ui-tablist {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 22px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 22px), transparent 100%);
+    padding-left: 4px;
+    padding-right: 18px;
+  }
+}
+.ui-tab-panel:not([hidden]) {
+  animation: ui-mask-curtain 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes ui-mask-curtain {
+  from { opacity: 0; clip-path: inset(0 0 14% 0 round 6px); transform: translateY(4px); }
+  to   { opacity: 1; clip-path: inset(0 0 0 0 round 6px);   transform: translateY(0); }
+}
+[data-ui-reveal] {
+  opacity: 0;
+  clip-path: inset(0 0 12% 0);
+  transform: translateY(10px);
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              clip-path 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-ui-reveal].is-revealed {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  transform: translateY(0);
+}
+
+/* 6. Stage the focus — gentle backdrop blur on dialogs & spotlight active form fields */
+.ui-modal-backdrop:not([hidden]),
+.ui-drawer-backdrop:not([hidden]) {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.ui-field:focus-within > .ui-label {
+  color: var(--ui-primary);
+  transition: color 0.16s ease;
+}
+.ui-form-staged .ui-field {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+@media (hover: hover) and (min-width: 768px) {
+  .ui-form-staged:focus-within .ui-field:not(:focus-within) {
+    opacity: 0.62;
+  }
+}
+
+/* 7. Fitts's Law — expanded hit targets around compact buttons without changing visual weight */
+.ui-btn-icon.ui-btn-xs,
+.ui-btn-icon.ui-btn-sm,
+.ui-alert-close,
+.ui-tag-close {
+  position: relative;
+}
+.ui-btn-icon.ui-btn-xs::before,
+.ui-btn-icon.ui-btn-sm::before,
+.ui-alert-close::before,
+.ui-tag-close::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.ui-check, .ui-radio, .ui-switch {
+  padding: 0.25rem 0.45rem;
+  margin-left: -0.45rem;
+  border-radius: var(--ui-radius-md);
+  transition: background-color 0.14s ease;
+}
+.ui-check:hover, .ui-radio:hover, .ui-switch:hover {
+  background: var(--ui-bg-subtle);
+}
+
+/* 8. Hick's Law — calm progressive disclosure & clear single-primary CTA hierarchy */
+.ui-hick-actions {
+  display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+}
+.ui-disclosure-more {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: 0.84rem; font-weight: 550; color: var(--ui-fg-muted);
+  background: transparent; border: 0; padding: 0.35rem 0.5rem;
+  border-radius: var(--ui-radius-md); cursor: pointer;
+}
+.ui-disclosure-more:hover {
+  color: var(--ui-fg-primary);
+  background: var(--ui-bg-subtle);
+}
+
+/* 9. Doherty Threshold — snappy <160ms feedback & instant confirmed button state */
+.ui-btn, .ui-chip, .ui-segment-item, .ui-genre-pill, .ui-icon-tile {
+  transition-duration: 0.14s;
+}
+.ui-btn.is-confirmed {
+  background: var(--ui-success) !important;
+  border-color: var(--ui-success) !important;
+  color: var(--ui-success-fg) !important;
+}
+
+/* Respect reduced motion for all v2.2 effects */
+@media (prefers-reduced-motion: reduce) {
+  .ui-confirm-pulse::after,
+  .ui-icon-swap,
+  .ui-theme-icon-light,
+  .ui-theme-icon-dark,
+  .pw-show, .pw-hide,
+  .ui-nav-icon-open, .ui-nav-icon-close,
+  .ui-edge-bounce-start, .ui-edge-bounce-end,
+  .ui-edge-bounce-top, .ui-edge-bounce-bot {
+    animation: none !important;
+  }
+  [data-ui-reveal] {
+    opacity: 1 !important;
+    clip-path: none !important;
+    transform: none !important;
+  }
+}

@@ -34,12 +34,13 @@
 Requires **Go `1.26+`**. Zero external dependencies — no vendoring or `replace` directive needed.
 
 ```bash
-go get github.com/narayane88/GoUILib@v2.1.0
+go get github.com/narayane88/GoUILib@v2.2.0
 ```
 
 | Version | Tag | Install Command | Highlights |
 | :--- | :--- | :--- | :--- |
-| **Latest** | [`v2.1.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.1.0) | `go get github.com/narayane88/GoUILib@v2.1.0` | **Full device responsiveness (`320px`–`4K`)**, **virtual keyboard auto-adjust engine**, **`LanguageIconMenu` &amp; `ThemeIconMenu`**, hamburger drawer `Navbar`, `BottomNav`, `ResponsiveSidebar`, `ResponsiveGrid`, `Table.StackOnMobile`, and `G08`/`R07`/`R08` audit gates |
+| **Latest** | [`v2.2.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.2.0) | `go get github.com/narayane88/GoUILib@v2.2.0` | **9-principle UI & motion craft**: pulse to confirm, grow same element, blur icon swaps, rubber-band scroll edges, mask reveals, staged focus, Fitts expanded hit pads, Hick progressive disclosure & Doherty `<160ms` feedback |
+| Feature | [`v2.1.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.1.0) | `go get github.com/narayane88/GoUILib@v2.1.0` | **Full device responsiveness (`320px`–`4K`)**, **virtual keyboard auto-adjust engine**, **`LanguageIconMenu` &amp; `ThemeIconMenu`**, hamburger drawer `Navbar`, `BottomNav`, `ResponsiveSidebar`, `ResponsiveGrid`, `Table.StackOnMobile`, and `G08`/`R07`/`R08` audit gates |
 | Major | [`v2.0.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.0.0) | `go get github.com/narayane88/GoUILib@v2.0.0` | **58 material themes**, **303 SVG icons** (Social &amp; Brands + Everyday Life), editorial layouts (`BentoGrid`, `FeatureLedger`, `MetricStrip`, `SplitStudio`), `theme.Deal()`, `audit/` + `cmd/gouilint`, dynamic polarity toggle, `AGENTS.md` &amp; `SKILL.md` |
 | Fix | [`v1.1.0`](https://github.com/narayane88/GoUILib/releases/tag/v1.1.0) | `go get github.com/narayane88/GoUILib@v1.1.0` | Clean single outer `:focus-visible` ring on icon/addon inputs, focus icon tinting, `PasswordInput` prop parity |
 | Module | [`v1.0.1`](https://github.com/narayane88/GoUILib/releases/tag/v1.0.1) | `go get github.com/narayane88/GoUILib@v1.0.1` | Public Go module path `github.com/narayane88/GoUILib` (install directly without `replace`) |
@@ -199,4 +200,4 @@ go run ./cmd/gouidoc
 - **[AGENTS.md](AGENTS.md)** — repository rules for Claude Code, Codex, Cursor, OpenCode, and Antigravity.
 - **[skills/gouilib/SKILL.md](skills/gouilib/SKILL.md)** — drop-in agent skill for generating high-craft GoUILib UIs.
 - **[AI_USAGE.md](AI_USAGE.md)** — complete package map, copy-paste patterns, and interactive `data-ui-*` reference.
-- **[CHANGELOG.md](CHANGELOG.md)** — full release history (`v1.0.0` → `v2.1.0`).
+- **[CHANGELOG.md](CHANGELOG.md)** — full release history (`v1.0.0` → `v2.2.0`).

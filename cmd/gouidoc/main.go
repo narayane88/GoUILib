@@ -50,7 +50,7 @@ func buildHeroBanner() string {
 	// Pill badge
 	b.WriteString(`<rect x="56" y="46" width="236" height="30" rx="15" fill="rgba(56,189,248,0.14)" stroke="rgba(56,189,248,0.45)"/>`)
 	b.WriteString(`<circle cx="75" cy="61" r="4.5" fill="#34d399"/>`)
-	b.WriteString(`<text x="89" y="66" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13" font-weight="600" fill="#bae6fd">Go 1.26  ·  Zero Dependencies  ·  v2.0.0</text>`)
+	b.WriteString(`<text x="89" y="66" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13" font-weight="600" fill="#bae6fd">Go 1.26  ·  Zero Dependencies  ·  v2.2.0</text>`)
 
 	// Title & subtitle
 	b.WriteString(`<text x="56" y="132" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="56" font-weight="800" fill="#f8fafc" letter-spacing="-1.5">GoUILib</text>`)

@@ -27,6 +27,44 @@
     setTimeout(function () { if (dot.parentNode) dot.remove(); }, 700);
   }
 
+  function pulseConfirm(el) {
+    if (!el) return;
+    el.classList.remove("ui-confirm-pulse");
+    void el.offsetWidth;
+    el.classList.add("ui-confirm-pulse");
+    el.addEventListener("animationend", function () {
+      el.classList.remove("ui-confirm-pulse");
+    }, { once: true });
+  }
+
+  function blurSwap(el) {
+    if (!el) return;
+    el.classList.remove("ui-icon-swap");
+    void el.offsetWidth;
+    el.classList.add("ui-icon-swap");
+    el.addEventListener("animationend", function () {
+      el.classList.remove("ui-icon-swap");
+    }, { once: true });
+  }
+
+  function bounceEdge(el, dir) {
+    if (!el || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+    const cls = "ui-edge-bounce-" + dir;
+    if (el.classList.contains(cls)) return;
+    el.classList.add(cls);
+    setTimeout(function () { el.classList.remove(cls); }, 360);
+  }
+
+  function stageFocusInside(container) {
+    if (!container) return;
+    // Auto-focus first editable input/search box on fine-pointer desktops (stages focus without forcing mobile keyboard)
+    if (window.matchMedia && !window.matchMedia("(pointer: fine)").matches) return;
+    const target = container.querySelector('input[type="search"], input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled])');
+    if (target) {
+      setTimeout(function () { try { target.focus({ preventScroll: true }); } catch (_) { target.focus(); } }, 40);
+    }
+  }
+
   function pulseSelect(el) {
     if (!el) return;
     el.classList.remove("ui-just-selected");
@@ -349,6 +387,7 @@
       if (menu && willOpen) {
         menu.hidden = false;
         ddBtn.setAttribute("aria-expanded", "true");
+        stageFocusInside(menu);
       }
       return;
     }
@@ -366,6 +405,7 @@
           openModalBtn.setAttribute("aria-expanded", "true");
         }
         syncModalLock();
+        stageFocusInside(modal);
         window.dispatchEvent(new CustomEvent("ui:modal-opened", { detail: { id: id, el: modal } }));
       }
       return;
@@ -410,8 +450,8 @@
       pwBtn.setAttribute("aria-label", show ? pwBtn.getAttribute("data-label-hide") : pwBtn.getAttribute("data-label-show"));
       const sIcon = pwBtn.querySelector(".pw-show");
       const hIcon = pwBtn.querySelector(".pw-hide");
-      if (sIcon) sIcon.hidden = show;
-      if (hIcon) hIcon.hidden = !show;
+      if (sIcon) { sIcon.hidden = show; if (!show) blurSwap(sIcon); }
+      if (hIcon) { hIcon.hidden = !show; if (show) blurSwap(hIcon); }
       return;
     }
     const clearBtn = e.target.closest("[data-ui-clear]");
@@ -477,6 +517,46 @@
         if (oIcon) oIcon.hidden = false;
         if (cIcon) cIcon.hidden = true;
       }
+    }
+
+    // Pulse-to-confirm interactive buttons (Doherty < 400ms instant confirmation)
+    const confirmBtn = e.target.closest("[data-ui-confirm]");
+    if (confirmBtn) {
+      pulseConfirm(confirmBtn);
+      confirmBtn.classList.add("is-confirmed");
+      const msg = confirmBtn.getAttribute("data-ui-confirm");
+      if (msg && msg !== "true") showToast(msg, "success");
+      const span = confirmBtn.querySelector(".ui-btn-label");
+      const doneLbl = confirmBtn.getAttribute("data-ui-confirm-label");
+      if (span && doneLbl) {
+        const prev = span.textContent;
+        span.textContent = doneLbl;
+        setTimeout(function () {
+          span.textContent = prev;
+          confirmBtn.classList.remove("is-confirmed");
+        }, 1200);
+      } else {
+        setTimeout(function () { confirmBtn.classList.remove("is-confirmed"); }, 900);
+      }
+    }
+
+    // Hick's Law progressive disclosure expander (grow the same element)
+    const expBtn = e.target.closest("[data-ui-expand-target]");
+    if (expBtn) {
+      const target = document.getElementById(expBtn.getAttribute("data-ui-expand-target"));
+      if (target) {
+        const willOpen = target.hidden;
+        target.hidden = !willOpen;
+        expBtn.setAttribute("aria-expanded", String(willOpen));
+        const span = expBtn.querySelector(".ui-btn-label");
+        if (span) {
+          span.textContent = willOpen
+            ? (expBtn.getAttribute("data-label-less") || "Show less")
+            : (expBtn.getAttribute("data-label-more") || "Show more");
+        }
+        pulseSelect(expBtn);
+      }
+      return;
     }
 
     const actionBtn = e.target.closest("[data-ui-on-click]");
@@ -629,6 +709,39 @@
     }
   });
 
+  // Rubber-band edge bounce feedback on horizontal filter strips & scrollable drawers
+  document.addEventListener("wheel", function (e) {
+    const strip = e.target.closest(".ui-theme-filters, .ui-icon-cats, .ui-tablist");
+    if (strip && strip.scrollWidth > strip.clientWidth) {
+      if (e.deltaX < -6 && strip.scrollLeft <= 1) bounceEdge(strip, "start");
+      else if (e.deltaX > 6 && strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1) bounceEdge(strip, "end");
+    }
+    const vert = e.target.closest(".ui-imenu-list, .ui-modal-body, .ui-drawer-body");
+    if (vert && vert.scrollHeight > vert.clientHeight) {
+      if (e.deltaY < -14 && vert.scrollTop <= 1) bounceEdge(vert, "top");
+      else if (e.deltaY > 14 && vert.scrollTop + vert.clientHeight >= vert.scrollHeight - 1) bounceEdge(vert, "bot");
+    }
+  }, { passive: true });
+
+  // Reveal with masks — IntersectionObserver for [data-ui-reveal]
+  const revealEls = document.querySelectorAll("[data-ui-reveal]");
+  if (revealEls.length > 0) {
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !("IntersectionObserver" in window)) {
+      revealEls.forEach(function (el) { el.classList.add("is-revealed"); });
+    } else {
+      const io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      revealEls.forEach(function (el) { io.observe(el); });
+    }
+  }
+
   // Mark body if a BottomNav is rendered so spacing lifts cleanly
   if (document.querySelector(".ui-bottom-nav")) {
     document.body.classList.add("has-bottom-nav");
@@ -639,5 +752,7 @@
     setLang: setLang,
     toast: showToast,
     ensureFieldVisible: ensureFieldVisible,
+    confirm: function (el, msg) { pulseConfirm(el); if (msg) showToast(msg, "success"); },
+    blurSwap: blurSwap,
   });
 })();

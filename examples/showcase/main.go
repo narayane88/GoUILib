@@ -92,7 +92,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 	brand := core.Fragment(
 		core.H("span", core.Attrs{"style": "color: var(--ui-primary); display: inline-flex;"}, icons.Render(icons.Layers, icons.Options{Size: core.SizeLG})),
 		core.Text("GoUILib"),
-		typography.Badge("v2.1", core.TonePrimary, typography.BadgeSoft),
+		typography.Badge("v2.2", core.TonePrimary, typography.BadgeSoft),
 	)
 
 	navLinks := []navigation.NavLink{
@@ -264,7 +264,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 					buttons.Icon(icons.Heart, "Like", buttons.WithTone(core.ToneDanger), buttons.WithVariant(buttons.VariantSoft), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Bell, "Notifications", buttons.WithTone(core.ToneWarning), buttons.WithVariant(buttons.VariantSolid), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Settings, ctx.T("nav.settings", "Settings"), buttons.WithVariant(buttons.VariantGhost)),
-					buttons.Copy("", "go get github.com/narayane88/GoUILib@v2.1.0"),
+					buttons.Copy("", "go get github.com/narayane88/GoUILib@v2.2.0"),
 					buttons.ToggleButton(t3(ctx, "Bookmark", "बुकमार्क", "बुकमार्क"), icons.Bookmark, false),
 					buttons.UploadButton("demo-upload", "files", "", "image/*,.pdf", true),
 				),
@@ -307,7 +307,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 			"आयकॉन, पासवर्ड टॉगल, स्टेपर, स्लाइडर, OTP, रेटिंग, स्विच आणि फाइल ड्रॉपझोन."),
 		layout.Grid(2, "1rem",
 			layout.Card(layout.CardProps{Title: t3(ctx, "Text, Search, Password & Addons", "टेक्स्ट, खोज और पासवर्ड", "मजकूर, शोध आणि पासवर्ड")},
-				layout.VStack(layout.StackProps{Gap: "0.85rem"},
+				layout.VStack(layout.StackProps{Gap: "0.85rem", Class: "ui-form-staged"},
 					forms.FormField(forms.FieldProps{ID: "name", Label: t3(ctx, "Full Name", "पूरा नाम", "पूर्ण नाव"), Required: true},
 						forms.TextInput(forms.InputProps{ID: "name", Placeholder: t3(ctx, "e.g. Rajesh Kulkarni", "उदा. राजेश कुलकर्णी", "उदा. राजेश कुलकर्णी"), IconLeft: icons.User, EnterKeyHint: "next", AutoComplete: "name"}),
 					),
@@ -425,6 +425,73 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 		),
 	)
 
+	// Section 2c: 9-Principle UX & Motion Craft Playground (v2.2.0)
+	uxSec := layout.Section("craft-ux",
+		t3(ctx, "UX & Motion Craft (v2.2 — 9 Principles)", "UX और मोशन क्राफ्ट (v2.2 — 9 सिद्धांत)", "UX आणि मोशन क्राफ्ट (v2.2 — 9 तत्त्वे)"),
+		t3(ctx, "Pulse to confirm, grow the same element, blur icon swaps, rubber-band edges, reveal with masks, stage the focus, Fitts, Hick & Doherty.",
+			"पल्स कन्फ़र्म, ग्रो एलिमेंट, ब्लर आइकन स्वैप, रबर-बैंड एज, मास्क रिवील, स्टेज्ड फ़ोकस, फिट्स, हिक और डोहर्टी।",
+			"पल्स कन्फर्म, ग्रो एलिमेंट, ब्लर आयकॉन स्वॅप, रबर-बँड एज, मास्क रिव्हील, स्टेज्ड फोकस, फिट्स, हिक आणि डोहर्टी."),
+		layout.BentoGrid(3, []layout.BentoItem{
+			{
+				Span:  2,
+				Title: t3(ctx, "Interactive Motion Demo", "इंटरैक्टिव मोशन डेमो", "इंटरअ‍ॅक्टिव्ह मोशन डेमो"),
+				Meta:  "Pulse · Grow · Blur · Reveal · Doherty",
+				Content: layout.VStack(layout.StackProps{Gap: "0.9rem"},
+					layout.HStack(layout.StackProps{Wrap: true, Gap: "0.6rem", Align: "center"},
+						buttons.Primary(t3(ctx, "Save & Pulse", "सहेजें व पल्स", "जतन करा व पल्स"), buttons.WithIcon(icons.Check), func(p *buttons.Props) {
+							p.Attrs = core.Attrs{
+								"data-ui-confirm":       t3(ctx, "Saved instantaneously!", "तुरंत सहेजा गया!", "तात्काळ जतन झाले!"),
+								"data-ui-confirm-label": t3(ctx, "Saved!", "सहेजा गया!", "जतन झाले!"),
+							}
+						}),
+						buttons.Outline(t3(ctx, "Show options", "विकल्प दिखाएं", "पर्याय दाखवा"), buttons.WithIcon(icons.ChevronDown), func(p *buttons.Props) {
+							p.Attrs = core.Attrs{
+								"data-ui-expand-target": "hick-more-panel",
+								"aria-expanded":         "false",
+								"aria-controls":         "hick-more-panel",
+								"data-label-more":       t3(ctx, "Show options", "विकल्प दिखाएं", "पर्याय दाखवा"),
+								"data-label-less":       t3(ctx, "Hide options", "विकल्प छिपाएं", "पर्याय लपवा"),
+							}
+						}),
+						core.H("div", core.Attrs{"class": "ui-input-wrap ui-input-sm ui-search-expand"},
+							core.H("span", core.Attrs{"class": "ui-input-icon-left", "aria-hidden": "true"}, icons.Render(icons.SearchIcon, icons.Options{Size: core.SizeXS})),
+							core.H("input", core.Attrs{"type": "search", "class": "ui-input", "placeholder": t3(ctx, "Focus to grow...", "बढ़ने के लिए फ़ोकस करें...", "मोठे होण्यासाठी फोकस करा..."), "aria-label": "Expandable search"}),
+						),
+					),
+					core.H("div", core.Attrs{"id": "hick-more-panel", "class": "ui-panel ui-grow-panel", "hidden": core.BoolAttrValue},
+						typography.Muted(t3(ctx,
+							"Hick's Law: progressive disclosure keeps primary actions calm while secondary settings grow cleanly inside the same container.",
+							"हिक का नियम: मुख्य विकल्प स्पष्ट रहते हैं और अतिरिक्त सेटिंग्स ज़रूरत पर सहजता से खुलती हैं।",
+							"हिकचा नियम: मुख्य पर्याय स्पष्ट राहतात आणि अतिरिक्त सेटिंग्ज गरजेनुसार सहजपणे उघडतात.")),
+					),
+					core.H("div", core.Attrs{"data-ui-reveal": "true", "class": "ui-panel"},
+						typography.Caption("Fitts · Hick · Doherty"),
+						typography.Text(t3(ctx,
+							"Expanded hit targets around compact icons, single-primary action hierarchy, blurred optical icon swaps (try Password eye or Theme Moon/Sun), rubber-band scroll edges, and <160ms instant response.",
+							"बड़े क्लिक क्षेत्र, स्पष्ट मुख्य बटन, ब्लर आइकन स्वैप, रबर-बैंड स्क्रॉल और त्वरित <160ms प्रतिक्रिया।",
+							"मोठे क्लिक क्षेत्र, स्पष्ट मुख्य बटण, ब्लर आयकॉन स्वॅप, रबर-बँड स्क्रोल आणि तात्काळ <160ms प्रतिसाद.")),
+					),
+				),
+			},
+			{
+				Span:  1,
+				Title: t3(ctx, "9 Principles Built-In", "9 सिद्धांत अंतर्निर्मित", "9 तत्त्वे अंगभूत"),
+				Meta:  "v2.2.0",
+				Content: layout.FeatureLedger([]layout.LedgerRow{
+					{Index: "01", Title: "Pulse to confirm", Meta: "ring"},
+					{Index: "02", Title: "Grow same element", Meta: "morph"},
+					{Index: "03", Title: "Blur icon swaps", Meta: "4px"},
+					{Index: "04", Title: "Rubber-band edges", Meta: "spring"},
+					{Index: "05", Title: "Reveal with masks", Meta: "clip"},
+					{Index: "06", Title: "Stage the focus", Meta: "blur+dim"},
+					{Index: "07", Title: "Fitts's Law", Meta: ">=44px"},
+					{Index: "08", Title: "Hick's Law", Meta: "calm"},
+					{Index: "09", Title: "Doherty Threshold", Meta: "<160ms"},
+				}),
+			},
+		}),
+	)
+
 	// Section 7: Searchable Vector Icon Gallery
 	iconSec := layout.Section("icons",
 		fmt.Sprintf("%s (%s)", t3(ctx, "Scalable Vector Icon Library", "स्केलेबल वेक्टर आइकन लाइब्रेरी", "स्केलेबल वेक्टर आयकॉन लायब्ररी"), ctx.Digits(fmt.Sprintf("%d", icons.Count()))),
@@ -439,7 +506,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 		ID:       "demo-modal",
 		Title:    t3(ctx, "Quick Dialog", "त्वरित संवाद", "झटपट संवाद"),
 		Subtitle: t3(ctx, "Press Escape or click outside to close.", "बंद करने के लिए Escape दबाएं।", "बंद करण्यासाठी Escape दाबा."),
-		Body:     typography.Text(t3(ctx, "GoUILib modals adapt seamlessly across all 8 themes and languages.", "GoUILib मॉडल सभी 8 थीम और भाषाओं के साथ सहज रूप से बदलते हैं।", "GoUILib मॉडल्स सर्व 8 थीम आणि भाषांनुसार आपोआप बदलतात.")),
+		Body:     typography.Text(t3(ctx, fmt.Sprintf("GoUILib modals blur & stage focus seamlessly across all %d themes and languages.", len(theme.DefaultManager.List())), fmt.Sprintf("GoUILib मॉडल सभी %d थीम और भाषाओं के साथ सहज रूप से बदलते हैं।", len(theme.DefaultManager.List())), fmt.Sprintf("GoUILib मॉडल्स सर्व %d थीम आणि भाषांनुसार आपोआप बदलतात.", len(theme.DefaultManager.List())))),
 		Footer: core.Fragment(
 			buttons.Ghost(ctx.T("action.cancel", "Cancel"), func(p *buttons.Props) { p.Attrs = core.Attrs{"data-ui-modal-close": "demo-modal"} }),
 			buttons.Primary(ctx.T("action.confirm", "Confirm"), buttons.WithIcon(icons.Check), func(p *buttons.Props) {
@@ -477,7 +544,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 
 	return core.Fragment(
 		navigation.Navbar(brand, navLinks, navActions),
-		layout.Container("xl", hero, themesSec, kpiSec, editorialSec, buttonsSec, formsSec, navFeedbackSec, dataSec, iconSec, footer),
+		layout.Container("xl", hero, themesSec, kpiSec, editorialSec, uxSec, buttonsSec, formsSec, navFeedbackSec, dataSec, iconSec, footer),
 		bottomNav,
 		modal,
 		drawer,

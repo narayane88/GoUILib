@@ -2,6 +2,20 @@
 
 All notable changes to GoUILib are documented in this file.
 
+## [v2.2.0] - 2026-12-28
+
+### Added — 9-Principle UI & Motion Craft Layer
+- **Pulse to confirm**: Expanding confirmation ring (`.ui-confirm-pulse`, `data-ui-confirm`, `window.goui.confirm(el, msg)`) with crisp bounce feedback on Save/Confirm/Copy actions.
+- **Grow the same element**: Smooth `<details>` accordion/rail disclosure grow animation, `.ui-search-expand` focus-expanding search input, and `[data-ui-expand-target]` `.ui-grow-panel` progressive disclosure.
+- **Blur your icon swaps**: Optical `blur(4px) scale(0.76) → blur(0) scale(1)` crossfade (`ui-icon-blur-in` / `window.goui.blurSwap`) across theme Moon/Sun, password Eye/EyeOff, navbar Menu/X, and active menu checkmarks.
+- **Rubber-band the edges**: `overscroll-behavior: contain` and elastic spring edge-bounce nudges (`.ui-edge-bounce-*`) on horizontal swipe bars and scrollable modal/drawer/menu lists.
+- **Reveal with masks**: Edge-fade `mask-image` cues on mobile swipe strips, `clip-path` curtain reveals on tab panels, and `[data-ui-reveal]` `IntersectionObserver` scroll reveals (with instant reduced-motion fallback).
+- **Stage the focus**: `backdrop-filter: blur(6px)` dialog/drawer staging, auto-focus first input/search box on fine-pointer desktops, active field label highlighting, and `.ui-form-staged` gentle sibling dimming.
+- **Fitts's Law**: Expanded invisible hit pads (`::before { inset: -6px }`) around compact icon/close buttons and full-row hoverable click targets on checkboxes, radios, and switches.
+- **Hick's Law**: Calm single-primary CTA hierarchy and progressive disclosure toggles (`.ui-hick-actions`, `.ui-disclosure-more`).
+- **Doherty Threshold**: Snappy `140ms` state transitions and immediate optimistic `.is-confirmed` visual response (`< 16ms`).
+- **Showcase & Tests**: Added interactive 9-principle playground in `examples/showcase`, fixed stale theme count inside `demo-modal`, and added `tests/v2_2_test.go`.
+
 ## [v2.1.0] - 2026-12-27
 
 ### Added — Device Responsive UI, Virtual Keyboard Engine & Icon-Based Picker Menus

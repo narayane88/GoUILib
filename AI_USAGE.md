@@ -130,4 +130,7 @@ if !rep.Pass() {
 - `data-ui-modal-open="<id>"` / `data-ui-modal-close="<id>"` — open/close modal or drawer
 - `data-ui-toast="<msg>"` + `data-toast-tone="success|warning|danger|info"` — show toast
 - `data-ui-on-click="<action>"` + `data-ui-click-payload="<val>"` — fire Desktop IPC callback
+- `data-ui-confirm="<toast msg>"` + `data-ui-confirm-label="<done label>"` — instant Doherty confirmation pulse + green feedback
+- `data-ui-expand-target="<id>"` + `data-label-more` / `data-label-less` — Hick's Law grow/collapse disclosure
+- `data-ui-reveal="true"` — `clip-path` mask reveal on scroll (reduced-motion safe)
 - `data-ui-icon-filter="true"` — live-filter `#ui-icon-grid` tiles
