@@ -1450,4 +1450,112 @@
       dgSyncBulk(t.getAttribute("data-ui-dg-row-chk"));
     }
   });
+
+  // ==========================================================================
+  // GoUILib v3.0.0 — Declarative Partial Swap, CountdownTimer, SpotlightTour
+  // & First-Invalid Form Focus
+  // ==========================================================================
+  document.addEventListener("click", function (e) {
+    // Declarative Partial Swap (data-ui-swap="<url>" data-ui-target="#id")
+    const swapEl = e.target.closest("[data-ui-swap]");
+    if (swapEl && !swapEl.classList.contains("is-swapping")) {
+      const url = swapEl.getAttribute("data-ui-swap");
+      const targetSel = swapEl.getAttribute("data-ui-target");
+      const target = targetSel ? document.querySelector(targetSel) : null;
+      if (url && target && window.fetch) {
+        e.preventDefault();
+        swapEl.classList.add("is-swapping");
+        fetch(url, { headers: { "X-GoUILib-Partial": "true" } })
+          .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.text(); })
+          .then(function (html) {
+            target.innerHTML = html;
+            announce("Updated");
+            pulseSelect(target);
+          })
+          .catch(function (err) { showToast("Swap failed: " + err.message, "danger"); })
+          .finally(function () { swapEl.classList.remove("is-swapping"); });
+      }
+      return;
+    }
+
+    // SpotlightTour launcher & stepping
+    const tourOpen = e.target.closest("[data-ui-tour-open]");
+    if (tourOpen) {
+      const tid = tourOpen.getAttribute("data-ui-tour-open");
+      const tour = document.getElementById(tid);
+      if (tour) {
+        tour.hidden = false;
+        showTourStep(tour, 0);
+      }
+      return;
+    }
+    const tourClose = e.target.closest("[data-tour-close]");
+    if (tourClose) {
+      const tour = document.getElementById(tourClose.getAttribute("data-tour-close"));
+      if (tour) {
+        document.querySelectorAll(".ui-tour-highlight").forEach(function (el) { el.classList.remove("ui-tour-highlight"); });
+        tour.hidden = true;
+      }
+      return;
+    }
+    const tourNext = e.target.closest("[data-tour-next]");
+    if (tourNext) {
+      const tour = document.getElementById(tourNext.getAttribute("data-tour-next"));
+      if (tour) {
+        const total = parseInt(tour.getAttribute("data-tour-total") || "1", 10);
+        const cur = parseInt(tour.getAttribute("data-tour-cur") || "0", 10) + 1;
+        if (cur >= total) {
+          document.querySelectorAll(".ui-tour-highlight").forEach(function (el) { el.classList.remove("ui-tour-highlight"); });
+          tour.hidden = true;
+          showToast("Tour complete!", "success");
+        } else {
+          showTourStep(tour, cur);
+        }
+      }
+      return;
+    }
+  });
+
+  function showTourStep(tour, idx) {
+    tour.setAttribute("data-tour-cur", String(idx));
+    document.querySelectorAll(".ui-tour-highlight").forEach(function (el) { el.classList.remove("ui-tour-highlight"); });
+    let activeStep = null;
+    tour.querySelectorAll("[data-tour-step]").forEach(function (st) {
+      const on = st.getAttribute("data-tour-step") === String(idx);
+      st.hidden = !on;
+      if (on) activeStep = st;
+    });
+    if (activeStep) {
+      const sel = activeStep.getAttribute("data-tour-target");
+      const target = sel ? document.querySelector(sel) : null;
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.classList.add("ui-tour-highlight");
+      }
+    }
+  }
+
+  // Live CountdownTimer ticker
+  document.querySelectorAll("[data-ui-countdown]").forEach(function (el) {
+    let rem = parseInt(el.getAttribute("data-ui-countdown") || "0", 10);
+    const valEl = el.querySelector(".ui-countdown-val");
+    if (!valEl || rem <= 0) return;
+    const iv = setInterval(function () {
+      rem--;
+      if (rem <= 0) {
+        valEl.textContent = "00:00";
+        clearInterval(iv);
+        return;
+      }
+      const mm = String(Math.floor(rem / 60)).padStart(2, "0");
+      const ss = String(rem % 60).padStart(2, "0");
+      valEl.textContent = mm + ":" + ss;
+    }, 1000);
+  });
+
+  // Auto-focus first server-validated invalid field on load
+  const firstInvalid = document.querySelector('[aria-invalid="true"]');
+  if (firstInvalid && typeof firstInvalid.focus === "function") {
+    try { firstInvalid.focus({ preventScroll: false }); } catch (_) {}
+  }
 })();

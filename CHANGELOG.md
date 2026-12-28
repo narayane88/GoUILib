@@ -2,6 +2,27 @@
 
 All notable changes to GoUILib are documented in this file.
 
+## [v3.0.0] - 2026-12-28
+
+### Added — Reactivity, Domain Widgets, Ecosystem Exporters & RTL Readiness
+- **Zero-Dependency Reactivity (`render/web/stream.go`, `assets/gouilib.js`)**:
+  - Declarative **Partial Swap** (`data-ui-swap="<url>"`, `data-ui-target="#id"`) + `web.PartialHandler`.
+  - **Server-Sent Events (`web.Stream`)**: `NewStream`, `Send`, `SendEvent`, `SendNode`, and `KeepAlive` for real-time updates.
+  - **Typed Server-Side Form Validator (`components/forms/validate.go`)**: `forms.Validate` with localized EN/HI/MR rules (`Required`, `MinLen`, `MaxLen`, `Email`, `HasMin`/`HasMax`, `Pattern`) + JS auto-focus on first `[aria-invalid="true"]` input.
+- **Production Domain Widgets (`components/composite/domain.go`)**:
+  - `composite.InvoiceCard`: print-ready Indian GST invoice with INR grouping, automatic CGST/SGST or IGST tax split, GSTIN headers, and UPI QR payment slot.
+  - `composite.ChatThread`: responsive incoming/outgoing bubbles, `CheckDouble` read-receipt ticks, and live typing indicator.
+  - `composite.KanbanBoard`: responsive multi-column status board.
+  - `composite.RelativeTime` (localized EN/HI/MR) & `composite.CountdownTimer` (pure-JS live ticker).
+  - `composite.SpotlightTour`: lightweight onboarding focus callout with Next / Skip.
+- **Global & Ecosystem Readiness**:
+  - **CSS Logical Properties & RTL Support** (`margin-inline`, `padding-inline`, `inset-inline`, `[dir="rtl"]` rules).
+  - **Optional Indic Locale Hooks (`i18n/indic_hooks.go`)**: `RegisterIndicLocale` & `FormatIndicDigits` for Gujarati (`gu`), Bengali (`bn`), Tamil (`ta`), Telugu (`te`), and Kannada (`kn`).
+  - **Theme Exporters (`theme/export.go`)**: `ExportJSON()`, `ExportCSSFile()`, and `ExportTailwindV4()`.
+  - **Static Asset Bundler (`assets/bundle.go`)**: `WriteStaticDir(dir)` writing SHA-256 content-hashed CSS/JS + `manifest.json`.
+  - **CI Quality Gate Template (`.github/workflows/ci.yml`)**: automated `go vet`, `go test`, `go build`, and `gouilint`.
+- **i18n Parity**: Added 23 new keys across `MessagesEN`, `MessagesHI`, and `MessagesMR` (`val.*`, `inv.*`, `chat.typing`, `time.*`, `tour.*`).
+
 ## [v2.4.0] - 2026-12-28
 
 ### Added — Pure-SVG Charts, Smart DataGrid & Power Forms

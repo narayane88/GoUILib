@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"time"
 
 	"github.com/narayane88/GoUILib/audit"
 	"github.com/narayane88/GoUILib/components/buttons"
@@ -63,6 +64,12 @@ func main() {
 	}
 
 	renderer := web.New(webOpts)
+	http.HandleFunc("/partial/ping", renderer.PartialHandler(func(ctx *core.RenderContext, _ *http.Request) core.Node {
+		return typography.DotBadge(
+			t3(ctx, "Swapped at ", "अपडेट समय ", "अद्ययावत वेळ ")+ctx.Digits(time.Now().Format("15:04:05")),
+			core.ToneSuccess,
+		)
+	}))
 	http.HandleFunc("/", renderer.Handler(func(ctx *core.RenderContext) string {
 		switch ctx.Lang() {
 		case "mr":
@@ -93,7 +100,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 	brand := core.Fragment(
 		core.H("span", core.Attrs{"style": "color: var(--ui-primary); display: inline-flex;"}, icons.Render(icons.Layers, icons.Options{Size: core.SizeLG})),
 		core.Text("GoUILib"),
-		typography.Badge("v2.4", core.TonePrimary, typography.BadgeSoft),
+		typography.Badge("v3.0", core.TonePrimary, typography.BadgeSoft),
 	)
 
 	navLinks := []navigation.NavLink{
@@ -194,7 +201,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 				Content: layout.FeatureLedger([]layout.LedgerRow{
 					{Title: t3(ctx, "Material Themes (No Generic Slop)", "मटीरियल थीम", "मटेरियल थीम"), Detail: t3(ctx, "Cobalt keycaps, Studio dot-grid proof paper, Atelier linen, Dusk smoked glass, Kiln clay, and Terminal phosphor grid.", "कोबाल्ट कीकैप्स, स्टूडियो डॉट-ग्रिड, अटेलियर लिनन, डस्क स्मोक ग्लास, किल्न क्ले और टर्मिनल ग्रिड।", "कोबाल्ट कीकॅप्स, स्टुडिओ डॉट-ग्रिड, अटेलियर लिनन, डस्क स्मोक ग्लास, किल्न क्ले आणि टर्मिनल ग्रिड."), Meta: "6 new"},
 					{Title: t3(ctx, "Automated Quality Linter", "स्वचालित गुणवत्ता लिंटर", "स्वयंचलित गुणवत्ता लिंटर"), Detail: t3(ctx, "audit.CheckHTML + cmd/gouilint verify XSS safety, ARIA labels, Devanagari lang tags, WCAG contrast, and EN/HI/MR key parity.", "XSS सुरक्षा, ARIA लेबल, देवनागरी lang टैग, WCAG कंट्रास्ट और EN/HI/MR की जाँच।", "XSS सुरक्षा, ARIA लेबल, देवनागरी lang टॅग, WCAG कॉन्ट्रास्ट आणि EN/HI/MR ची तपासणी."), Meta: "audit/"},
-					{Title: t3(ctx, "Zero-Dependency Go 1.26", "जीरो-डिपेंडेंसी Go 1.26", "झिरो-डिपेंडन्सी Go 1.26"), Detail: t3(ctx, "Install directly via go get github.com/narayane88/GoUILib@v2.4.0 — works identically on Web and Desktop.", "go get github.com/narayane88/GoUILib@v2.4.0 से सीधे इंस्टॉल करें।", "go get github.com/narayane88/GoUILib@v2.4.0 ने थेट इन्स्टॉल करा."), Meta: "pure Go"},
+					{Title: t3(ctx, "Zero-Dependency Go 1.26", "जीरो-डिपेंडेंसी Go 1.26", "झिरो-डिपेंडन्सी Go 1.26"), Detail: t3(ctx, "Install directly via go get github.com/narayane88/GoUILib@v3.0.0 — works identically on Web and Desktop.", "go get github.com/narayane88/GoUILib@v3.0.0 से सीधे इंस्टॉल करें।", "go get github.com/narayane88/GoUILib@v3.0.0 ने थेट इन्स्टॉल करा."), Meta: "pure Go"},
 				}),
 			},
 			{
@@ -265,7 +272,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 					buttons.Icon(icons.Heart, "Like", buttons.WithTone(core.ToneDanger), buttons.WithVariant(buttons.VariantSoft), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Bell, "Notifications", buttons.WithTone(core.ToneWarning), buttons.WithVariant(buttons.VariantSolid), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Settings, ctx.T("nav.settings", "Settings"), buttons.WithVariant(buttons.VariantGhost)),
-					buttons.Copy("", "go get github.com/narayane88/GoUILib@v2.4.0"),
+					buttons.Copy("", "go get github.com/narayane88/GoUILib@v3.0.0"),
 					buttons.ToggleButton(t3(ctx, "Bookmark", "बुकमार्क", "बुकमार्क"), icons.Bookmark, false),
 					buttons.UploadButton("demo-upload", "files", "", "image/*,.pdf", true),
 				),
@@ -779,13 +786,89 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 		),
 	)
 
+	// Section 2f: v3.0.0 Platform — Partial Swap, GST Invoice, Chat, Kanban & Guided Tour
+	v3Sec := layout.Section("v3-platform",
+		t3(ctx, "v3.0 Platform — GST Invoice, Chat, Kanban & Partial Swap", "v3.0 प्लेटफ़ॉर्म — GST चालान, चैट, कानबान व पार्शियल स्वैप", "v3.0 प्लॅटफॉर्म — GST पावती, चॅट, कानबान व पार्शियल स्वॅप"),
+		t3(ctx, "Zero-dependency HTMX-style partial swaps, SSE streams, Indian GST invoice, WhatsApp-style chat, Kanban board, countdown timers, RTL logical CSS & theme exporters.",
+			"जीरो-डिपेंडेंसी पार्शियल स्वैप, SSE स्ट्रीम, भारतीय GST चालान, चैट बबल, कानबान बोर्ड, काउंटडाउन व थीम एक्सपोर्टर।",
+			"झिरो-डिपेंडन्सी पार्शियल स्वॅप, SSE स्ट्रीम, भारतीय GST पावती, चॅट बबल, कानबान बोर्ड, काउंटडाउन व थीम एक्सपोर्टर."),
+		layout.VStack(layout.StackProps{Gap: "1.1rem"},
+			layout.HStack(layout.StackProps{Wrap: true, Gap: "0.75rem", Align: "center"},
+				buttons.Outline(t3(ctx, "Live Partial Swap", "लाइव पार्शियल स्वैप", "लाइव्ह पार्शियल स्वॅप"), buttons.WithIcon(icons.Refresh), func(p *buttons.Props) {
+					p.Attrs = core.Attrs{"data-ui-swap": "/partial/ping", "data-ui-target": "#swap-slot"}
+				}),
+				core.H("span", core.Attrs{"id": "swap-slot"}, typography.DotBadge(t3(ctx, "Ready to swap", "स्वैप के लिए तैयार", "स्वॅपसाठी सज्ज"), core.ToneInfo)),
+				composite.CountdownTimer("demo-timer", 185, t3(ctx, "SLA", "SLA", "SLA")),
+				composite.RelativeTime(time.Now().Add(-7*time.Minute)),
+				buttons.Ghost(t3(ctx, "Start Guided Tour", "गाइडेड टूर शुरू करें", "मार्गदर्शित टूर सुरू करा"), buttons.WithIcon(icons.Compass), func(p *buttons.Props) {
+					p.Attrs = core.Attrs{"data-ui-tour-open": "demo-tour"}
+				}),
+			),
+			layout.Grid(2, "1rem",
+				composite.InvoiceCard(composite.InvoiceProps{
+					Number:      "INV-2026-1048",
+					Date:        "28 Dec 2026",
+					SellerName:  "GoUILib Systems Pvt. Ltd.",
+					SellerGSTIN: "27AABCG1234F1Z5",
+					SellerAddr:  "Baner, Pune, Maharashtra 411045",
+					BuyerName:   t3(ctx, "Sahyadri Digital Works", "सह्याद्री डिजिटल वर्क्स", "सह्याद्री डिजिटल वर्क्स"),
+					BuyerGSTIN:  "27AADCS5678G1Z9",
+					GSTRate:     18,
+					UPIID:       "gouilib@upi",
+					Items: []composite.InvoiceItem{
+						{Description: t3(ctx, "UI Platform License", "UI प्लेटफ़ॉर्म लाइसेंस", "UI प्लॅटफॉर्म परवाना"), HSN: "998314", Qty: 1, Rate: 45000},
+						{Description: t3(ctx, "Marathi i18n Support", "मराठी i18n समर्थन", "मराठी i18n समर्थन"), HSN: "998313", Qty: 2, Rate: 12000},
+					},
+				}),
+				composite.ChatThread(composite.ChatThreadProps{
+					Title:    t3(ctx, "Support Channel", "सहायता चैनल", "मदत चॅनेल"),
+					Subtitle: t3(ctx, "Online • Zero-JS bubbles", "ऑनलाइन • चैट बबल", "ऑनलाइन • चॅट बबल"),
+					Typing:   true,
+					Messages: []composite.ChatMessage{
+						{Sender: "Priya", Text: t3(ctx, "Namaskar! GST invoice #1048 is ready for review.", "नमस्कार! GST चालान #1048 समीक्षा के लिए तैयार है।", "नमस्कार! GST पावती #1048 तपासणीसाठी तयार आहे."), Time: "10:14 AM"},
+						{Text: t3(ctx, "Looks crisp on both mobile and print!", "मोबाइल और प्रिंट दोनों पर स्पष्ट दिख रहा है!", "मोबाइल आणि प्रिंट दोन्हीवर छान दिसतेय!"), Time: "10:15 AM", Outgoing: true, Delivered: true, Read: true},
+						{Sender: "Priya", Text: t3(ctx, "All 58 themes & 383 icons synced automatically.", "सभी 58 थीम और 383 आइकन स्वचालित सिंक हो गए।", "सर्व 58 थीम आणि 383 आयकॉन आपोआप जुळले."), Time: "10:16 AM"},
+					},
+				}),
+			),
+			composite.KanbanBoard("demo-kanban", []composite.KanbanColumn{
+				{
+					Title: t3(ctx, "Backlog", "बैकलाग", "बाकी कामे"),
+					Cards: []composite.KanbanCard{
+						{Title: t3(ctx, "Gujarati & Bengali packs", "गुजराती व बंगाली पैक", "गुजराती व बंगाली पॅक"), Tag: "i18n", TagTone: core.ToneInfo, Assignee: "Amit", Meta: "gu/bn"},
+					},
+				},
+				{
+					Title: t3(ctx, "In Progress", "प्रगति पर", "सुरू आहे"),
+					Cards: []composite.KanbanCard{
+						{Title: t3(ctx, "RTL logical CSS polish", "RTL लॉजिकल CSS", "RTL लॉजिकल CSS"), Tag: "a11y", TagTone: core.ToneWarning, Assignee: "Priya", Meta: "v3.0"},
+						{Title: t3(ctx, "Theme Tailwind v4 export", "Tailwind v4 एक्सपोर्ट", "Tailwind v4 एक्सपोर्ट"), Tag: "theme", TagTone: core.ToneAccent, Assignee: "Rohan", Meta: "CSS"},
+					},
+				},
+				{
+					Title: t3(ctx, "Shipped", "पूर्ण", "पूर्ण झाले"),
+					Cards: []composite.KanbanCard{
+						{Title: t3(ctx, "Pure-SVG Charts & DataGrid", "SVG चार्ट व DataGrid", "SVG चार्ट व DataGrid"), Tag: "v2.4", TagTone: core.ToneSuccess, Assignee: "Team", Meta: "100%"},
+					},
+				},
+			}),
+		),
+	)
+
+	tour := composite.SpotlightTour("demo-tour", []composite.TourStep{
+		{TargetSelector: "#themes", Title: t3(ctx, "58 Material Themes", "58 मटीरियल थीम", "58 मटेरियल थीम"), Body: t3(ctx, "Switch paper, ink, typography & texture live.", "तुरंत थीम और सतह बदलें।", "थीम आणि रंग त्वरित बदला.")},
+		{TargetSelector: "#charts", Title: t3(ctx, "Pure-SVG Charts", "प्योर-SVG चार्ट", "शुद्ध SVG चार्ट"), Body: t3(ctx, "Zero external JS libraries, 100% theme-aware.", "शून्य बाहरी JS लाइब्रेरी।", "कोणत्याही बाह्य JS लायब्ररीशिवाय.")},
+		{TargetSelector: "#v3-platform", Title: t3(ctx, "v3.0 Platform Ready", "v3.0 प्लेटफ़ॉर्म तैयार", "v3.0 प्लॅटफॉर्म सज्ज"), Body: t3(ctx, "GST Invoice, Chat, Kanban, SSE & Partial Swaps.", "GST चालान, चैट, कानबान और SSE।", "GST पावती, चॅट, कानबान आणि SSE.")},
+	})
+
 	return core.Fragment(
 		navigation.SkipLink("main-content"),
 		navigation.Navbar(brand, navLinks, navActions),
 		core.H("main", core.Attrs{"id": "main-content", "tabindex": "-1"},
-			layout.Container("xl", hero, themesSec, kpiSec, editorialSec, enterpriseSec, chartsSec, datagridSec, powerFormsSec, uxSec, buttonsSec, formsSec, navFeedbackSec, dataSec, iconSec, footer),
+			layout.Container("xl", hero, themesSec, kpiSec, editorialSec, enterpriseSec, chartsSec, datagridSec, powerFormsSec, v3Sec, uxSec, buttonsSec, formsSec, navFeedbackSec, dataSec, iconSec, footer),
 		),
 		bottomNav,
+		tour,
 		cmdPalette,
 		modal,
 		drawer,

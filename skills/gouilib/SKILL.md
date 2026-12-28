@@ -1,9 +1,9 @@
 ---
 name: gouilib
-description: Build crisp, high-craft Web and Desktop Go UIs using github.com/narayane88/GoUILib v2.3.0 with 58 material themes, 383 SVG icons, Enterprise AppShell, Ctrl+K CommandPalette, WCAG 2.2 AA a11y, English/Hindi/Marathi i18n, and automated quality audit gates.
+description: Build crisp, high-craft Web and Desktop Go UIs using github.com/narayane88/GoUILib v3.0.0 with 58 material themes, 383 SVG icons, pure-SVG charts, DataGrid, power forms, GST Invoice, Chat, Kanban, partial swap + SSE, English/Hindi/Marathi i18n, and automated quality audit gates.
 ---
 
-# GoUILib v2.3.0 Design & Build Skill
+# GoUILib v3.0.0 Design & Build Skill
 
 This skill helps AI agents build distinctive, high-craft Go Web and Desktop interfaces with **zero external dependencies**, **58 material themes**, **383 vector icons** (15 categories), **Enterprise AppShell & Ctrl+K CommandPalette**, and first-class **English / Hindi (हिन्दी) / Marathi (मराठी)** support.
 
@@ -30,5 +30,5 @@ This skill helps AI agents build distinctive, high-craft Go Web and Desktop inte
 
 ## Install
 ```bash
-go get github.com/narayane88/GoUILib@v2.3.0
+go get github.com/narayane88/GoUILib@v3.0.0
 ```

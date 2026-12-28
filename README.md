@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/hero-banner.svg" alt="GoUILib v2.4.0 — Pure Go Web + Desktop UI Library" width="100%" />
+<img src="docs/hero-banner.svg" alt="GoUILib v3.0.0 — Pure Go Web + Desktop UI Library" width="100%" />
 
 <p>
   <a href="https://github.com/narayane88/GoUILib/releases/latest"><img src="https://img.shields.io/github/v/release/narayane88/GoUILib?color=0ea5e9&label=release&style=flat-square" alt="Latest Release" /></a>
@@ -12,7 +12,7 @@
 </p>
 
 <p>
-  <strong>A pure Go Web + Desktop UI library</strong> with <strong>58 selection-based material themes</strong>, <strong>383 scalable vector SVG icons</strong> (15 categories incl. Business/India, AI/Cloud/Dev, Accessibility, WhatsApp/Facebook/Instagram &amp; everyday life), <strong>Enterprise AppShell &amp; Ctrl+K CommandPalette</strong>, <strong>WCAG 2.2 AA focus traps &amp; CSP nonces</strong>, <strong>smooth motion craft</strong>, an <strong>automated quality audit CLI</strong>, and first-class <strong>English / Hindi (हिन्दी) / Marathi (मराठी)</strong> support.
+  <strong>A pure Go Web + Desktop UI library</strong> with <strong>58 selection-based material themes</strong>, <strong>383 scalable vector SVG icons</strong>, <strong>pure-SVG charts</strong>, <strong>smart DataGrid</strong>, <strong>power forms</strong>, <strong>GST Invoice, Chat &amp; Kanban</strong>, <strong>zero-JS partial swaps &amp; SSE streams</strong>, <strong>RTL logical CSS</strong>, <strong>theme exporters</strong>, an <strong>automated quality audit CLI</strong>, and first-class <strong>English / Hindi (हिन्दी) / Marathi (मराठी)</strong> support.
 </p>
 
 <p>
@@ -34,12 +34,13 @@
 Requires **Go `1.26+`**. Zero external dependencies — no vendoring or `replace` directive needed.
 
 ```bash
-go get github.com/narayane88/GoUILib@v2.4.0
+go get github.com/narayane88/GoUILib@v3.0.0
 ```
 
 | Version | Tag | Install Command | Highlights |
 | :--- | :--- | :--- | :--- |
-| **Latest** | [`v2.4.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.4.0) | `go get github.com/narayane88/GoUILib@v2.4.0` | **Pure-SVG Charts** (`BarChart`, `LineChart`, `DonutChart`, `RadialGauge`, `Heatmap`, `MeterBar`), **Smart `DataGrid`** (search, sort, filter, bulk select, CSV export), **Power Forms** (`Combobox`, `TagInput`, `DateRangePicker`, `PasswordStrengthMeter`, `FormWizard`, `SignaturePad`, `DualRangeSlider`) |
+| **Latest** | [`v3.0.0`](https://github.com/narayane88/GoUILib/releases/tag/v3.0.0) | `go get github.com/narayane88/GoUILib@v3.0.0` | **Reactivity (`data-ui-swap` + SSE `web.Stream`)**, **`forms.Validate`**, **GST `InvoiceCard` + UPI QR**, **`ChatThread`**, **`KanbanBoard`**, **`RelativeTime` & `CountdownTimer`**, **`SpotlightTour`**, **RTL logical CSS**, **Indic hooks (`gu`/`bn`/`ta`/`te`/`kn`)**, **theme exporters & hashed static bundler**, **CI workflow** |
+| Feature | [`v2.4.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.4.0) | `go get github.com/narayane88/GoUILib@v2.4.0` | **Pure-SVG Charts** (`BarChart`, `LineChart`, `DonutChart`, `RadialGauge`, `Heatmap`, `MeterBar`), **Smart `DataGrid`** (search, sort, filter, bulk select, CSV export), **Power Forms** (`Combobox`, `TagInput`, `DateRangePicker`, `PasswordStrengthMeter`, `FormWizard`, `SignaturePad`, `DualRangeSlider`) |
 | Feature | [`v2.3.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.3.0) | `go get github.com/narayane88/GoUILib@v2.3.0` | **383 SVG icons (15 categories)**, **`AppShell`**, **`CommandPalette` (`Ctrl+K`)**, **`SkipLink`**, **`UserMenu`**, **`NotificationCenter`**, **`DensitySwitcher`**, **CSP nonces**, **System (Auto) theme**, **focus trap & roving arrow nav**, **forced-colors & print CSS** |
 | Patch | [`v2.2.1`](https://github.com/narayane88/GoUILib/releases/tag/v2.2.1) | `go get github.com/narayane88/GoUILib@v2.2.1` | Fixed mobile BentoGrid/Ledger wrapping, tablist wrapping (`320px`/`390px`), and bottom-sheet z-index isolation |
 | Feature | [`v2.2.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.2.0) | `go get github.com/narayane88/GoUILib@v2.2.0` | **9-principle UI & motion craft**: pulse to confirm, grow same element, blur icon swaps, rubber-band scroll edges, mask reveals, staged focus, Fitts expanded hit pads, Hick progressive disclosure & Doherty `<160ms` feedback |
@@ -52,6 +53,19 @@ go get github.com/narayane88/GoUILib@v2.4.0
 ---
 
 ## Live Previews
+
+| Pure-SVG Charts — Cobalt Theme (Zero JS Libs) | Smart DataGrid &amp; Power Forms — Studio Theme |
+| :---: | :---: |
+| <img src="docs/screenshots/v3-charts.png" alt="GoUILib v3.0 Pure-SVG BarChart, Area LineChart, DonutChart, RadialGauge, Heatmap and MeterBar" width="100%" /> | <img src="docs/screenshots/v3-datagrid.png" alt="GoUILib v3.0 Smart DataGrid with search, sort, filter pills, CSV export and Combobox/TagInput" width="100%" /> |
+| `BarChart`, `LineChart` (area), `DonutChart`, `RadialGauge`, `Heatmap` &amp; `MeterBar` | Instant search, `aria-sort`, status filters, CSV export, `Combobox`, `TagInput`, `PasswordStrengthMeter` &amp; `DualRangeSlider` |
+
+<div align="center">
+  <img src="docs/screenshots/v3-platform.png" alt="GoUILib v3.0 Platform showing GST InvoiceCard with UPI QR, ChatThread, KanbanBoard, Partial Swap & CountdownTimer in Dracula theme" width="100%" />
+  <br />
+  <sub><em>Dracula theme — GST <code>InvoiceCard</code> (INR + CGST/SGST + UPI QR), <code>ChatThread</code> (read receipts &amp; typing dots), <code>KanbanBoard</code>, live partial swap &amp; <code>CountdownTimer</code></em></sub>
+</div>
+
+<br />
 
 | Studio Theme — Editorial Craft &amp; Audit | Dracula Theme — Marathi Buttons (`मराठी`) |
 | :---: | :---: |

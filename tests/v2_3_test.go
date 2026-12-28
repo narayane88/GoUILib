@@ -93,7 +93,7 @@ func TestV23ComponentsAndWebRenderer(t *testing.T) {
 		`<style nonce="test-nonce-123">`,
 		`<script nonce="test-nonce-123">`,
 		`id="ui-sr-announcer"`,
-		`/* GoUILib · v2.`,
+		`/* GoUILib · v`,
 	}
 	for _, want := range checks {
 		if !strings.Contains(doc, want) {

@@ -110,7 +110,7 @@ func TestV24ChartsDataGridAndPowerForms(t *testing.T) {
 		`data-ui-wizard="wiz-test"`,
 		`data-ui-sig="sig-test"`,
 		`data-ui-dual-range="drg-test"`,
-		"v2.4.0",
+		"/* GoUILib · v",
 	}
 	for _, w := range wants {
 		if !strings.Contains(doc, w) {

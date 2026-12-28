@@ -1,12 +1,12 @@
-# GoUILib v2.4.0 — AI Assistant Usage Guide
+# GoUILib v3.0.0 — AI Assistant Usage Guide
 
-Use this guide as context when asking any AI coding assistant to build Web or Desktop UIs with **GoUILib v2.4.0** (featuring 58 material themes, 383 SVG icons, pure-SVG charts, smart DataGrid, power forms, Enterprise AppShell, Ctrl+K CommandPalette, WCAG 2.2 AA accessibility, CSP nonces, editorial layouts, and automated quality audit gates).
+Use this guide as context when asking any AI coding assistant to build Web or Desktop UIs with **GoUILib v3.0.0** (featuring 58 material themes, 383 SVG icons, pure-SVG charts, smart DataGrid, power forms, GST Invoice, Chat, Kanban, partial swap + SSE, RTL logical CSS, Indic hooks, theme exporters, and automated quality audit gates).
 
 ---
 
 ## 1. Library Overview & Stack
 - **Language / Runtime**: Pure Go `1.26`, **zero external dependencies** (standard library only).
-- **Module Path**: `github.com/narayane88/GoUILib` (install directly with `go get github.com/narayane88/GoUILib@v2.4.0`).
+- **Module Path**: `github.com/narayane88/GoUILib` (install directly with `go get github.com/narayane88/GoUILib@v3.0.0`).
 - **Targets**:
   - `github.com/narayane88/GoUILib/render/web` — standard `net/http` SSR renderer with automatic CSS decision stamp comment
   - `github.com/narayane88/GoUILib/render/desktop` — standalone OS app window launcher (Edge/Chrome `--app` mode, zero CGo) with `/__goui/action` JSON IPC bridge
@@ -37,8 +37,8 @@ Use this guide as context when asking any AI coding assistant to build Web or De
 | `github.com/narayane88/GoUILib/components/navigation` | App navigation | `Navbar`, `BottomNav`, `ResponsiveSidebar`, `Sidebar`, `Breadcrumbs`, `Tabs`, `Pagination`, `Stepper`, `Link`, `TreeView`, `CommandPaletteTrigger`, `SkipLink` |
 | `github.com/narayane88/GoUILib/components/overlays` | Dialogs & feedback | `Alert`, `Modal`, `CommandPalette`, `Drawer`, `Tooltip`, `ToastContainer`, `ToastTrigger`, `ProgressBar`, `Spinner`, `Skeleton` |
 | `github.com/narayane88/GoUILib/components/data` | Data display & DataGrid | `Table`, `DataGrid`, `List`, `DescriptionList`, `Accordion`, `Timeline`, `Sparkline`, `CalendarMonth` |
-| `github.com/narayane88/GoUILib/components/composite` | Ready-made pickers & enterprise | `LanguageIconMenu`, `ThemeIconMenu`, `UserMenu`, `NotificationCenter`, `DensitySwitcher`, `ThemeSelectDropdown`, `ThemeSwatchGrid` (with genre filter bar), `LanguageSelector`, `DigitsToggle`, `IconGallery` |
-| `github.com/narayane88/GoUILib/render/web` | HTTP/SSR page shell | `web.New(web.Options{...})`, `Handler`, `RenderPage`, `ContextFromRequest` |
+| `github.com/narayane88/GoUILib/components/composite` | Pickers, enterprise & domain widgets | `LanguageIconMenu`, `ThemeIconMenu`, `UserMenu`, `NotificationCenter`, `DensitySwitcher`, `InvoiceCard`, `ChatThread`, `KanbanBoard`, `RelativeTime`, `CountdownTimer`, `SpotlightTour`, `ThemeSelectDropdown`, `ThemeSwatchGrid`, `LanguageSelector`, `DigitsToggle`, `IconGallery` |
+| `github.com/narayane88/GoUILib/render/web` | HTTP/SSR, partial swap & SSE | `web.New(web.Options{...})`, `Handler`, `PartialHandler`, `NewStream`, `RenderPage`, `ContextFromRequest` |
 | `github.com/narayane88/GoUILib/render/desktop` | Desktop window + IPC | `desktop.New(desktop.Config{...})`, `Run(ctx, pageFn)` |
 | `github.com/narayane88/GoUILib/assets` | Embedded CSS & JS | `assets.BaseCSS`, `assets.BaseJS` |
 
