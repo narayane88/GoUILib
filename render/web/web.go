@@ -175,7 +175,7 @@ func (r *Renderer) renderPageWithDensity(ctx *core.RenderContext, title string, 
 		digitsMode = "devanagari"
 	}
 	fmt.Fprintf(&b, "<style%s>\n", nonceAttr)
-	fmt.Fprintf(&b, "/* GoUILib · v2.3.0 · theme=%s · genre=%s · posture=%s · surface=%s · lang=%s · digits=%s */\n",
+	fmt.Fprintf(&b, "/* GoUILib · v2.4.0 · theme=%s · genre=%s · posture=%s · surface=%s · lang=%s · digits=%s */\n",
 		activeTheme.ID, activeTheme.Genre, activeTheme.Posture, activeTheme.Surface, lang, digitsMode)
 	b.WriteString(r.opts.Themes.EmitAllCSS())
 	b.WriteString("\n")

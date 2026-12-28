@@ -11,6 +11,7 @@ import (
 
 	"github.com/narayane88/GoUILib/audit"
 	"github.com/narayane88/GoUILib/components/buttons"
+	"github.com/narayane88/GoUILib/components/charts"
 	"github.com/narayane88/GoUILib/components/composite"
 	"github.com/narayane88/GoUILib/components/data"
 	"github.com/narayane88/GoUILib/components/forms"
@@ -92,7 +93,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 	brand := core.Fragment(
 		core.H("span", core.Attrs{"style": "color: var(--ui-primary); display: inline-flex;"}, icons.Render(icons.Layers, icons.Options{Size: core.SizeLG})),
 		core.Text("GoUILib"),
-		typography.Badge("v2.3", core.TonePrimary, typography.BadgeSoft),
+		typography.Badge("v2.4", core.TonePrimary, typography.BadgeSoft),
 	)
 
 	navLinks := []navigation.NavLink{
@@ -193,7 +194,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 				Content: layout.FeatureLedger([]layout.LedgerRow{
 					{Title: t3(ctx, "Material Themes (No Generic Slop)", "मटीरियल थीम", "मटेरियल थीम"), Detail: t3(ctx, "Cobalt keycaps, Studio dot-grid proof paper, Atelier linen, Dusk smoked glass, Kiln clay, and Terminal phosphor grid.", "कोबाल्ट कीकैप्स, स्टूडियो डॉट-ग्रिड, अटेलियर लिनन, डस्क स्मोक ग्लास, किल्न क्ले और टर्मिनल ग्रिड।", "कोबाल्ट कीकॅप्स, स्टुडिओ डॉट-ग्रिड, अटेलियर लिनन, डस्क स्मोक ग्लास, किल्न क्ले आणि टर्मिनल ग्रिड."), Meta: "6 new"},
 					{Title: t3(ctx, "Automated Quality Linter", "स्वचालित गुणवत्ता लिंटर", "स्वयंचलित गुणवत्ता लिंटर"), Detail: t3(ctx, "audit.CheckHTML + cmd/gouilint verify XSS safety, ARIA labels, Devanagari lang tags, WCAG contrast, and EN/HI/MR key parity.", "XSS सुरक्षा, ARIA लेबल, देवनागरी lang टैग, WCAG कंट्रास्ट और EN/HI/MR की जाँच।", "XSS सुरक्षा, ARIA लेबल, देवनागरी lang टॅग, WCAG कॉन्ट्रास्ट आणि EN/HI/MR ची तपासणी."), Meta: "audit/"},
-					{Title: t3(ctx, "Zero-Dependency Go 1.26", "जीरो-डिपेंडेंसी Go 1.26", "झिरो-डिपेंडन्सी Go 1.26"), Detail: t3(ctx, "Install directly via go get github.com/narayane88/GoUILib@v2.3.0 — works identically on Web and Desktop.", "go get github.com/narayane88/GoUILib@v2.3.0 से सीधे इंस्टॉल करें।", "go get github.com/narayane88/GoUILib@v2.3.0 ने थेट इन्स्टॉल करा."), Meta: "pure Go"},
+					{Title: t3(ctx, "Zero-Dependency Go 1.26", "जीरो-डिपेंडेंसी Go 1.26", "झिरो-डिपेंडन्सी Go 1.26"), Detail: t3(ctx, "Install directly via go get github.com/narayane88/GoUILib@v2.4.0 — works identically on Web and Desktop.", "go get github.com/narayane88/GoUILib@v2.4.0 से सीधे इंस्टॉल करें।", "go get github.com/narayane88/GoUILib@v2.4.0 ने थेट इन्स्टॉल करा."), Meta: "pure Go"},
 				}),
 			},
 			{
@@ -264,7 +265,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 					buttons.Icon(icons.Heart, "Like", buttons.WithTone(core.ToneDanger), buttons.WithVariant(buttons.VariantSoft), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Bell, "Notifications", buttons.WithTone(core.ToneWarning), buttons.WithVariant(buttons.VariantSolid), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Settings, ctx.T("nav.settings", "Settings"), buttons.WithVariant(buttons.VariantGhost)),
-					buttons.Copy("", "go get github.com/narayane88/GoUILib@v2.3.0"),
+					buttons.Copy("", "go get github.com/narayane88/GoUILib@v2.4.0"),
 					buttons.ToggleButton(t3(ctx, "Bookmark", "बुकमार्क", "बुकमार्क"), icons.Bookmark, false),
 					buttons.UploadButton("demo-upload", "files", "", "image/*,.pdf", true),
 				),
@@ -630,11 +631,159 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 		},
 	})
 
+	// Section 2e: Pure-SVG Charts, Smart DataGrid & Power Forms (v2.4.0)
+	chartsSec := layout.Section("charts",
+		t3(ctx, "Pure-SVG Charts & Visualizations (v2.4)", "प्योर-SVG चार्ट और विज़ुअलाइज़ेशन (v2.4)", "शुद्ध SVG चार्ट आणि व्हिज्युअलायझेशन (v2.4)"),
+		t3(ctx, "Zero JavaScript chart libraries — responsive viewBox, semantic theme tokens, accessible titles & Devanagari numerals.",
+			"बिना किसी बाहरी JS चार्ट लाइब्रेरी के थीम-आधारित SVG चार्ट और देवनागरी अंक।",
+			"कोणत्याही बाह्य JS चार्ट लायब्ररीशिवाय थीमनुसार बदलणारे SVG चार्ट व देवनागरी अंक."),
+		layout.Grid(2, "1rem",
+			layout.Card(layout.CardProps{Title: t3(ctx, "Monthly Revenue (BarChart)", "मासिक राजस्व (बार चार्ट)", "मासिक महसूल (बार चार्ट)")},
+				charts.BarChart(charts.BarChartProps{
+					Title:      "Monthly Revenue",
+					ShowValues: true,
+					Unit:       "k",
+					Data: []charts.BarDatum{
+						{Label: "Jul", Value: 42, Tone: core.TonePrimary},
+						{Label: "Aug", Value: 58, Tone: core.TonePrimary},
+						{Label: "Sep", Value: 51, Tone: core.ToneInfo},
+						{Label: "Oct", Value: 74, Tone: core.ToneAccent},
+						{Label: "Nov", Value: 69, Tone: core.TonePrimary},
+						{Label: "Dec", Value: 92, Tone: core.ToneSuccess},
+					},
+				}),
+			),
+			layout.Card(layout.CardProps{Title: t3(ctx, "Growth Trend (Area LineChart)", "विकास प्रवृत्ति (एरिया चार्ट)", "वाढ प्रवृत्ती (एरिया चार्ट)")},
+				charts.LineChart(charts.LineChartProps{
+					Title:      "Users vs Active Orders",
+					Labels:     []string{"Jul", "Aug", "Sep", "Oct", "Nov", "Dec"},
+					Area:       true,
+					ShowDots:   true,
+					ShowLegend: true,
+					Series: []charts.Series{
+						{Name: t3(ctx, "Active Users", "सक्रिय यूज़र", "सक्रिय वापरकर्ते"), Values: []float64{120, 185, 210, 290, 340, 420}, Tone: core.TonePrimary},
+						{Name: t3(ctx, "Orders", "ऑर्डर", "ऑर्डर"), Values: []float64{60, 95, 110, 165, 198, 255}, Tone: core.ToneSuccess},
+					},
+				}),
+			),
+			layout.Card(layout.CardProps{Title: t3(ctx, "Channel Mix (DonutChart) & SLA Gauge", "चैनल वितरण (डोनट) व SLA गेज", "चॅनेल वितरण (डोनट) व SLA गेज")},
+				layout.HStack(layout.StackProps{Wrap: true, Gap: "1.25rem", Align: "center", Justify: "around"},
+					charts.DonutChart(charts.DonutChartProps{
+						Title:       "Sales by Channel",
+						CenterValue: "100%",
+						CenterLabel: t3(ctx, "Split", "विभाजन", "विभागणी"),
+						ShowLegend:  true,
+						Size:        152,
+						Slices: []charts.Slice{
+							{Label: "UPI / QR", Value: 48, Tone: core.TonePrimary},
+							{Label: "Cards", Value: 27, Tone: core.ToneAccent},
+							{Label: "NetBank", Value: 15, Tone: core.ToneInfo},
+							{Label: "Cash", Value: 10, Tone: core.ToneWarning},
+						},
+					}),
+					charts.RadialGauge(t3(ctx, "SLA Uptime", "SLA अपटाइम", "SLA अपटाइम"), 94, core.ToneSuccess, 108),
+				),
+			),
+			layout.Card(layout.CardProps{Title: t3(ctx, "Activity Heatmap & Storage MeterBar", "गतिविधि हीटमैप व स्टोरेज मीटर", "उपक्रम हीटमॅप व स्टोरेज मीटर")},
+				layout.VStack(layout.StackProps{Gap: "1rem"},
+					charts.Heatmap("Contributions", []int{0, 1, 2, 3, 4, 2, 1, 0, 3, 4, 4, 2, 1, 0, 1, 2, 4, 3, 2, 1, 3, 4, 2, 0, 1, 3, 4, 3, 2, 1, 2, 4, 3, 2, 1, 0, 2, 3, 4, 4, 3, 2}, 14, core.ToneSuccess),
+					charts.MeterBar(t3(ctx, "Workspace Quota", "वर्कस्पेस कोटा", "वर्कस्पेस कोटा"), []charts.MeterSegment{
+						{Label: "Docs", Value: 38, Tone: core.TonePrimary},
+						{Label: "Media", Value: 24, Tone: core.ToneAccent},
+						{Label: "Backups", Value: 16, Tone: core.ToneWarning},
+					}, 100),
+				),
+			),
+		),
+	)
+
+	datagridSec := layout.Section("datagrid",
+		t3(ctx, "Smart Enterprise DataGrid (v2.4)", "स्मार्ट एंटरप्राइज़ DataGrid (v2.4)", "स्मार्ट एंटरप्राइझ DataGrid (v2.4)"),
+		t3(ctx, "Instant search, sortable columns (aria-sort), status filter pills, bulk row selection, one-click CSV export & mobile card stacking.",
+			"तुरंत खोज, सॉर्टेबल कॉलम, स्टेटस फ़िल्टर, बल्क चयन, एक-क्लिक CSV निर्यात और मोबाइल कार्ड व्यू।",
+			"तात्काळ शोध, सॉर्ट होणारे कॉलम, स्टेटस फिल्टर, बल्क निवड, एक-क्लिक CSV निर्यात आणि मोबाइल कार्ड व्ह्यू."),
+		layout.Card(layout.CardProps{},
+			data.DataGrid(data.DataGridProps{
+				ID:            "demo-dg",
+				Title:         t3(ctx, "Customer Invoices", "ग्राहक चालान", "ग्राहक पावत्या"),
+				Searchable:    true,
+				Selectable:    true,
+				ExportCSV:     true,
+				CSVFilename:   "gouilib-invoices.csv",
+				Striped:       true,
+				StickyHeader:  true,
+				StackOnMobile: true,
+				StatusFilters: []string{"Paid", "Review", "Active"},
+				Columns: []data.GridColumn{
+					{Key: "id", Header: t3(ctx, "Invoice", "क्र.", "क्र."), Sortable: true},
+					{Key: "client", Header: t3(ctx, "Client", "ग्राहक", "ग्राहक"), Sortable: true},
+					{Key: "amount", Header: t3(ctx, "Amount", "राशि", "रक्कम"), Align: "right", Sortable: true, Numeric: true},
+					{Key: "status", Header: t3(ctx, "Status", "स्थिति", "स्थिती"), Sortable: true},
+				},
+				Rows: []data.GridRow{
+					{ID: "inv-1", Status: "Paid", PlainCells: []string{"INV-1041", "Pune FinTech", "84500", "Paid"}, Cells: []core.Node{core.Text("INV-1041"), core.Text("Pune FinTech"), core.Text(i18n.FormatINR(84500, ctx.DevanagariDigits)), typography.DotBadge("Paid", core.ToneSuccess)}},
+					{ID: "inv-2", Status: "Review", PlainCells: []string{"INV-1042", "Mumbai Logistics", "142000", "Review"}, Cells: []core.Node{core.Text("INV-1042"), core.Text("Mumbai Logistics"), core.Text(i18n.FormatINR(142000, ctx.DevanagariDigits)), typography.DotBadge("Review", core.ToneWarning)}},
+					{ID: "inv-3", Status: "Active", PlainCells: []string{"INV-1043", "Nagpur ERP Labs", "315000", "Active"}, Cells: []core.Node{core.Text("INV-1043"), core.Text("Nagpur ERP Labs"), core.Text(i18n.FormatINR(315000, ctx.DevanagariDigits)), typography.DotBadge("Active", core.ToneInfo)}},
+					{ID: "inv-4", Status: "Paid", PlainCells: []string{"INV-1044", "Nashik AgriTech", "58900", "Paid"}, Cells: []core.Node{core.Text("INV-1044"), core.Text("Nashik AgriTech"), core.Text(i18n.FormatINR(58900, ctx.DevanagariDigits)), typography.DotBadge("Paid", core.ToneSuccess)}},
+				},
+			}),
+		),
+	)
+
+	powerFormsSec := layout.Section("power-forms",
+		t3(ctx, "Power Forms & Guided Wizard (v2.4)", "पावर फ़ॉर्म और गाइडेड विज़ार्ड (v2.4)", "पॉवर फॉर्म आणि मार्गदर्शित विझार्ड (v2.4)"),
+		t3(ctx, "Combobox multi-select, TagInput chips, DateRangePicker presets, PasswordStrengthMeter, DualRangeSlider, SignaturePad & FormWizard.",
+			"कॉम्बोबॉक्स मल्टी-सिलेक्ट, टैग चिप्स, डेट रेंज प्रीसेट, पासवर्ड स्ट्रेंथ, डुअल स्लाइडर, हस्ताक्षर पैड और विज़ार्ड।",
+			"कॉम्बोबॉक्स मल्टी-सिलेक्ट, टॅग चिप्स, तारीख रेंज प्रीसेट, पासवर्ड मजबुती, डुअल स्लायडर, स्वाक्षरी पॅड आणि विझार्ड."),
+		layout.Grid(2, "1rem",
+			layout.Card(layout.CardProps{Title: t3(ctx, "Combobox, Tags, Date Range & Dual Slider", "कॉम्बोबॉक्स, टैग, तारीख व स्लाइडर", "कॉम्बोबॉक्स, टॅग, तारीख व स्लायडर")},
+				layout.VStack(layout.StackProps{Gap: "0.95rem"},
+					forms.FormField(forms.FieldProps{ID: "demo-cb", Label: t3(ctx, "Cities (Multi-Select Combobox)", "शहर (मल्टी-सिलेक्ट कॉम्बोबॉक्स)", "शहरे (मल्टी-सिलेक्ट कॉम्बोबॉक्स)")},
+						forms.Combobox(forms.ComboboxProps{
+							ID:    "demo-cb",
+							Name:  "cities",
+							Multi: true,
+							Options: []forms.ComboboxOption{
+								{Value: "pune", Label: "Pune", Selected: true},
+								{Value: "mumbai", Label: "Mumbai"},
+								{Value: "nagpur", Label: "Nagpur"},
+								{Value: "nashik", Label: "Nashik"},
+								{Value: "delhi", Label: "New Delhi"},
+							},
+						}),
+					),
+					forms.FormField(forms.FieldProps{ID: "demo-tags", Label: t3(ctx, "Skills (Press Enter to add)", "कौशल (Enter दबाकर जोड़ें)", "कौशल्ये (Enter दाबून जोडा)")},
+						forms.TagInput("demo-tags", "skills", "", []string{"Go", "SVG", "A11y"}),
+					),
+					forms.FormField(forms.FieldProps{ID: "demo-dr", Label: t3(ctx, "Date Range Presets", "तिथि सीमा प्रीसेट", "तारीख श्रेणी प्रीसेट")},
+						forms.DateRangePicker("demo-dr", "from", "to", "2026-12-01", "2026-12-28"),
+					),
+					forms.DualRangeSlider("demo-budget", "min_b", "max_b", 10, 500, 80, 320, t3(ctx, "Budget Range (₹k)", "बजट सीमा (₹k)", "अंदाजपत्रक श्रेणी (₹k)")),
+				),
+			),
+			layout.Card(layout.CardProps{Title: t3(ctx, "Password Strength, Signature & Wizard", "पासवर्ड स्ट्रेंथ, हस्ताक्षर व विज़ार्ड", "पासवर्ड मजबुती, स्वाक्षरी व विझार्ड")},
+				layout.VStack(layout.StackProps{Gap: "1rem"},
+					forms.FormField(forms.FieldProps{ID: "pw-meter", Label: t3(ctx, "New Password", "नया पासवर्ड", "नवीन पासवर्ड")},
+						forms.PasswordStrengthMeter(forms.InputProps{ID: "pw-meter", Placeholder: t3(ctx, "Try Abcd@1234!", "Abcd@1234! आज़माएं", "Abcd@1234! वापरून पहा")}),
+					),
+					forms.FormField(forms.FieldProps{ID: "sig-demo", Label: t3(ctx, "KYC Signature Pad", "KYC हस्ताक्षर पैड", "KYC स्वाक्षरी पॅड")},
+						forms.SignaturePad("sig-demo", "signature", 360, 110),
+					),
+					forms.FormWizard("demo-wiz", []forms.WizardStep{
+						{Title: t3(ctx, "Details", "विवरण", "तपशील"), Content: typography.Muted(t3(ctx, "Step 1: Enter customer info and GSTIN.", "चरण 1: ग्राहक विवरण और GSTIN दर्ज करें।", "टप्पा 1: ग्राहक माहिती व GSTIN नोंदवा."))},
+						{Title: t3(ctx, "Verify", "सत्यापन", "पडताळणी"), Content: typography.Muted(t3(ctx, "Step 2: Confirm OTP or signature.", "चरण 2: OTP या हस्ताक्षर सत्यापित करें।", "टप्पा 2: OTP किंवा स्वाक्षरी तपासा."))},
+						{Title: t3(ctx, "Finish", "पूर्ण", "पूर्ण"), Content: typography.Muted(t3(ctx, "Step 3: Review and submit your form.", "चरण 3: समीक्षा करें और सबमिट करें।", "टप्पा 3: तपासणी करा आणि सबमिट करा."))},
+					}, ctx.T("action.submit", "Submit")),
+				),
+			),
+		),
+	)
+
 	return core.Fragment(
 		navigation.SkipLink("main-content"),
 		navigation.Navbar(brand, navLinks, navActions),
 		core.H("main", core.Attrs{"id": "main-content", "tabindex": "-1"},
-			layout.Container("xl", hero, themesSec, kpiSec, editorialSec, enterpriseSec, uxSec, buttonsSec, formsSec, navFeedbackSec, dataSec, iconSec, footer),
+			layout.Container("xl", hero, themesSec, kpiSec, editorialSec, enterpriseSec, chartsSec, datagridSec, powerFormsSec, uxSec, buttonsSec, formsSec, navFeedbackSec, dataSec, iconSec, footer),
 		),
 		bottomNav,
 		cmdPalette,

@@ -23,6 +23,7 @@ This skill helps AI agents build distinctive, high-craft Go Web and Desktop inte
    - Use `i18n.FormatINR` for rupee values, `ctx.Digits(...)` for numeric badges/counters, and `EnterKeyHint` / `InputMode` on touchscreen forms so the built-in `visualViewport` engine keeps focused fields visible above the virtual keyboard.
    - Use `icons.Render(icons.<Name>, ...)` from the 383 built-in theme-tintable SVG icons (15 categories incl. Business & India, AI/Cloud/Dev, Accessibility, Social & Brands, and Everyday Life).
    - Use `layout.AppShell`, `navigation.SkipLink`, `overlays.CommandPalette`, `composite.UserMenu`, `composite.NotificationCenter`, and `composite.DensitySwitcher` for enterprise dashboards and SaaS apps.
+   - Use `components/charts` (`BarChart`, `LineChart`, `DonutChart`, `RadialGauge`, `Heatmap`, `MeterBar`), `data.DataGrid`, and power forms (`Combobox`, `TagInput`, `DateRangePicker`, `PasswordStrengthMeter`, `FormWizard`, `SignaturePad`, `DualRangeSlider`) with zero external JS libraries.
 4. **Verify With Quality Audit Gates**:
    - Run `audit.FullAudit(target, htmlDoc, theme.DefaultManager, i18n.DefaultCatalog)` in tests or run `go run github.com/narayane88/GoUILib/cmd/gouilint`.
    - Zero `FAIL` (Floor) findings allowed before finishing.

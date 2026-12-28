@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/hero-banner.svg" alt="GoUILib v2.3.0 — Pure Go Web + Desktop UI Library" width="100%" />
+<img src="docs/hero-banner.svg" alt="GoUILib v2.4.0 — Pure Go Web + Desktop UI Library" width="100%" />
 
 <p>
   <a href="https://github.com/narayane88/GoUILib/releases/latest"><img src="https://img.shields.io/github/v/release/narayane88/GoUILib?color=0ea5e9&label=release&style=flat-square" alt="Latest Release" /></a>
@@ -34,12 +34,13 @@
 Requires **Go `1.26+`**. Zero external dependencies — no vendoring or `replace` directive needed.
 
 ```bash
-go get github.com/narayane88/GoUILib@v2.3.0
+go get github.com/narayane88/GoUILib@v2.4.0
 ```
 
 | Version | Tag | Install Command | Highlights |
 | :--- | :--- | :--- | :--- |
-| **Latest** | [`v2.3.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.3.0) | `go get github.com/narayane88/GoUILib@v2.3.0` | **383 SVG icons (15 categories)**, **`AppShell`**, **`CommandPalette` (`Ctrl+K`)**, **`SkipLink`**, **`UserMenu`**, **`NotificationCenter`**, **`DensitySwitcher`**, **CSP nonces**, **System (Auto) theme**, **focus trap & roving arrow nav**, **forced-colors & print CSS** |
+| **Latest** | [`v2.4.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.4.0) | `go get github.com/narayane88/GoUILib@v2.4.0` | **Pure-SVG Charts** (`BarChart`, `LineChart`, `DonutChart`, `RadialGauge`, `Heatmap`, `MeterBar`), **Smart `DataGrid`** (search, sort, filter, bulk select, CSV export), **Power Forms** (`Combobox`, `TagInput`, `DateRangePicker`, `PasswordStrengthMeter`, `FormWizard`, `SignaturePad`, `DualRangeSlider`) |
+| Feature | [`v2.3.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.3.0) | `go get github.com/narayane88/GoUILib@v2.3.0` | **383 SVG icons (15 categories)**, **`AppShell`**, **`CommandPalette` (`Ctrl+K`)**, **`SkipLink`**, **`UserMenu`**, **`NotificationCenter`**, **`DensitySwitcher`**, **CSP nonces**, **System (Auto) theme**, **focus trap & roving arrow nav**, **forced-colors & print CSS** |
 | Patch | [`v2.2.1`](https://github.com/narayane88/GoUILib/releases/tag/v2.2.1) | `go get github.com/narayane88/GoUILib@v2.2.1` | Fixed mobile BentoGrid/Ledger wrapping, tablist wrapping (`320px`/`390px`), and bottom-sheet z-index isolation |
 | Feature | [`v2.2.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.2.0) | `go get github.com/narayane88/GoUILib@v2.2.0` | **9-principle UI & motion craft**: pulse to confirm, grow same element, blur icon swaps, rubber-band scroll edges, mask reveals, staged focus, Fitts expanded hit pads, Hick progressive disclosure & Doherty `<160ms` feedback |
 | Feature | [`v2.1.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.1.0) | `go get github.com/narayane88/GoUILib@v2.1.0` | **Full device responsiveness (`320px`–`4K`)**, **virtual keyboard auto-adjust engine**, **`LanguageIconMenu` &amp; `ThemeIconMenu`**, hamburger drawer `Navbar`, `BottomNav`, `ResponsiveSidebar`, `ResponsiveGrid`, `Table.StackOnMobile`, and `G08`/`R07`/`R08` audit gates |

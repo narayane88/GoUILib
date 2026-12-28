@@ -1,12 +1,12 @@
-# GoUILib v2.3.0 — AI Assistant Usage Guide
+# GoUILib v2.4.0 — AI Assistant Usage Guide
 
-Use this guide as context when asking any AI coding assistant to build Web or Desktop UIs with **GoUILib v2.3.0** (featuring 58 material themes, 383 SVG icons, Enterprise AppShell, Ctrl+K CommandPalette, WCAG 2.2 AA accessibility, CSP nonces, editorial layouts, and automated quality audit gates).
+Use this guide as context when asking any AI coding assistant to build Web or Desktop UIs with **GoUILib v2.4.0** (featuring 58 material themes, 383 SVG icons, pure-SVG charts, smart DataGrid, power forms, Enterprise AppShell, Ctrl+K CommandPalette, WCAG 2.2 AA accessibility, CSP nonces, editorial layouts, and automated quality audit gates).
 
 ---
 
 ## 1. Library Overview & Stack
 - **Language / Runtime**: Pure Go `1.26`, **zero external dependencies** (standard library only).
-- **Module Path**: `github.com/narayane88/GoUILib` (install directly with `go get github.com/narayane88/GoUILib@v2.3.0`).
+- **Module Path**: `github.com/narayane88/GoUILib` (install directly with `go get github.com/narayane88/GoUILib@v2.4.0`).
 - **Targets**:
   - `github.com/narayane88/GoUILib/render/web` — standard `net/http` SSR renderer with automatic CSS decision stamp comment
   - `github.com/narayane88/GoUILib/render/desktop` — standalone OS app window launcher (Edge/Chrome `--app` mode, zero CGo) with `/__goui/action` JSON IPC bridge
@@ -32,10 +32,11 @@ Use this guide as context when asking any AI coding assistant to build Web or De
 | `github.com/narayane88/GoUILib/components/buttons` | Complete button system | `Button`, `Primary`, `Secondary`, `Outline`, `Ghost`, `LinkButton`, `Gradient`, `Success`, `Warning`, `Danger`, `Info`, `Icon`, `Copy`, `ToggleButton`, `UploadButton`, `ThemeToggleButton`, `CloseButton`, `FAB`, `Group`, `SplitButton`, `SegmentedControl`, `ChipButton` |
 | `github.com/narayane88/GoUILib/components/layout` | Layout + editorial + AppShell | `Container`, `Section`, `HStack`, `VStack`, `Grid`, `AutoGrid`, `ResponsiveGrid`, `ResponsiveStack`, `Card`, `Panel`, `Divider`, `SplitPane`, `BentoGrid`, `FeatureLedger`, `MetricStrip`, `SplitStudio`, `Specimen`, `AppShell` |
 | `github.com/narayane88/GoUILib/components/typography` | Text & display elements | `Heading`, `Text`, `Muted`, `Caption`, `Label`, `Code`, `CodeBlock`, `Blockquote`, `Kbd`, `Badge`, `DotBadge`, `Tag`, `Avatar`, `AvatarGroup`, `Stat`, `EmptyState` |
-| `github.com/narayane88/GoUILib/components/forms` | Form controls | `FormField`, `TextInput`, `PasswordInput`, `SearchInput`, `NumberInput`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `ColorPicker`, `FileDropzone`, `OTPInput`, `Rating`, `Fieldset` |
+| `github.com/narayane88/GoUILib/components/charts` | Pure-SVG charts (zero JS libs) | `BarChart`, `LineChart`, `DonutChart`, `RadialGauge`, `Heatmap`, `MeterBar` |
+| `github.com/narayane88/GoUILib/components/forms` | Form controls & power forms | `FormField`, `TextInput`, `PasswordInput`, `SearchInput`, `NumberInput`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `ColorPicker`, `FileDropzone`, `OTPInput`, `Rating`, `Fieldset`, `Combobox`, `TagInput`, `DateRangePicker`, `PasswordStrengthMeter`, `FormWizard`, `SignaturePad`, `DualRangeSlider` |
 | `github.com/narayane88/GoUILib/components/navigation` | App navigation | `Navbar`, `BottomNav`, `ResponsiveSidebar`, `Sidebar`, `Breadcrumbs`, `Tabs`, `Pagination`, `Stepper`, `Link`, `TreeView`, `CommandPaletteTrigger`, `SkipLink` |
 | `github.com/narayane88/GoUILib/components/overlays` | Dialogs & feedback | `Alert`, `Modal`, `CommandPalette`, `Drawer`, `Tooltip`, `ToastContainer`, `ToastTrigger`, `ProgressBar`, `Spinner`, `Skeleton` |
-| `github.com/narayane88/GoUILib/components/data` | Data display | `Table`, `List`, `DescriptionList`, `Accordion`, `Timeline`, `Sparkline`, `CalendarMonth` |
+| `github.com/narayane88/GoUILib/components/data` | Data display & DataGrid | `Table`, `DataGrid`, `List`, `DescriptionList`, `Accordion`, `Timeline`, `Sparkline`, `CalendarMonth` |
 | `github.com/narayane88/GoUILib/components/composite` | Ready-made pickers & enterprise | `LanguageIconMenu`, `ThemeIconMenu`, `UserMenu`, `NotificationCenter`, `DensitySwitcher`, `ThemeSelectDropdown`, `ThemeSwatchGrid` (with genre filter bar), `LanguageSelector`, `DigitsToggle`, `IconGallery` |
 | `github.com/narayane88/GoUILib/render/web` | HTTP/SSR page shell | `web.New(web.Options{...})`, `Handler`, `RenderPage`, `ContextFromRequest` |
 | `github.com/narayane88/GoUILib/render/desktop` | Desktop window + IPC | `desktop.New(desktop.Config{...})`, `Run(ctx, pageFn)` |

@@ -83,7 +83,7 @@ var (
 	reAriaPress  = regexp.MustCompile(`(?i)\baria-pressed="(true|false)"`)
 	reImgTag     = regexp.MustCompile(`(?i)<img\b[^>]*>`)
 	reAltAttr    = regexp.MustCompile(`(?i)\balt="`)
-	reIDAttr     = regexp.MustCompile(`\bid="([^"]+)"`)
+	reIDAttr     = regexp.MustCompile(`\sid="([^"]+)"`)
 	reInlineHex  = regexp.MustCompile(`(?i)style="[^"]*(?:background(?:-color)?|color)\s*:\s*#[0-9a-f]{3,8}`)
 	reGradient   = regexp.MustCompile(`\bui-btn-gradient\b`)
 	reAllCaps    = regexp.MustCompile(`(?i)text-transform\s*:\s*uppercase`)

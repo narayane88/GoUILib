@@ -2,6 +2,28 @@
 
 All notable changes to GoUILib are documented in this file.
 
+## [v2.4.0] - 2026-12-28
+
+### Added — Pure-SVG Charts, Smart DataGrid & Power Forms
+- **Pure-SVG Data Visualization (`components/charts/charts.go`)** — zero JS chart libraries, responsive `viewBox`, semantic `var(--ui-*)` tokens, accessible `<title>`/`<desc>`, XSS-escaped labels, and automatic Devanagari digits (`०-९`):
+  - `charts.BarChart` (vertical & horizontal, value labels, tone/color overrides, units)
+  - `charts.LineChart` (multi-series, crisp axis gridlines, area fill, data dots, legend)
+  - `charts.DonutChart` (ring or solid `Pie: true`, percentages, center KPI metric, legend)
+  - `charts.RadialGauge` (circular goal/SLA meter)
+  - `charts.Heatmap` (activity/attendance contribution matrix)
+  - `charts.MeterBar` (horizontal segmented quota/capacity bar)
+- **Smart Enterprise DataGrid (`components/data/datagrid.go`)**:
+  - Client-side instant search (`data-ui-dg-search`), sortable columns (`aria-sort` numeric & locale-aware), status filter pills, row selection + select-all + bulk selection bar, one-click pure-JS CSV export (`Blob`), sticky header, live count summary, and `StackOnMobile` card mode.
+- **Power Forms (`components/forms/power.go`)**:
+  - `forms.Combobox` (searchable single/multi-select with removable chip tags)
+  - `forms.TagInput` (type + Enter to add, Backspace / × to remove)
+  - `forms.DateRangePicker` (From/To + localized presets: Today, 7d, 30d, This Month)
+  - `forms.PasswordStrengthMeter` (live 4-bar meter + localized EN/HI/MR feedback)
+  - `forms.FormWizard` (multi-step guided flow with progress indicators & Back/Next/Submit)
+  - `forms.SignaturePad` (pure `<canvas>` touch/mouse signature box exporting Base64 PNG)
+  - `forms.DualRangeSlider` (min–max dual-handle range selector with live readout)
+- **i18n Parity**: Added 24 new keys across `MessagesEN`, `MessagesHI`, and `MessagesMR` (`grid.*`, `date.*`, `pw.*`, `wizard.*`, `sig.*`, `form.searchOptions`, `form.addTag`).
+
 ## [v2.3.0] - 2026-12-28
 
 ### Added — Enterprise Shell, Accessibility, Security & 383 Vector Icons

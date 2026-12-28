@@ -10,6 +10,7 @@ Instructions for AI coding assistants (Claude Code, Codex, Cursor, OpenCode, Ant
 - **3 built-in languages** (`i18n/`): English (`en`), Hindi (`hi`, हिन्दी), Marathi (`mr`, मराठी) with Devanagari shaping and `०-९` digit toggle.
 - **383 vector SVG icons** (`icons/`) across 15 categories (including Social & Brands, Everyday Life, Business & India, AI/Cloud/Dev, and Accessibility).
 - **Enterprise Shell & A11y (`v2.3.0`)**: `layout.AppShell`, `navigation.SkipLink`, `overlays.CommandPalette` (`Ctrl+K`), `composite.UserMenu`, `composite.NotificationCenter`, `composite.DensitySwitcher`, CSP nonces, `<meta name="theme-color">`, `data-theme="auto"`, focus trap & restore, roving arrow-key nav, `#ui-sr-announcer`, `@media (forced-colors: active)`, and `@media print`.
+- **Charts, DataGrid & Power Forms (`v2.4.0`)**: `components/charts` (`BarChart`, `LineChart`, `DonutChart`, `RadialGauge`, `Heatmap`, `MeterBar`), `data.DataGrid` (search, sort, filter, bulk select, CSV export), `forms.Combobox`, `forms.TagInput`, `forms.DateRangePicker`, `forms.PasswordStrengthMeter`, `forms.FormWizard`, `forms.SignaturePad`, and `forms.DualRangeSlider`.
 - **Quality gate linter** (`audit/` + `cmd/gouilint`).
 
 ## Non-Negotiable Floor Rules
