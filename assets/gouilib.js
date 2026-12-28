@@ -144,6 +144,14 @@
     window.location.href = url.toString();
   }
 
+  function syncModalLock() {
+    let anyOpen = false;
+    document.querySelectorAll("[data-ui-modal]").forEach(function (m) {
+      if (!m.hidden) anyOpen = true;
+    });
+    document.documentElement.style.overflow = anyOpen ? "hidden" : "";
+  }
+
   function closeAllMenus() {
     document.querySelectorAll(".ui-menu-panel").forEach(function (m) {
       m.hidden = true;
@@ -349,8 +357,17 @@
     }
     const openModalBtn = e.target.closest("[data-ui-modal-open]");
     if (openModalBtn) {
-      const modal = document.getElementById(openModalBtn.getAttribute("data-ui-modal-open"));
-      if (modal) modal.hidden = false;
+      const id = openModalBtn.getAttribute("data-ui-modal-open");
+      const modal = document.getElementById(id);
+      if (modal) {
+        closeAllMenus();
+        modal.hidden = false;
+        if (openModalBtn.hasAttribute("aria-expanded")) {
+          openModalBtn.setAttribute("aria-expanded", "true");
+        }
+        syncModalLock();
+        window.dispatchEvent(new CustomEvent("ui:modal-opened", { detail: { id: id, el: modal } }));
+      }
       return;
     }
     const closeModalTarget = e.target.closest("[data-ui-modal-close]");
@@ -358,8 +375,15 @@
       if (closeModalTarget.hasAttribute("data-ui-modal") && e.target !== closeModalTarget) {
         return;
       }
-      const modal = document.getElementById(closeModalTarget.getAttribute("data-ui-modal-close"));
-      if (modal) modal.hidden = true;
+      const cid = closeModalTarget.getAttribute("data-ui-modal-close");
+      const modal = document.getElementById(cid);
+      if (modal) {
+        modal.hidden = true;
+        document.querySelectorAll('[data-ui-modal-open="' + cid + '"]').forEach(function (t) {
+          if (t.hasAttribute("aria-expanded")) t.setAttribute("aria-expanded", "false");
+        });
+        syncModalLock();
+      }
       return;
     }
     const toastBtn = e.target.closest("[data-ui-toast]");
@@ -590,6 +614,10 @@
       const drawer = document.getElementById("ui-navbar-drawer");
       if (drawer) drawer.hidden = true;
       document.querySelectorAll("[data-ui-modal]").forEach(function (m) { m.hidden = true; });
+      document.querySelectorAll("[data-ui-modal-open][aria-expanded='true']").forEach(function (t) {
+        t.setAttribute("aria-expanded", "false");
+      });
+      syncModalLock();
     }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       const cmd = document.querySelector("[data-ui-modal-open]");
