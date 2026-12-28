@@ -8,7 +8,8 @@ Instructions for AI coding assistants (Claude Code, Codex, Cursor, OpenCode, Ant
 - Dual backends: `render/web` (`net/http` SSR with design decision stamp) and `render/desktop` (Edge/Chrome `--app` mode + `/__goui/action` IPC).
 - **58 material themes** (`theme/`): **50 crafted material themes** + **8 classic presets** (`light`, `dark`, `high-contrast`, `nord`, `dracula`, `ocean`, `forest`, `solarized`).
 - **3 built-in languages** (`i18n/`): English (`en`), Hindi (`hi`, हिन्दी), Marathi (`mr`, मराठी) with Devanagari shaping and `०-९` digit toggle.
-- **303 vector SVG icons** (`icons/`) across 12 categories (including Social & Brands like WhatsApp/Facebook/Instagram/YouTube/GitHub and Everyday Life icons).
+- **383 vector SVG icons** (`icons/`) across 15 categories (including Social & Brands, Everyday Life, Business & India, AI/Cloud/Dev, and Accessibility).
+- **Enterprise Shell & A11y (`v2.3.0`)**: `layout.AppShell`, `navigation.SkipLink`, `overlays.CommandPalette` (`Ctrl+K`), `composite.UserMenu`, `composite.NotificationCenter`, `composite.DensitySwitcher`, CSP nonces, `<meta name="theme-color">`, `data-theme="auto"`, focus trap & restore, roving arrow-key nav, `#ui-sr-announcer`, `@media (forced-colors: active)`, and `@media print`.
 - **Quality gate linter** (`audit/` + `cmd/gouilint`).
 
 ## Non-Negotiable Floor Rules

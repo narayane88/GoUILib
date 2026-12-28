@@ -198,7 +198,30 @@ func ThemeIconMenu(mgr *theme.Manager, activeID string, opts ...IconMenuOptions)
 			),
 		)
 
-		rows := make([]core.Node, 0, len(mgr.List()))
+		rows := make([]core.Node, 0, len(mgr.List())+2)
+		isAuto := activeID == "auto"
+		autoCls := "ui-menu-item ui-imenu-row ui-tmenu-row"
+		if isAuto {
+			autoCls = core.Classes(autoCls, "is-active")
+		}
+		rows = append(rows, core.H("button", core.Attrs{
+			"type":                "button",
+			"class":               autoCls,
+			"role":                "menuitemradio",
+			"aria-checked":        fmt.Sprintf("%v", isAuto),
+			"data-ui-set-theme":   "auto",
+			"data-theme-polarity": "auto",
+			"data-tmenu-search":   "auto system os light dark follow device",
+		},
+			core.H("span", core.Attrs{"class": "ui-imenu-glyph", "aria-hidden": "true"}, icons.Render(icons.SunMoon, icons.Options{Size: core.SizeXS})),
+			core.H("span", core.Attrs{"class": "ui-imenu-text"},
+				core.H("span", core.Attrs{"class": "ui-imenu-title"}, core.Text(ctx.T("theme.auto", "System (Auto)"))),
+				core.H("span", core.Attrs{"class": "ui-imenu-sub"}, core.Text("OS Light / Dark")),
+			),
+			core.If(isAuto, core.H("span", core.Attrs{"class": "ui-imenu-check", "aria-hidden": "true"}, icons.Render(icons.Check, icons.Options{Size: core.SizeXS}))),
+		))
+		rows = append(rows, core.H("div", core.Attrs{"class": "ui-menu-divider", "role": "separator"}))
+
 		for _, t := range mgr.List() {
 			isAct := t.ID == activeID
 			rowCls := "ui-menu-item ui-imenu-row ui-tmenu-row"

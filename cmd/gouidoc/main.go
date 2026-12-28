@@ -32,7 +32,7 @@ func buildHeroBanner() string {
 	themes := mgr.List()
 	var b strings.Builder
 	const w, h = 1200, 300
-	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" role="img" aria-label="GoUILib v2.0.0 Banner">`, w, h, w, h)
+	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" role="img" aria-label="GoUILib v2.3.0 Banner">`, w, h, w, h)
 	b.WriteString(`<defs>
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
     <stop offset="0%" stop-color="#0f172a"/>
@@ -50,7 +50,7 @@ func buildHeroBanner() string {
 	// Pill badge
 	b.WriteString(`<rect x="56" y="46" width="236" height="30" rx="15" fill="rgba(56,189,248,0.14)" stroke="rgba(56,189,248,0.45)"/>`)
 	b.WriteString(`<circle cx="75" cy="61" r="4.5" fill="#34d399"/>`)
-	b.WriteString(`<text x="89" y="66" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13" font-weight="600" fill="#bae6fd">Go 1.26  ·  Zero Dependencies  ·  v2.2.0</text>`)
+	b.WriteString(`<text x="89" y="66" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13" font-weight="600" fill="#bae6fd">Go 1.26  ·  Zero Dependencies  ·  v2.3.0</text>`)
 
 	// Title & subtitle
 	b.WriteString(`<text x="56" y="132" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="56" font-weight="800" fill="#f8fafc" letter-spacing="-1.5">GoUILib</text>`)

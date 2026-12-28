@@ -1,11 +1,11 @@
 ---
 name: gouilib
-description: Build crisp, anti-AI-slop Web and Desktop Go UIs using github.com/narayane88/GoUILib v2.0.0 with 14 material themes, 199 SVG icons, English/Hindi/Marathi i18n, and automated quality audit gates.
+description: Build crisp, high-craft Web and Desktop Go UIs using github.com/narayane88/GoUILib v2.3.0 with 58 material themes, 383 SVG icons, Enterprise AppShell, Ctrl+K CommandPalette, WCAG 2.2 AA a11y, English/Hindi/Marathi i18n, and automated quality audit gates.
 ---
 
-# GoUILib v2.0.0 Design & Build Skill
+# GoUILib v2.3.0 Design & Build Skill
 
-This skill helps AI agents build distinctive, high-craft Go Web and Desktop interfaces with **zero external dependencies**, **58 material themes**, **303 vector icons**, and first-class **English / Hindi (हिन्दी) / Marathi (मराठी)** support.
+This skill helps AI agents build distinctive, high-craft Go Web and Desktop interfaces with **zero external dependencies**, **58 material themes**, **383 vector icons** (15 categories), **Enterprise AppShell & Ctrl+K CommandPalette**, and first-class **English / Hindi (हिन्दी) / Marathi (मराठी)** support.
 
 ## Workflow
 1. **Pick a Material Theme (never default blindly)**:
@@ -21,12 +21,13 @@ This skill helps AI agents build distinctive, high-craft Go Web and Desktop inte
    - In new projects, default to `composite.LanguageIconMenu(i18n.DefaultCatalog, composite.IconMenuOptions{IncludeDigits: true})` and `composite.ThemeIconMenu(theme.DefaultManager, ctx.Theme())` inside `navigation.Navbar` for compact desktop + mobile headers.
    - Pass `core.RenderContext` through `i18n.DefaultCatalog.ConfigureContext(ctx, locale, devanagariDigits)`.
    - Use `i18n.FormatINR` for rupee values, `ctx.Digits(...)` for numeric badges/counters, and `EnterKeyHint` / `InputMode` on touchscreen forms so the built-in `visualViewport` engine keeps focused fields visible above the virtual keyboard.
-   - Use `icons.Render(icons.<Name>, ...)` from the 303 built-in theme-tintable SVG icons.
+   - Use `icons.Render(icons.<Name>, ...)` from the 383 built-in theme-tintable SVG icons (15 categories incl. Business & India, AI/Cloud/Dev, Accessibility, Social & Brands, and Everyday Life).
+   - Use `layout.AppShell`, `navigation.SkipLink`, `overlays.CommandPalette`, `composite.UserMenu`, `composite.NotificationCenter`, and `composite.DensitySwitcher` for enterprise dashboards and SaaS apps.
 4. **Verify With Quality Audit Gates**:
    - Run `audit.FullAudit(target, htmlDoc, theme.DefaultManager, i18n.DefaultCatalog)` in tests or run `go run github.com/narayane88/GoUILib/cmd/gouilint`.
    - Zero `FAIL` (Floor) findings allowed before finishing.
 
 ## Install
 ```bash
-go get github.com/narayane88/GoUILib@v2.0.0
+go get github.com/narayane88/GoUILib@v2.3.0
 ```

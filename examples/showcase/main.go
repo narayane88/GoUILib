@@ -92,7 +92,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 	brand := core.Fragment(
 		core.H("span", core.Attrs{"style": "color: var(--ui-primary); display: inline-flex;"}, icons.Render(icons.Layers, icons.Options{Size: core.SizeLG})),
 		core.Text("GoUILib"),
-		typography.Badge("v2.2", core.TonePrimary, typography.BadgeSoft),
+		typography.Badge("v2.3", core.TonePrimary, typography.BadgeSoft),
 	)
 
 	navLinks := []navigation.NavLink{
@@ -134,7 +134,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 			buttons.Secondary(t3(ctx, "Open Drawer", "ड्रॉअर खोलें", "ड्रॉअर उघडा"), buttons.WithIcon(icons.PanelLeft), func(p *buttons.Props) {
 				p.Attrs = core.Attrs{"data-ui-modal-open": "demo-drawer"}
 			}),
-			navigation.CommandPaletteTrigger("demo-modal"),
+			navigation.CommandPaletteTrigger("demo-cmd"),
 		),
 	)
 
@@ -152,7 +152,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 	// Section 2: Hairline Metric Strip (zero boxed clutter)
 	kpiSec := layout.MetricStrip([]layout.StripMetric{
 		{Value: fmt.Sprintf("%d", len(theme.DefaultManager.List())), Label: t3(ctx, "Material Themes", "मटीरियल थीम", "मटेरियल थीम"), Note: t3(ctx, "50 Material + 8 Classic", "50 मटीरियल + 8 क्लासिक", "50 मटेरियल + 8 क्लासिक")},
-		{Value: fmt.Sprintf("%d", icons.Count()), Label: t3(ctx, "Vector Icons", "वेक्टर आइकन", "वेक्टर आयकॉन"), Note: t3(ctx, "12 categories incl. Social", "12 श्रेणियाँ (सोशल सहित)", "12 प्रकार (सोशलसह)")},
+		{Value: fmt.Sprintf("%d", icons.Count()), Label: t3(ctx, "Vector Icons", "वेक्टर आइकन", "वेक्टर आयकॉन"), Note: t3(ctx, "15 categories incl. Social & India", "15 श्रेणियाँ (सोशल व इंडिया सहित)", "15 प्रकार (सोशल व इंडियासह)")},
 		{Value: i18n.FormatINR(1245680, ctx.DevanagariDigits), Label: t3(ctx, "Revenue (INR)", "राजस्व (रुपये)", "महसूल (रुपये)"), Note: t3(ctx, "Indian grouping", "भारतीय संख्या प्रणाली", "भारतीय संख्या प्रणाली")},
 		{Value: "3", Label: t3(ctx, "Languages", "भाषाएँ", "भाषा"), Note: "EN · हिन्दी · मराठी"},
 	})
@@ -193,7 +193,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 				Content: layout.FeatureLedger([]layout.LedgerRow{
 					{Title: t3(ctx, "Material Themes (No Generic Slop)", "मटीरियल थीम", "मटेरियल थीम"), Detail: t3(ctx, "Cobalt keycaps, Studio dot-grid proof paper, Atelier linen, Dusk smoked glass, Kiln clay, and Terminal phosphor grid.", "कोबाल्ट कीकैप्स, स्टूडियो डॉट-ग्रिड, अटेलियर लिनन, डस्क स्मोक ग्लास, किल्न क्ले और टर्मिनल ग्रिड।", "कोबाल्ट कीकॅप्स, स्टुडिओ डॉट-ग्रिड, अटेलियर लिनन, डस्क स्मोक ग्लास, किल्न क्ले आणि टर्मिनल ग्रिड."), Meta: "6 new"},
 					{Title: t3(ctx, "Automated Quality Linter", "स्वचालित गुणवत्ता लिंटर", "स्वयंचलित गुणवत्ता लिंटर"), Detail: t3(ctx, "audit.CheckHTML + cmd/gouilint verify XSS safety, ARIA labels, Devanagari lang tags, WCAG contrast, and EN/HI/MR key parity.", "XSS सुरक्षा, ARIA लेबल, देवनागरी lang टैग, WCAG कंट्रास्ट और EN/HI/MR की जाँच।", "XSS सुरक्षा, ARIA लेबल, देवनागरी lang टॅग, WCAG कॉन्ट्रास्ट आणि EN/HI/MR ची तपासणी."), Meta: "audit/"},
-					{Title: t3(ctx, "Zero-Dependency Go 1.26", "जीरो-डिपेंडेंसी Go 1.26", "झिरो-डिपेंडन्सी Go 1.26"), Detail: t3(ctx, "Install directly via go get github.com/narayane88/GoUILib@v2.2.0 — works identically on Web and Desktop.", "go get github.com/narayane88/GoUILib@v2.2.0 से सीधे इंस्टॉल करें।", "go get github.com/narayane88/GoUILib@v2.2.0 ने थेट इन्स्टॉल करा."), Meta: "pure Go"},
+					{Title: t3(ctx, "Zero-Dependency Go 1.26", "जीरो-डिपेंडेंसी Go 1.26", "झिरो-डिपेंडन्सी Go 1.26"), Detail: t3(ctx, "Install directly via go get github.com/narayane88/GoUILib@v2.3.0 — works identically on Web and Desktop.", "go get github.com/narayane88/GoUILib@v2.3.0 से सीधे इंस्टॉल करें।", "go get github.com/narayane88/GoUILib@v2.3.0 ने थेट इन्स्टॉल करा."), Meta: "pure Go"},
 				}),
 			},
 			{
@@ -264,7 +264,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 					buttons.Icon(icons.Heart, "Like", buttons.WithTone(core.ToneDanger), buttons.WithVariant(buttons.VariantSoft), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Bell, "Notifications", buttons.WithTone(core.ToneWarning), buttons.WithVariant(buttons.VariantSolid), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Settings, ctx.T("nav.settings", "Settings"), buttons.WithVariant(buttons.VariantGhost)),
-					buttons.Copy("", "go get github.com/narayane88/GoUILib@v2.2.0"),
+					buttons.Copy("", "go get github.com/narayane88/GoUILib@v2.3.0"),
 					buttons.ToggleButton(t3(ctx, "Bookmark", "बुकमार्क", "बुकमार्क"), icons.Bookmark, false),
 					buttons.UploadButton("demo-upload", "files", "", "image/*,.pdf", true),
 				),
@@ -542,10 +542,102 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 		{Label: t3(ctx, "Icons", "आयकन", "आयकॉन"), Href: "#icons", Icon: icons.Sparkles},
 	})
 
+	// Section 2d: Enterprise Shell, Accessibility & Density Controls (v2.3.0)
+	enterpriseSec := layout.Section("enterprise",
+		t3(ctx, "Enterprise Shell, A11y & Density (v2.3)", "एंटरप्राइज़ शेल, सुलभता व डेंसिटी (v2.3)", "एंटरप्राइझ शेल, सुलभता व डेंसिटी (v2.3)"),
+		t3(ctx, "AppShell, SkipLink, Ctrl+K CommandPalette, UserMenu, NotificationCenter, global density modes, focus traps, CSP nonces, System (Auto) theme & print stylesheet.",
+			"AppShell, SkipLink, Ctrl+K कमांड पैलेट, UserMenu, NotificationCenter, डेंसिटी मोड, फ़ोकस ट्रैप, CSP नॉन्स और प्रिंट स्टाइलशीट।",
+			"AppShell, SkipLink, Ctrl+K कमांड पॅलेट, UserMenu, NotificationCenter, डेंसिटी मोड, फोकस ट्रॅप, CSP नॉन्स आणि प्रिंट स्टाइलशीट."),
+		layout.BentoGrid(3, []layout.BentoItem{
+			{
+				Span:  2,
+				Title: t3(ctx, "Live Controls — Density, Notifications & User Menu", "लाइव कंट्रोल — डेंसिटी, सूचनाएँ व यूज़र मेनू", "लाइव्ह कंट्रोल्स — डेंसिटी, सूचना व युझर मेनू"),
+				Meta:  "v2.3.0",
+				Content: layout.VStack(layout.StackProps{Gap: "0.95rem"},
+					layout.HStack(layout.StackProps{Wrap: true, Gap: "0.85rem", Align: "center"},
+						composite.DensitySwitcher(),
+						buttons.Outline(t3(ctx, "Command Palette", "कमांड पैलेट", "कमांड पॅलेट"), buttons.WithIcon(icons.SearchIcon), func(p *buttons.Props) {
+							p.Attrs = core.Attrs{"data-ui-modal-open": "demo-cmd"}
+						}),
+					),
+					layout.HStack(layout.StackProps{Wrap: true, Gap: "1rem", Align: "center"},
+						composite.NotificationCenter(composite.NotificationCenterProps{
+							ID:    "demo-notif",
+							Align: "left",
+							Items: []composite.NotificationItem{
+								{Title: t3(ctx, "GST Invoice #1048 paid", "GST चालान #1048 भुगतान", "GST पावती #1048 भरणा"), Message: i18n.FormatINR(84500, ctx.DevanagariDigits), Time: "2m ago", Tone: core.ToneSuccess, Icon: icons.ReceiptRupee, Unread: true},
+								{Title: t3(ctx, "AI Audit completed", "AI ऑडिट पूर्ण", "AI ऑडिट पूर्ण"), Message: t3(ctx, "0 FAIL · 0 REFLEX · 58 themes verified", "0 त्रुटियाँ · 58 थीम सत्यापित", "0 त्रुटी · 58 थीम सत्यापित"), Time: "18m ago", Tone: core.ToneInfo, Icon: icons.ShieldKey, Unread: true},
+								{Title: t3(ctx, "New release ready", "नया रिलीज़ तैयार", "नवीन आवृत्ती तयार"), Message: "v2.3.0 · 383 SVG icons", Time: "1h ago", Tone: core.TonePrimary, Icon: icons.SparklesWand, Unread: false},
+							},
+						}),
+						composite.UserMenu(composite.UserMenuProps{
+							ID:     "demo-user-menu",
+							Name:   t3(ctx, "Priya Joshi", "प्रिया जोशी", "प्रिया जोशी"),
+							Role:   "priya@gouilib.dev",
+							Status: "online",
+							Align:  "left",
+							Items: []composite.UserMenuItem{
+								{Label: ctx.T("nav.profile", "Profile"), Href: "#enterprise", Icon: icons.User},
+								{Label: ctx.T("nav.settings", "Settings"), Href: "#forms", Icon: icons.Settings},
+								{Divider: true},
+								{Label: ctx.T("nav.logout", "Sign Out"), Icon: icons.LogOut, Danger: true},
+							},
+						}),
+						typography.Caption(t3(ctx, "Try Tab from the top for SkipLink, or press Ctrl+K anywhere.", "SkipLink के लिए ऊपर से Tab दबाएं, या कहीं भी Ctrl+K दबाएं।", "SkipLink साठी वरून Tab दाबा, किंवा कुठेही Ctrl+K दाबा.")),
+					),
+				),
+			},
+			{
+				Span:  1,
+				Title: t3(ctx, "WCAG 2.2 AA & Security", "WCAG 2.2 AA और सुरक्षा", "WCAG 2.2 AA आणि सुरक्षा"),
+				Meta:  "Built-in",
+				Content: layout.FeatureLedger([]layout.LedgerRow{
+					{Index: "01", Title: "SkipLink + Main landmark", Meta: "Tab"},
+					{Index: "02", Title: "Modal focus trap & restore", Meta: "ARIA"},
+					{Index: "03", Title: "Roving arrow-key nav", Meta: "a11y"},
+					{Index: "04", Title: "SR live announcer", Meta: "polite"},
+					{Index: "05", Title: "Forced-colors & @media print", Meta: "CSS"},
+					{Index: "06", Title: "CSP Nonce + theme-color", Meta: "web"},
+					{Index: "07", Title: "System (Auto) theme mode", Meta: "OS"},
+				}),
+			},
+		}),
+	)
+
+	cmdPalette := overlays.CommandPalette(overlays.CommandPaletteProps{
+		ID:    "demo-cmd",
+		Title: t3(ctx, "Command Palette", "कमांड पैलेट", "कमांड पॅलेट"),
+		Groups: []overlays.CommandGroup{
+			{
+				Heading: t3(ctx, "Jump to section", "अनुभाग पर जाएं", "विभागावर जा"),
+				Items: []overlays.CommandItem{
+					{Label: t3(ctx, "Material Themes (58)", "मटीरियल थीम (58)", "मटेरियल थीम (58)"), Description: t3(ctx, "Browse swatches & genre filters", "स्वॉच और श्रेणी देखें", "स्वॉच आणि प्रकार पहा"), Icon: icons.Palette, Href: "#themes", Shortcut: []string{"G", "T"}},
+					{Label: t3(ctx, "Vector Icons (383)", "वेक्टर आइकन (383)", "वेक्टर आयकॉन (383)"), Description: t3(ctx, "Search 15 icon categories", "15 आइकन श्रेणियाँ खोजें", "15 आयकॉन प्रकार शोधा"), Icon: icons.Sparkles, Href: "#icons", Shortcut: []string{"G", "I"}},
+					{Label: t3(ctx, "Enterprise & A11y (v2.3)", "एंटरप्राइज़ व सुलभता (v2.3)", "एंटरप्राइझ व सुलभता (v2.3)"), Description: t3(ctx, "Density, notifications & user menu", "डेंसिटी, सूचनाएँ व यूज़र मेनू", "डेंसिटी, सूचना व युझर मेनू"), Icon: icons.ShieldKey, Href: "#enterprise"},
+					{Label: t3(ctx, "Forms & Controls", "फ़ॉर्म और कंट्रोल", "फॉर्म आणि घटक"), Icon: icons.Sliders, Href: "#forms"},
+				},
+			},
+			{
+				Heading: t3(ctx, "Quick actions", "त्वरित क्रियाएँ", "झटपट कृती"),
+				Items: []overlays.CommandItem{
+					{Label: t3(ctx, "Switch theme: System (Auto)", "थीम: सिस्टम (ऑटो)", "थीम: सिस्टम (ऑटो)"), Icon: icons.SunMoon, SetTheme: "auto", Keywords: "auto system dark light"},
+					{Label: t3(ctx, "Switch theme: Dracula", "थीम: Dracula", "थीम: Dracula"), Icon: icons.Moon, SetTheme: "dracula", Keywords: "dark purple"},
+					{Label: t3(ctx, "Switch theme: Studio", "थीम: Studio", "थीम: Studio"), Icon: icons.Sun, SetTheme: "studio", Keywords: "light minimal dot"},
+					{Label: t3(ctx, "Open Settings Drawer", "सेटिंग्स ड्रॉअर खोलें", "सेटिंग्ज ड्रॉअर उघडा"), Icon: icons.Settings, OpenModal: "demo-drawer", Shortcut: []string{"S"}},
+					{Label: t3(ctx, "Show Success Toast", "सफल टोस्ट दिखाएं", "यशस्वी टोस्ट दाखवा"), Icon: icons.CheckCircle, Toast: ctx.T("status.success", "Success"), ToastTone: core.ToneSuccess},
+				},
+			},
+		},
+	})
+
 	return core.Fragment(
+		navigation.SkipLink("main-content"),
 		navigation.Navbar(brand, navLinks, navActions),
-		layout.Container("xl", hero, themesSec, kpiSec, editorialSec, uxSec, buttonsSec, formsSec, navFeedbackSec, dataSec, iconSec, footer),
+		core.H("main", core.Attrs{"id": "main-content", "tabindex": "-1"},
+			layout.Container("xl", hero, themesSec, kpiSec, editorialSec, enterpriseSec, uxSec, buttonsSec, formsSec, navFeedbackSec, dataSec, iconSec, footer),
+		),
 		bottomNav,
+		cmdPalette,
 		modal,
 		drawer,
 		overlays.ToastContainer(),

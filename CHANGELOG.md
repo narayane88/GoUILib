@@ -2,6 +2,36 @@
 
 All notable changes to GoUILib are documented in this file.
 
+## [v2.3.0] - 2026-12-28
+
+### Added — Enterprise Shell, Accessibility, Security & 383 Vector Icons
+- **80 New Curated Vector Icons (`icons/catalog_d.go`)** — bringing the library from 303 to **383 SVG icons** across **15 categories**, adding:
+  - **Business & India (24)**: `ReceiptRupee`, `BadgeRupee`, `Banknote`, `Coins`, `PiggyBank`, `HandCoins`, `Scale`, `Stamp`, `FileBadge`, `Target`, `Presentation`, `Kanban`, `Workflow`, `Webhook`, `KeySquare`, `ShieldAlert`, `PackageCheck`, `PackageX`, `WalletPlus`, `ChartCandlestick`, `Signature`, `QrUpi`, `BuildingGov`, `Crosshair`.
+  - **AI, Cloud & Dev (28)**: `Brain`, `Bot`, `CpuChip`, `MemoryStick`, `Network`, `Router`, `ShieldKey`, `ScanFace`, `ScanBarcode`, `BugOff`, `GitPullRequest`, `GitCommit`, `GitMerge`, `ContainerIcon`, `Boxes`, `CloudCog`, `CloudOff`, `RadioTower`, `Satellite`, `Radar`, `Binary`, `Braces`, `DatabaseZap`, `Gauge`, `Flask`, `TerminalSquare`, `CodeSquare`, `SparklesWand`.
+  - **Accessibility & Everyday Polish (28)**: `Accessibility`, `Ear`, `Glasses`, `Hand`, `Keyboard`, `Mouse`, `Subtitles`, `SpellCheck`, `GlobeLock`, `MapPinned`, `Route`, `TrafficCone`, `Construction`, `ChefHat`, `UtensilsCrossed`, `CalendarCheck`, `CalendarX`, `CalendarClock`, `ClockAlert`, `MoonStar`, `SunMoon`, `VolumeLow`, `BatteryCharging`, `BatteryLow`, `BellRing`, `PhoneIncoming`, `PhoneMissed`, `VideoOff`.
+- **Enterprise Shell & Overlays**:
+  - `layout.AppShell` (`components/layout/appshell.go`): semantic landmark shell composing `SkipLink`, `Navbar`, optional `Sidebar`, `Breadcrumbs`, `<main id="main-content">`, `Footer`, `BottomNav`, `Overlays`, and `Toasts`.
+  - `overlays.CommandPalette` (`components/overlays/command_palette.go`): live-searchable `Ctrl+K` / `Cmd+K` dialog with grouped actions, keyboard shortcuts, arrow-key selection, Enter execution, and localized empty state.
+  - `navigation.SkipLink`: visually-hidden-until-focused keyboard bypass link.
+  - `composite.UserMenu`, `composite.NotificationCenter` (unread count badge, mark-all-read, empty state), and `composite.DensitySwitcher` (`compact` / `comfortable` / `spacious`).
+- **Accessibility, Security & Print Hardening (`render/web`, `assets/gouilib.css`, `assets/gouilib.js`)**:
+  - **CSP Nonce**: `web.Options.CSPNonce` / `core.RenderContext.CSPNonce` emitted on inline `<style>` and `<script>` tags.
+  - **`<meta name="theme-color">`** dynamically synced on every theme change to tint mobile browser chrome.
+  - **System (`auto`) Theme Mode**: follows `prefers-color-scheme: dark` live, exposed right inside `ThemeIconMenu`.
+  - **Focus Trap & Restore**: `Tab`/`Shift+Tab` stays inside open modals, drawers, and command palettes and returns focus to the trigger on close/`Escape`.
+  - **Roving Arrow-Key Navigation**: `ArrowLeft`/`ArrowRight`/`ArrowUp`/`ArrowDown`/`Home`/`End` across tablists, segmented controls, and menu panels.
+  - **Screen-Reader Live Announcer**: `#ui-sr-announcer` + `window.goui.announce(msg)`.
+  - **Global Density Modes**: `[data-density="compact"]` and `[data-density="spacious"]` persisted via `gouilib_density` cookie/`localStorage`.
+  - **Forced Colors & Print Stylesheets**: `@media (forced-colors: active)` crisp borders/focus rings and clean `@media print` A4/Letter output.
+- **i18n Parity**: Added 10 new keys across `MessagesEN`, `MessagesHI`, and `MessagesMR` (`nav.skipToContent`, `density.*`, `notif.*`, `cmd.empty`, `theme.auto`).
+
+## [v2.2.1] - 2026-12-28
+
+### Fixed
+- Mobile `.ui-bento-grid` / `.ui-ledger-row` overflow wrapping on narrow viewports (`min-width: 0; max-width: 100%; overflow-wrap: anywhere;`).
+- Mobile `.ui-tablist` now wraps cleanly so all tab labels stay visible in EN (`320px`) & MR (`390px`).
+- Mobile `.ui-icon-menu-panel` solid surface isolation (`z-index: 130`) with clean bottom-nav clearance.
+
 ## [v2.2.0] - 2026-12-28
 
 ### Added — 9-Principle UI & Motion Craft Layer

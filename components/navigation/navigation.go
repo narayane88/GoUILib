@@ -490,6 +490,24 @@ func CommandPaletteTrigger(targetID string) core.Node {
 	})
 }
 
+// SkipLink renders a visually-hidden-until-focused keyboard accessibility link
+// that jumps straight past navigation landmarks to the main content region.
+func SkipLink(targetID string) core.Node {
+	return core.NodeFunc(func(ctx *core.RenderContext) string {
+		if targetID == "" {
+			targetID = "main-content"
+		}
+		href := targetID
+		if len(href) > 0 && href[0] != '#' {
+			href = "#" + href
+		}
+		return core.H("a", core.Attrs{
+			"class": "ui-skip-link",
+			"href":  core.SafeURL(href),
+		}, core.Text(ctx.T("nav.skipToContent", "Skip to main content"))).Render(ctx)
+	})
+}
+
 func max(a, b int) int {
 	if a > b {
 		return a

@@ -89,8 +89,8 @@ func TestV2AuditGatesAndWebStamp(t *testing.T) {
 	if err != nil {
 		t.Fatalf("RenderPage error: %v", err)
 	}
-	if !strings.Contains(doc, "/* GoUILib · v2.0.0 · theme=cobalt · genre=modern-minimal") {
-		t.Fatalf("missing v2.0.0 design decision stamp comment in rendered HTML")
+	if !strings.Contains(doc, "/* GoUILib · v2.") || !strings.Contains(doc, "· theme=cobalt · genre=modern-minimal") {
+		t.Fatalf("missing GoUILib v2 design decision stamp comment in rendered HTML")
 	}
 	if !strings.Contains(doc, "१४") {
 		t.Errorf("expected Devanagari digits in MetricStrip output")

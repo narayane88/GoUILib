@@ -1,18 +1,18 @@
 <div align="center">
 
-<img src="docs/hero-banner.svg" alt="GoUILib v2.0.0 — Pure Go Web + Desktop UI Library" width="100%" />
+<img src="docs/hero-banner.svg" alt="GoUILib v2.3.0 — Pure Go Web + Desktop UI Library" width="100%" />
 
 <p>
   <a href="https://github.com/narayane88/GoUILib/releases/latest"><img src="https://img.shields.io/github/v/release/narayane88/GoUILib?color=0ea5e9&label=release&style=flat-square" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/Go-1.26+-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go 1.26+" />
   <img src="https://img.shields.io/badge/dependencies-0-16a34a?style=flat-square" alt="Zero Dependencies" />
   <img src="https://img.shields.io/badge/themes-58_WCAG_verified-8b5cf6?style=flat-square" alt="58 Themes" />
-  <img src="https://img.shields.io/badge/icons-303_SVG-f59e0b?style=flat-square" alt="303 Icons" />
+  <img src="https://img.shields.io/badge/icons-383_SVG-f59e0b?style=flat-square" alt="383 Icons" />
   <img src="https://img.shields.io/badge/languages-EN_%7C_%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80_%7C_%E0%A4%AE%E0%A4%B0%E0%A4%BE%E0%A4%A0%E0%A5%80-ec4899?style=flat-square" alt="EN HI MR" />
 </p>
 
 <p>
-  <strong>A pure Go Web + Desktop UI library</strong> with <strong>58 selection-based material themes</strong>, <strong>303 scalable vector SVG icons</strong> (including WhatsApp, Facebook, Instagram, YouTube &amp; everyday life), <strong>every button variant</strong>, <strong>editorial layouts</strong>, <strong>smooth click/select animations</strong>, an <strong>automated quality audit CLI</strong>, and first-class <strong>English / Hindi (हिन्दी) / Marathi (मराठी)</strong> support.
+  <strong>A pure Go Web + Desktop UI library</strong> with <strong>58 selection-based material themes</strong>, <strong>383 scalable vector SVG icons</strong> (15 categories incl. Business/India, AI/Cloud/Dev, Accessibility, WhatsApp/Facebook/Instagram &amp; everyday life), <strong>Enterprise AppShell &amp; Ctrl+K CommandPalette</strong>, <strong>WCAG 2.2 AA focus traps &amp; CSP nonces</strong>, <strong>smooth motion craft</strong>, an <strong>automated quality audit CLI</strong>, and first-class <strong>English / Hindi (हिन्दी) / Marathi (मराठी)</strong> support.
 </p>
 
 <p>
@@ -34,12 +34,14 @@
 Requires **Go `1.26+`**. Zero external dependencies — no vendoring or `replace` directive needed.
 
 ```bash
-go get github.com/narayane88/GoUILib@v2.2.0
+go get github.com/narayane88/GoUILib@v2.3.0
 ```
 
 | Version | Tag | Install Command | Highlights |
 | :--- | :--- | :--- | :--- |
-| **Latest** | [`v2.2.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.2.0) | `go get github.com/narayane88/GoUILib@v2.2.0` | **9-principle UI & motion craft**: pulse to confirm, grow same element, blur icon swaps, rubber-band scroll edges, mask reveals, staged focus, Fitts expanded hit pads, Hick progressive disclosure & Doherty `<160ms` feedback |
+| **Latest** | [`v2.3.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.3.0) | `go get github.com/narayane88/GoUILib@v2.3.0` | **383 SVG icons (15 categories)**, **`AppShell`**, **`CommandPalette` (`Ctrl+K`)**, **`SkipLink`**, **`UserMenu`**, **`NotificationCenter`**, **`DensitySwitcher`**, **CSP nonces**, **System (Auto) theme**, **focus trap & roving arrow nav**, **forced-colors & print CSS** |
+| Patch | [`v2.2.1`](https://github.com/narayane88/GoUILib/releases/tag/v2.2.1) | `go get github.com/narayane88/GoUILib@v2.2.1` | Fixed mobile BentoGrid/Ledger wrapping, tablist wrapping (`320px`/`390px`), and bottom-sheet z-index isolation |
+| Feature | [`v2.2.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.2.0) | `go get github.com/narayane88/GoUILib@v2.2.0` | **9-principle UI & motion craft**: pulse to confirm, grow same element, blur icon swaps, rubber-band scroll edges, mask reveals, staged focus, Fitts expanded hit pads, Hick progressive disclosure & Doherty `<160ms` feedback |
 | Feature | [`v2.1.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.1.0) | `go get github.com/narayane88/GoUILib@v2.1.0` | **Full device responsiveness (`320px`–`4K`)**, **virtual keyboard auto-adjust engine**, **`LanguageIconMenu` &amp; `ThemeIconMenu`**, hamburger drawer `Navbar`, `BottomNav`, `ResponsiveSidebar`, `ResponsiveGrid`, `Table.StackOnMobile`, and `G08`/`R07`/`R08` audit gates |
 | Major | [`v2.0.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.0.0) | `go get github.com/narayane88/GoUILib@v2.0.0` | **58 material themes**, **303 SVG icons** (Social &amp; Brands + Everyday Life), editorial layouts (`BentoGrid`, `FeatureLedger`, `MetricStrip`, `SplitStudio`), `theme.Deal()`, `audit/` + `cmd/gouilint`, dynamic polarity toggle, `AGENTS.md` &amp; `SKILL.md` |
 | Fix | [`v1.1.0`](https://github.com/narayane88/GoUILib/releases/tag/v1.1.0) | `go get github.com/narayane88/GoUILib@v1.1.0` | Clean single outer `:focus-visible` ring on icon/addon inputs, focus icon tinting, `PasswordInput` prop parity |

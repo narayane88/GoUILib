@@ -27,6 +27,9 @@ const (
 	CatFinance       Category = "Finance"
 	CatSocial        Category = "Social & Brands"
 	CatEveryday      Category = "Everyday Life"
+	CatBusiness      Category = "Business & India"
+	CatTechAI        Category = "AI, Cloud & Dev"
+	CatAccessibility Category = "Accessibility"
 	CatMisc          Category = "System & Misc"
 )
 
@@ -60,6 +63,7 @@ func init() {
 	registerCatalogA()
 	registerCatalogB()
 	registerCatalogC()
+	registerCatalogD()
 }
 
 // Register adds or replaces an icon definition in the global registry.
@@ -118,7 +122,8 @@ func ByCategory(cat Category) []Meta {
 // Categories returns distinct categories in display order.
 func Categories() []Category {
 	return []Category{
-		CatSocial, CatEveryday, CatNavigation, CatActions, CatStatus, CatFiles, CatCommunication,
+		CatSocial, CatEveryday, CatBusiness, CatTechAI, CatAccessibility,
+		CatNavigation, CatActions, CatStatus, CatFiles, CatCommunication,
 		CatControls, CatMedia, CatEditor, CatFinance, CatMisc,
 	}
 }

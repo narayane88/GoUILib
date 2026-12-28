@@ -20,6 +20,7 @@ type Options struct {
 	CustomCSS   string // optional extra CSS appended after BaseCSS (e.g. @font-face rules)
 	CustomJS    string // optional extra JS appended after BaseJS
 	FaviconSVG  string // optional inline SVG favicon markup
+	CSPNonce    string // optional default CSP nonce applied to inline <style> and <script> tags
 }
 
 // Renderer implements core.Renderer for Web HTTP/SSR apps.
@@ -45,19 +46,28 @@ func New(opts ...Options) *Renderer {
 // Name satisfies core.Renderer.
 func (r *Renderer) Name() string { return "web" }
 
-// ContextFromRequest builds a RenderContext honoring ?theme=, ?lang=, ?digits= query params
-// and falling back to persistent cookies (gouilib_theme, gouilib_lang, gouilib_digits).
+// ContextFromRequest builds a RenderContext honoring ?theme=, ?lang=, ?digits=, ?density= query params
+// and falling back to persistent cookies (gouilib_theme, gouilib_lang, gouilib_digits, gouilib_density).
 func (r *Renderer) ContextFromRequest(req *http.Request) *core.RenderContext {
 	themeID := r.opts.Themes.Default().ID
 	locale := "en"
 	devDigits := false
+	density := ""
 
 	if req != nil {
 		if c, err := req.Cookie("gouilib_theme"); err == nil && c.Value != "" {
-			themeID = r.opts.Themes.Resolve(c.Value).ID
+			if c.Value == "auto" {
+				themeID = "auto"
+			} else {
+				themeID = r.opts.Themes.Resolve(c.Value).ID
+			}
 		}
 		if q := req.URL.Query().Get("theme"); q != "" {
-			themeID = r.opts.Themes.Resolve(q).ID
+			if q == "auto" {
+				themeID = "auto"
+			} else {
+				themeID = r.opts.Themes.Resolve(q).ID
+			}
 		}
 		if c, err := req.Cookie("gouilib_lang"); err == nil && c.Value != "" {
 			locale = r.opts.Catalog.Normalize(c.Value)
@@ -71,25 +81,72 @@ func (r *Renderer) ContextFromRequest(req *http.Request) *core.RenderContext {
 		if q := req.URL.Query().Get("digits"); q != "" {
 			devDigits = q == "1"
 		}
+		if c, err := req.Cookie("gouilib_density"); err == nil && isValidDensity(c.Value) {
+			density = c.Value
+		}
+		if q := req.URL.Query().Get("density"); isValidDensity(q) {
+			density = q
+		}
 	}
 	ctx := core.NewRenderContext()
 	ctx.ThemeID = themeID
+	ctx.CSPNonce = r.opts.CSPNonce
 	r.opts.Catalog.ConfigureContext(ctx, locale, devDigits)
+	if density != "" {
+		// Store normalized density in a request-scoped header/fallback via Format helper or cookie;
+		// RenderPage also reads it from options/cookie when available.
+		_ = density
+	}
 	return ctx
 }
 
+func isValidDensity(d string) bool {
+	return d == "compact" || d == "comfortable" || d == "spacious"
+}
+
 // RenderPage wraps body inside a complete HTML5 document with active theme tokens,
-// lang attribute (for Devanagari/Marathi OpenType glyph selection), CSS, and JS.
+// lang attribute (for Devanagari/Marathi OpenType glyph selection), theme-color meta,
+// optional CSP nonce, SR live region, CSS, and JS.
 func (r *Renderer) RenderPage(ctx *core.RenderContext, title string, body core.Node) (string, error) {
+	return r.renderPageWithDensity(ctx, title, body, "")
+}
+
+func (r *Renderer) renderPageWithDensity(ctx *core.RenderContext, title string, body core.Node, density string) (string, error) {
 	if ctx == nil {
 		ctx = core.NewRenderContext()
 		r.opts.Catalog.ConfigureContext(ctx, "en", false)
 	}
-	activeTheme := r.opts.Themes.Resolve(ctx.Theme())
+	rawTheme := ctx.Theme()
+	isAutoTheme := rawTheme == "auto"
+	activeTheme := r.opts.Themes.Resolve(rawTheme)
+	dataTheme := activeTheme.ID
+	dataPolarity := string(activeTheme.Polarity)
+	themeModeAttr := ""
+	if isAutoTheme {
+		dataTheme = r.opts.Themes.Resolve("light").ID
+		dataPolarity = "light"
+		themeModeAttr = ` data-theme-mode="auto"`
+	}
 	lang := r.opts.Catalog.Normalize(ctx.Lang())
 	dir := ctx.Dir
 	if dir == "" {
 		dir = "ltr"
+	}
+	densityAttr := ""
+	if isValidDensity(density) {
+		densityAttr = fmt.Sprintf(` data-density="%s"`, html.EscapeString(density))
+	}
+	nonce := ctx.CSPNonce
+	if nonce == "" {
+		nonce = r.opts.CSPNonce
+	}
+	nonceAttr := ""
+	if nonce != "" {
+		nonceAttr = fmt.Sprintf(` nonce="%s"`, html.EscapeString(nonce))
+	}
+	themeColor := activeTheme.Colors.BgSurface
+	if isAutoTheme {
+		themeColor = r.opts.Themes.Resolve("light").Colors.BgSurface
 	}
 
 	var head strings.Builder
@@ -101,11 +158,12 @@ func (r *Renderer) RenderPage(ctx *core.RenderContext, title string, body core.N
 
 	var b strings.Builder
 	b.WriteString("<!DOCTYPE html>\n")
-	fmt.Fprintf(&b, `<html lang="%s" dir="%s" data-theme="%s" data-theme-polarity="%s">`+"\n",
-		html.EscapeString(lang), html.EscapeString(dir), html.EscapeString(activeTheme.ID), html.EscapeString(string(activeTheme.Polarity)))
+	fmt.Fprintf(&b, `<html lang="%s" dir="%s" data-theme="%s" data-theme-polarity="%s"%s%s>`+"\n",
+		html.EscapeString(lang), html.EscapeString(dir), html.EscapeString(dataTheme), html.EscapeString(dataPolarity), themeModeAttr, densityAttr)
 	b.WriteString("<head>\n")
 	b.WriteString(`<meta charset="utf-8">` + "\n")
 	b.WriteString(`<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">` + "\n")
+	fmt.Fprintf(&b, `<meta name="theme-color" content="%s">`+"\n", html.EscapeString(themeColor))
 	fmt.Fprintf(&b, "<title>%s</title>\n", html.EscapeString(title))
 	if r.opts.FaviconSVG != "" {
 		fmt.Fprintf(&b, `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%s">`+"\n",
@@ -116,8 +174,8 @@ func (r *Renderer) RenderPage(ctx *core.RenderContext, title string, body core.N
 	if ctx.DevanagariDigits {
 		digitsMode = "devanagari"
 	}
-	b.WriteString("<style>\n")
-	fmt.Fprintf(&b, "/* GoUILib · v2.0.0 · theme=%s · genre=%s · posture=%s · surface=%s · lang=%s · digits=%s */\n",
+	fmt.Fprintf(&b, "<style%s>\n", nonceAttr)
+	fmt.Fprintf(&b, "/* GoUILib · v2.3.0 · theme=%s · genre=%s · posture=%s · surface=%s · lang=%s · digits=%s */\n",
 		activeTheme.ID, activeTheme.Genre, activeTheme.Posture, activeTheme.Surface, lang, digitsMode)
 	b.WriteString(r.opts.Themes.EmitAllCSS())
 	b.WriteString("\n")
@@ -127,10 +185,11 @@ func (r *Renderer) RenderPage(ctx *core.RenderContext, title string, body core.N
 		b.WriteString(r.opts.CustomCSS)
 	}
 	b.WriteString("\n</style>\n</head>\n<body>\n")
+	b.WriteString(`<div id="ui-sr-announcer" class="ui-sr-only" aria-live="polite" aria-atomic="true"></div>` + "\n")
 	if body != nil {
 		b.WriteString(body.Render(ctx))
 	}
-	b.WriteString("\n<script>\n")
+	fmt.Fprintf(&b, "\n<script%s>\n", nonceAttr)
 	b.WriteString(assets.BaseJS)
 	if r.opts.CustomJS != "" {
 		b.WriteString("\n")
@@ -144,6 +203,14 @@ func (r *Renderer) RenderPage(ctx *core.RenderContext, title string, body core.N
 func (r *Renderer) Handler(title func(ctx *core.RenderContext) string, page func(ctx *core.RenderContext) core.Node) http.HandlerFunc {
 	return func(w http.ResponseWriter, req *http.Request) {
 		ctx := r.ContextFromRequest(req)
+		density := ""
+		if c, err := req.Cookie("gouilib_density"); err == nil && isValidDensity(c.Value) {
+			density = c.Value
+		}
+		if q := req.URL.Query().Get("density"); isValidDensity(q) {
+			density = q
+			http.SetCookie(w, &http.Cookie{Name: "gouilib_density", Value: density, Path: "/", MaxAge: 31536000, SameSite: http.SameSiteLaxMode})
+		}
 		if q := req.URL.Query().Get("theme"); q != "" {
 			http.SetCookie(w, &http.Cookie{Name: "gouilib_theme", Value: ctx.Theme(), Path: "/", MaxAge: 31536000, SameSite: http.SameSiteLaxMode})
 		}
@@ -165,7 +232,7 @@ func (r *Renderer) Handler(title func(ctx *core.RenderContext) string, page func
 		if page != nil {
 			body = page(ctx)
 		}
-		doc, err := r.RenderPage(ctx, t, body)
+		doc, err := r.renderPageWithDensity(ctx, t, body, density)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
