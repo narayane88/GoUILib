@@ -8,50 +8,47 @@
   <img src="https://img.shields.io/badge/dependencies-0-16a34a?style=flat-square" alt="Zero Dependencies" />
   <img src="https://img.shields.io/badge/themes-58_WCAG_verified-8b5cf6?style=flat-square" alt="58 Themes" />
   <img src="https://img.shields.io/badge/icons-383_SVG-f59e0b?style=flat-square" alt="383 Icons" />
+  <img src="https://img.shields.io/badge/CSS-23.3_KB_gzip-38bdf8?style=flat-square" alt="CSS 23.3 KB gzip" />
+  <img src="https://img.shields.io/badge/JS-16.4_KB_gzip-a78bfa?style=flat-square" alt="JS 16.4 KB gzip" />
   <img src="https://img.shields.io/badge/languages-EN_%7C_%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80_%7C_%E0%A4%AE%E0%A4%B0%E0%A4%BE%E0%A4%A0%E0%A5%80-ec4899?style=flat-square" alt="EN HI MR" />
 </p>
 
 <p>
-  <strong>A pure Go Web + Desktop UI library</strong> with <strong>58 selection-based material themes</strong>, <strong>383 scalable vector SVG icons</strong>, <strong>pure-SVG charts</strong>, <strong>smart DataGrid</strong>, <strong>power forms</strong>, <strong>GST Invoice, Chat &amp; Kanban</strong>, <strong>zero-JS partial swaps &amp; SSE streams</strong>, <strong>RTL logical CSS</strong>, <strong>theme exporters</strong>, an <strong>automated quality audit CLI</strong>, and first-class <strong>English / Hindi (हिन्दी) / Marathi (मराठी)</strong> support.
+  <strong>A pure Go Web + Desktop UI library</strong> with zero external dependencies — featuring <strong>58 WCAG-verified material themes</strong>, <strong>383 SVG icons</strong>, <strong>pure-SVG charts</strong>, <strong>smart DataGrid</strong>, <strong>power forms</strong>, <strong>GST Invoice / Chat / Kanban</strong>, <strong>declarative partial swaps &amp; shared SSE Hub</strong>, <strong>modular <code>@layer</code> + <code>@container</code> + <code>oklch()</code> CSS</strong>, <strong>RTL logical styling</strong>, and first-class <strong>English / Hindi (हिन्दी) / Marathi (मराठी)</strong> support.
 </p>
 
 <p>
-  <a href="#releases--install"><strong>Releases &amp; Install</strong></a> ·
-  <a href="#live-previews"><strong>Live Previews</strong></a> ·
-  <a href="#all-58-theme-colors"><strong>58 Theme Colors</strong></a> ·
-  <a href="#303-vector-icons"><strong>303 Vector Icons</strong></a> ·
-  <a href="#components--features"><strong>Components</strong></a> ·
+  <a href="#install"><strong>Install</strong></a> ·
+  <a href="#live-previews"><strong>Previews</strong></a> ·
+  <a href="#all-58-theme-colors"><strong>58 Themes</strong></a> ·
+  <a href="#383-vector-icons"><strong>383 Icons</strong></a> ·
+  <a href="#package-reference"><strong>Packages</strong></a> ·
   <a href="#quick-start"><strong>Quick Start</strong></a> ·
-  <a href="AI_USAGE.md"><strong>AI Guide</strong></a>
+  <a href="MIGRATION.md"><strong>Migration</strong></a>
 </p>
 
 </div>
 
 ---
 
-## Releases & Install
+## Install
 
-Requires **Go `1.26+`**. Zero external dependencies — no vendoring or `replace` directive needed.
+Requires **Go `1.26+`**. Zero external dependencies — installs directly via `proxy.golang.org` with no vendoring or `replace` directive.
 
 ```bash
 go get github.com/narayane88/GoUILib/v4@v4.0.0
 ```
 
-| Version | Tag | Install Command | Highlights |
-| :--- | :--- | :--- | :--- |
-| **Latest** | [`v4.0.0`](https://github.com/narayane88/GoUILib/releases/tag/v4.0.0) | `go get github.com/narayane88/GoUILib/v4@v4.0.0` | **Modular `@layer` CSS**, **`@container` queries**, **`oklch()` tints**, **neutral `layout.Panel` + `layout.ThemedPanel`**, **CI `govulncheck` + asset budgets**, **[`MIGRATION.md`](MIGRATION.md)** |
-| Minor | [`v3.1.0`](https://github.com/narayane88/GoUILib/releases/tag/v3.1.0) | `go get github.com/narayane88/GoUILib/v3@v3.1.0` | **Go `/v3` module path**, **external cached assets + `sha384` SRI**, **`OnlyThemes`**, **`CSRFTokenFn`**, **shared `web.Hub` SSE**, **`data-ui-form-swap` / swap modes / debounce / SSE visibility reconnect / `startViewTransition`**, **actionable toasts**, **theme curation**, **server-side `DataGrid`** |
-| Patch | [`v3.0.1`](https://github.com/narayane88/GoUILib/releases/tag/v3.0.1) | `go get github.com/narayane88/GoUILib@v3.0.1` | MIT `LICENSE`, fixed `audit` `R01` + added `R09`, `buttons.WithType`, `RenderContext.Density`, Indic glyphs, desktop `Navbar` nowrap |
-| Major | [`v3.0.0`](https://github.com/narayane88/GoUILib/releases/tag/v3.0.0) | `go get github.com/narayane88/GoUILib@v3.0.0` | **Reactivity (`data-ui-swap` + SSE `web.Stream`)**, **`forms.Validate`**, **GST `InvoiceCard` + UPI QR**, **`ChatThread`**, **`KanbanBoard`**, **`RelativeTime` & `CountdownTimer`**, **`SpotlightTour`**, **RTL logical CSS**, **Indic hooks (`gu`/`bn`/`ta`/`te`/`kn`)**, **theme exporters & hashed static bundler**, **CI workflow** |
-| Feature | [`v2.4.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.4.0) | `go get github.com/narayane88/GoUILib@v2.4.0` | **Pure-SVG Charts** (`BarChart`, `LineChart`, `DonutChart`, `RadialGauge`, `Heatmap`, `MeterBar`), **Smart `DataGrid`** (search, sort, filter, bulk select, CSV export), **Power Forms** (`Combobox`, `TagInput`, `DateRangePicker`, `PasswordStrengthMeter`, `FormWizard`, `SignaturePad`, `DualRangeSlider`) |
-| Feature | [`v2.3.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.3.0) | `go get github.com/narayane88/GoUILib@v2.3.0` | **383 SVG icons (15 categories)**, **`AppShell`**, **`CommandPalette` (`Ctrl+K`)**, **`SkipLink`**, **`UserMenu`**, **`NotificationCenter`**, **`DensitySwitcher`**, **CSP nonces**, **System (Auto) theme**, **focus trap & roving arrow nav**, **forced-colors & print CSS** |
-| Patch | [`v2.2.1`](https://github.com/narayane88/GoUILib/releases/tag/v2.2.1) | `go get github.com/narayane88/GoUILib@v2.2.1` | Fixed mobile BentoGrid/Ledger wrapping, tablist wrapping (`320px`/`390px`), and bottom-sheet z-index isolation |
-| Feature | [`v2.2.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.2.0) | `go get github.com/narayane88/GoUILib@v2.2.0` | **9-principle UI & motion craft**: pulse to confirm, grow same element, blur icon swaps, rubber-band scroll edges, mask reveals, staged focus, Fitts expanded hit pads, Hick progressive disclosure & Doherty `<160ms` feedback |
-| Feature | [`v2.1.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.1.0) | `go get github.com/narayane88/GoUILib@v2.1.0` | **Full device responsiveness (`320px`–`4K`)**, **virtual keyboard auto-adjust engine**, **`LanguageIconMenu` &amp; `ThemeIconMenu`**, hamburger drawer `Navbar`, `BottomNav`, `ResponsiveSidebar`, `ResponsiveGrid`, `Table.StackOnMobile`, and `G08`/`R07`/`R08` audit gates |
-| Major | [`v2.0.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.0.0) | `go get github.com/narayane88/GoUILib@v2.0.0` | **58 material themes**, **303 SVG icons** (Social &amp; Brands + Everyday Life), editorial layouts (`BentoGrid`, `FeatureLedger`, `MetricStrip`, `SplitStudio`), `theme.Deal()`, `audit/` + `cmd/gouilint`, dynamic polarity toggle, `AGENTS.md` &amp; `SKILL.md` |
-| Fix | [`v1.1.0`](https://github.com/narayane88/GoUILib/releases/tag/v1.1.0) | `go get github.com/narayane88/GoUILib@v1.1.0` | Clean single outer `:focus-visible` ring on icon/addon inputs, focus icon tinting, `PasswordInput` prop parity |
-| Module | [`v1.0.1`](https://github.com/narayane88/GoUILib/releases/tag/v1.0.1) | `go get github.com/narayane88/GoUILib@v1.0.1` | Public Go module path `github.com/narayane88/GoUILib` (install directly without `replace`) |
-| Initial | [`v1.0.0`](https://github.com/narayane88/GoUILib/releases/tag/v1.0.0) | [View Release](https://github.com/narayane88/GoUILib/releases/tag/v1.0.0) | 8 preset themes, 199 SVG icons, EN/HI/MR i18n, complete buttons &amp; UI suite, click/select animations, Web + Desktop backends |
+| Milestone | Tag | Highlights |
+| :--- | :--- | :--- |
+| **Latest** | [`v4.0.0`](https://github.com/narayane88/GoUILib/releases/tag/v4.0.0) | Modular `@layer` CSS (`assets/css/`), `@container` queries, `oklch()` tints, neutral `layout.Panel` + `layout.ThemedPanel`, CI `govulncheck` + byte budgets, [`MIGRATION.md`](MIGRATION.md) |
+| Production | [`v3.1.0`](https://github.com/narayane88/GoUILib/releases/tag/v3.1.0) | External cached assets + `sha384` SRI, `OnlyThemes`, `CSRFTokenFn`, `OnError`, shared `web.Hub` SSE, `data-ui-form-swap` / swap modes / debounce / `startViewTransition`, actionable toasts, theme curation, server-side `DataGrid` |
+| Platform | [`v3.0.0`](https://github.com/narayane88/GoUILib/releases/tag/v3.0.0) | Partial swaps, SSE `web.Stream`, `forms.Validate`, GST `InvoiceCard` + UPI QR, `ChatThread`, `KanbanBoard`, `RelativeTime`, `CountdownTimer`, `SpotlightTour`, RTL CSS, Indic hooks, theme exporters & static bundler |
+| Data &amp; Forms | [`v2.4.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.4.0) | Pure-SVG charts (`BarChart`, `LineChart`, `DonutChart`, `RadialGauge`, `Heatmap`, `MeterBar`), smart `DataGrid`, 7 power forms & `FormWizard` |
+| Enterprise | [`v2.3.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.3.0) | **383 SVG icons (15 categories)**, `AppShell`, `CommandPalette` (`Ctrl+K`), `SkipLink`, `UserMenu`, `NotificationCenter`, `DensitySwitcher`, CSP nonces, `auto` theme, focus traps, `@media print` & `forced-colors` |
+| Material | [`v2.0.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.0.0) | 58 material themes, editorial layouts, `theme.Deal()`, `audit/` + `cmd/gouilint`, EN/HI/MR Devanagari support |
+
+> Full version-by-version history (`v1.0.0` → `v4.0.0`): **[CHANGELOG.md](CHANGELOG.md)** · Upgrading from `v3`: **[MIGRATION.md](MIGRATION.md)**
 
 ---
 
@@ -59,13 +56,13 @@ go get github.com/narayane88/GoUILib/v4@v4.0.0
 
 | Pure-SVG Charts — Cobalt Theme (Zero JS Libs) | Smart DataGrid &amp; Power Forms — Studio Theme |
 | :---: | :---: |
-| <img src="docs/screenshots/v3-charts.png" alt="GoUILib v3.0 Pure-SVG BarChart, Area LineChart, DonutChart, RadialGauge, Heatmap and MeterBar" width="100%" /> | <img src="docs/screenshots/v3-datagrid.png" alt="GoUILib v3.0 Smart DataGrid with search, sort, filter pills, CSV export and Combobox/TagInput" width="100%" /> |
-| `BarChart`, `LineChart` (area), `DonutChart`, `RadialGauge`, `Heatmap` &amp; `MeterBar` | Instant search, `aria-sort`, status filters, CSV export, `Combobox`, `TagInput`, `PasswordStrengthMeter` &amp; `DualRangeSlider` |
+| <img src="docs/screenshots/v3-charts.png" alt="GoUILib pure-SVG BarChart, Area LineChart, DonutChart, RadialGauge, Heatmap and MeterBar" width="100%" /> | <img src="docs/screenshots/v3-datagrid.png" alt="GoUILib smart DataGrid with search, sort, filter pills, CSV export and Combobox/TagInput" width="100%" /> |
+| `BarChart`, `LineChart` (area), `DonutChart`, `RadialGauge`, `Heatmap` &amp; `MeterBar` | Instant search, `aria-sort`, filter pills, CSV export, `Combobox`, `TagInput`, `PasswordStrengthMeter` &amp; `DualRangeSlider` |
 
 <div align="center">
-  <img src="docs/screenshots/v3-platform.png" alt="GoUILib v3.0 Platform showing GST InvoiceCard with UPI QR, ChatThread, KanbanBoard, Partial Swap & CountdownTimer in Dracula theme" width="100%" />
+  <img src="docs/screenshots/v3-platform.png" alt="GoUILib GST InvoiceCard with UPI QR, ChatThread, KanbanBoard, Partial Swap and CountdownTimer in Dracula theme" width="100%" />
   <br />
-  <sub><em>Dracula theme — GST <code>InvoiceCard</code> (INR + CGST/SGST + UPI QR), <code>ChatThread</code> (read receipts &amp; typing dots), <code>KanbanBoard</code>, live partial swap &amp; <code>CountdownTimer</code></em></sub>
+  <sub><b>Dracula Theme</b> — GST <code>InvoiceCard</code> (INR + CGST/SGST + UPI QR), <code>ChatThread</code> (read receipts &amp; typing dots), <code>KanbanBoard</code>, live partial swap &amp; <code>CountdownTimer</code></sub>
 </div>
 
 <br />
@@ -73,73 +70,77 @@ go get github.com/narayane88/GoUILib/v4@v4.0.0
 | Studio Theme — Editorial Craft &amp; Audit | Dracula Theme — Marathi Buttons (`मराठी`) |
 | :---: | :---: |
 | <img src="docs/screenshots/studio-editorial.png" alt="Studio theme showing MetricStrip, FeatureLedger, and Theme Dealer & Audit" width="100%" /> | <img src="docs/screenshots/dracula-marathi-buttons.png" alt="Dracula theme showing all button types in Marathi Devanagari" width="100%" /> |
-| Hairline `MetricStrip`, `FeatureLedger`, `BentoGrid`, and live WCAG + i18n quality gate status | Semantic tone buttons, sizes, shapes, loading, copy, toggle, split, segmented, chips &amp; FAB in **मराठी** |
+| Hairline `MetricStrip`, `FeatureLedger`, `BentoGrid` &amp; live WCAG + i18n quality gate status | Semantic tone buttons, sizes, shapes, loading, copy, toggle, split, segmented, chips &amp; FAB in **मराठी** |
 
 <div align="center">
-  <img src="docs/screenshots/blueprint-icons.png" alt="Blueprint theme showing data table, calendar, accordion, and Everyday Life vector icons" width="100%" />
+  <img src="docs/screenshots/blueprint-icons.png" alt="Blueprint theme showing data table, calendar, accordion, and vector icons" width="100%" />
   <br />
-  <sub><b>Blueprint Theme</b> — Data Table (<code>₹</code> Indian numbering), localized Calendar, Accordion, single polarity toggle icon, and filterable <b>303 Vector Icon Gallery</b></sub>
+  <sub><b>Blueprint Theme</b> — Data Table (<code>₹</code> Indian numbering), localized Calendar, Accordion, polarity toggle &amp; searchable <b>383 Vector Icon Gallery</b></sub>
 </div>
 
 ---
 
 ## All 58 Theme Colors
 
-Every single theme in `theme.DefaultManager` passes programmatic **WCAG AA contrast verification** (`>= 4.5:1`; **`high-contrast` targets AAA `>= 7.0:1`**). Switch live via `data-theme="<id>"`, filter by genre, search by keyword, or let `theme.DefaultManager.Deal(prompt, 3)` recommend matching materials automatically.
+Every theme in `theme.DefaultManager` passes automated **WCAG AA contrast checks** (`>= 4.5:1`; **`high-contrast` targets AAA `>= 7.0:1`**). Switch live via `data-theme="<id>"`, follow OS dark mode with `auto`, curate production subsets with `web.Options{OnlyThemes: ...}`, or let `theme.DefaultManager.Deal(prompt, 3)` recommend matching materials.
 
 <div align="center">
   <img src="docs/themes-palette.svg" alt="All 58 GoUILib material theme color palettes organized by genre" width="100%" />
 </div>
 
-> **Customize or extend any theme** in Go with `theme.DefaultManager.Extend(baseID, newID, newName, mutate)` or load custom palettes from JSON with `theme.DefaultManager.LoadJSON(data)`. Regenerate this exact palette SVG anytime with `go run ./cmd/gouidoc`.
+> Extend any theme with `theme.DefaultManager.Extend(...)`, load JSON palettes via `LoadJSON(...)`, or export to JSON / standalone CSS / **Tailwind CSS v4** (`ExportJSON`, `ExportCSSFile`, `ExportTailwindV4`).
 
 ---
 
-## 303 Vector Icons
+## 383 Vector Icons
 
-Crisp `24×24` scalable inline SVG icons across **12 categories**, automatically tinted with `currentColor` to match every theme and button state. Includes **28 Social &amp; Brands** icons and **76 Everyday Life** icons plus full UI/navigation/action/finance/editor sets.
+Crisp `24×24` scalable inline SVG icons across **15 categories**, automatically tinted with `currentColor` to match every theme and control state.
 
 <div align="center">
-  <img src="docs/icons-showcase.svg" alt="GoUILib 303 vector icons showcase featuring Social & Brands and Everyday Life icons" width="100%" />
+  <img src="docs/icons-showcase.svg" alt="GoUILib 383 vector icons showcase across 15 categories" width="100%" />
 </div>
 
 | Category | Count | Examples |
 | :--- | :---: | :--- |
-| **Social &amp; Brands** | `28` | `WhatsApp`, `Facebook`, `Instagram`, `YouTube`, `TwitterX`, `LinkedIn`, `GitHub`, `Telegram`, `Discord`, `Reddit`, `Pinterest`, `Snapchat`, `Spotify`, `Slack`, `TikTok`, `Threads`, `Twitch`, `Google`, `Apple`, `Android`, `Microsoft`, `Chrome`, `Amazon`, `Figma`, `Notion`, `Dribbble`, `ZoomMeet`, `GitLab` |
-| **Everyday Life** | `76` | `Car`, `Bike`, `Bus`, `Train`, `Plane`, `Ship`, `Truck`, `Fuel`, `Parking`, `Map`, `Hospital`, `HeartPulse`, `Pill`, `Stethoscope`, `Coffee`, `Utensils`, `Pizza`, `Cake`, `Store`, `Gift`, `Ticket`, `Lamp`, `Fan`, `Tv`, `Bed`, `Sofa`, `Book`, `GraduationCap`, `Briefcase`, `Hammer`, `Wrench`, `Umbrella`, `CloudRain`, `Leaf`, `Watch`, `Fingerprint`, `IdCard` |
-| **Navigation &amp; Arrows** | `26` | `Arrow*`, `Chevron*`, `Home`, `Menu`, `Compass`, `Maximize`, `Minimize`, `ExternalLink` |
-| **Actions &amp; CRUD** | `24` | `Plus`, `Minus`, `Edit`, `Trash`, `Save`, `Copy`, `Clipboard`, `Undo`, `Redo`, `Refresh`, `Filter`, `Search` |
-| **Status &amp; Feedback** | `20` | `Check`, `CheckCircle`, `XCircle`, `Info`, `AlertTriangle`, `ShieldCheck`, `Star`, `Heart`, `Bell`, `Sparkles` |
-| **Files &amp; Transfer** | `20` | `File`, `FileText`, `FileCode`, `Folder`, `Upload`, `Download`, `CloudUpload`, `Database`, `Archive` |
-| **Users &amp; Auth** | `21` | `User`, `Users`, `Lock`, `Unlock`, `Key`, `Eye`, `EyeOff`, `Mail`, `Send`, `Phone`, `Globe`, `Languages` |
-| **UI Controls &amp; Theme** | `24` | `Sun`, `Moon`, `Palette`, `Contrast`, `Settings`, `Sliders`, `Grid`, `Calendar`, `Clock`, `Monitor`, `Smartphone` |
-| **Media &amp; Controls** | `14` | `Play`, `Pause`, `Stop`, `Volume`, `Mic`, `Camera`, `Video`, `Music`, `Headphones`, `Radio` |
-| **Editor &amp; Formatting** | `15` | `Bold`, `Italic`, `Underline`, `Align*`, `List`, `Code`, `Terminal`, `Link`, `Quote` |
-| **Commerce &amp; Finance** | `17` | `Rupee` (`₹`), `Dollar`, `Euro`, `Wallet`, `CreditCard`, `Bank`, `Receipt`, `ShoppingCart`, `TrendingUp`, `BarChart` |
+| **Everyday Life** | `76` | `Car`, `Bike`, `Bus`, `Train`, `Plane`, `Hospital`, `HeartPulse`, `Coffee`, `Utensils`, `Store`, `Gift`, `Book`, `GraduationCap`, `Briefcase`, `Watch`, `Fingerprint`, `IdCard` |
+| **Social &amp; Brands** | `28` | `WhatsApp`, `Facebook`, `Instagram`, `YouTube`, `TwitterX`, `LinkedIn`, `GitHub`, `Telegram`, `Discord`, `Spotify`, `Slack`, `Google`, `Apple`, `Android`, `Microsoft`, `Figma`, `Notion` |
+| **AI, Cloud &amp; Dev** | `28` | `Brain`, `Bot`, `CpuChip`, `Network`, `ShieldKey`, `ScanFace`, `BugOff`, `GitPullRequest`, `GitMerge`, `ContainerIcon`, `CloudCog`, `DatabaseZap`, `Gauge`, `TerminalSquare`, `SparklesWand` |
+| **Accessibility** | `28` | `Accessibility`, `Ear`, `Glasses`, `Hand`, `Keyboard`, `Mouse`, `Subtitles`, `SpellCheck`, `GlobeLock`, `MapPinned`, `CalendarCheck`, `MoonStar`, `SunMoon`, `BellRing`, `BatteryCharging` |
+| **Navigation** | `26` | `Arrow*`, `Chevron*`, `Home`, `Menu`, `Compass`, `Maximize`, `Minimize`, `ExternalLink` |
+| **Business &amp; India** | `24` | `ReceiptRupee`, `BadgeRupee`, `QrUpi`, `BuildingGov`, `Banknote`, `Coins`, `PiggyBank`, `HandCoins`, `Scale`, `Stamp`, `FileBadge`, `Kanban`, `Workflow`, `Webhook`, `Signature` |
+| **Actions** | `24` | `Plus`, `Minus`, `Edit`, `Trash`, `Save`, `Copy`, `Undo`, `Redo`, `Refresh`, `Filter`, `SearchIcon` |
+| **Controls** | `24` | `Sun`, `Moon`, `Palette`, `Contrast`, `Settings`, `Sliders`, `Grid`, `Calendar`, `Clock`, `Monitor`, `Smartphone` |
+| **Communication** | `21` | `User`, `Users`, `Lock`, `Unlock`, `Key`, `Eye`, `EyeOff`, `Mail`, `Send`, `Phone`, `Globe`, `Languages` |
+| **Status** | `20` | `Check`, `CheckDouble`, `CheckCircle`, `XCircle`, `Info`, `AlertTriangle`, `ShieldCheck`, `Star`, `Heart`, `Bell`, `Sparkles` |
+| **Files** | `20` | `File`, `FileText`, `FileCode`, `Folder`, `Upload`, `Download`, `CloudUpload`, `Database`, `Archive` |
 | **System &amp; Misc** | `18` | `Wifi`, `Battery`, `Cpu`, `Server`, `Printer`, `QrCode`, `MapPin`, `Rocket`, `Trophy`, `Zap`, `Bug`, `GitBranch` |
+| **Finance** | `17` | `Rupee` (`₹`), `Dollar`, `Euro`, `Wallet`, `CreditCard`, `Bank`, `Receipt`, `ShoppingCart`, `TrendingUp`, `BarChart` |
+| **Editor** | `15` | `Bold`, `Italic`, `Underline`, `Align*`, `List`, `Code`, `Terminal`, `Link`, `Quote` |
+| **Media** | `14` | `Play`, `Pause`, `Stop`, `Volume`, `Mic`, `Camera`, `Video`, `Music`, `Headphones`, `Radio` |
 
 ---
 
-## Components & Features
+## Package Reference
 
-| Package | What's Inside |
+| Package | Highlights |
 | :--- | :--- |
-| **`core`** | `Node`, `NodeFunc`, `RenderContext`, `H`, `Text` (XSS-safe), `Raw`, `SafeURL`, `Fragment`, `If`/`IfElse`, `Map`, `Attrs`, `Classes`, `EventBinding`, pluggable `Renderer` |
-| **`theme`** | **58 themes** (50 material + 8 classic), `Genre`, `Posture`, `SurfacePattern`, `Deal(prompt, count, exclude...)`, `ByGenre`, `AuditContrast`, `Extend`, `LoadJSON`, `EmitAllCSS` |
-| **`i18n`** | **English (`en`)**, **Hindi (`hi`, हिन्दी)**, **Marathi (`mr`, मराठी)** — 100% key parity, `mr → hi → en` fallback, Devanagari `locl` shaping (`ळ`, `ऱ`, conjuncts), `०-९` numeral toggle, `FormatINR` (`₹12,45,680`), `FormatDate` |
-| **`icons`** | **303** vector SVG icons across 12 categories, `Render`, `SVG`, `Search`, `ByCategory`, custom `Register` |
-| **`components/buttons`** | `Solid`, `Soft`, `Outline`, `Ghost`, `Link`, `Gradient`, 7 semantic tones, sizes `xs`–`xl`, shapes (`square`/`rounded`/`pill`/`circle`), `Icon`, `Loading`, `Toggle`, `Copy`, `Upload`, `SplitButton`, `Group`, `SegmentedControl`, `ChipButton`, `ThemeToggleButton`, `CloseButton`, `FAB` / Extended FAB |
-| **`components/layout`** | `Container`, `Section`, `HStack`, `VStack`, `Grid`, `AutoGrid`, `Card`, `Panel`, `Divider`, `SplitPane`, plus editorial layouts: **`BentoGrid`**, **`FeatureLedger`**, **`MetricStrip`**, **`SplitStudio`**, **`Specimen`** |
-| **`components/typography`** | `Heading`, `Text`, `Muted`, `Caption`, `Label`, `Code`, `CodeBlock`, `Blockquote`, `Kbd`, `Badge`, `DotBadge`, `Tag`, `Avatar` (Devanagari-safe initials), `AvatarGroup`, `Stat`, `EmptyState` |
-| **`components/forms`** | `FormField`, `TextInput`, `PasswordInput` (show/hide + clean focus ring), `SearchInput`, `NumberInput`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `ColorPicker`, `FileDropzone`, `OTPInput`, `Rating`, `Fieldset` |
-| **`components/navigation`** | `Navbar`, `Sidebar`, `Breadcrumbs`, `Tabs` (`line`/`pill`/`boxed`), `Pagination`, `Stepper`, `Link`, `TreeView`, `CommandPaletteTrigger` (`Ctrl+K`) |
-| **`components/overlays`** | `Alert`, `Modal`, `Drawer`, `Tooltip`, `ToastContainer`, `ToastTrigger`, `ProgressBar`, `Spinner`, `Skeleton` |
-| **`components/data`** | `Table`, `List`, `DescriptionList`, `Accordion`, `Timeline`, `Sparkline`, `CalendarMonth` |
-| **`components/composite`** | `ThemeSelectDropdown`, `ThemeSwatchGrid` (genre pills + live search), `LanguageSelector`, `DigitsToggle`, `IconGallery` (category pills + live search + click-to-copy) |
-| **`render/web`** | Pure Go `net/http` SSR renderer with persistent theme/lang/digits cookies &amp; CSS design decision stamp comment |
+| **`core`** | `Node`, `RenderContext` (incl. `Density`, `CSPNonce`), `H`, `Text` (XSS-safe), `Raw`, `SafeURL`, `Fragment`, `If`/`IfElse`, `Map`, `Attrs`, `Classes`, `EventBinding` |
+| **`theme`** | 58 WCAG-verified themes, `Deal()`, `ByGenre()`, `AuditContrast()`, `Extend()`, `LoadJSON()`, `EmitSubsetCSS()`, `ExportJSON()`, `ExportCSSFile()`, `ExportTailwindV4()` |
+| **`i18n`** | Built-in **English (`en`)**, **Hindi (`hi`)**, **Marathi (`mr`)** with 100% key parity, `०-९` numeral toggle, `FormatINR`, `FormatDate`, plus optional **Indic hooks** (`gu`, `bn`, `ta`, `te`, `kn`) |
+| **`icons`** | **383** `24×24` SVG icons across 15 categories, `Render`, `SVG`, `Search`, `ByCategory`, custom `Register` |
+| **`components/buttons`** | `Solid`, `Soft`, `Outline`, `Ghost`, `Link`, `Gradient`, 7 tones, `xs`–`xl`, shapes, `Icon`, `Copy`, `Toggle`, `Upload`, `SplitButton`, `Group`, `SegmentedControl`, `ChipButton`, `FAB`, `WithType` |
+| **`components/layout`** | `AppShell`, `Container`, `Section`, `HStack`, `VStack`, `Grid`, `AutoGrid`, `ResponsiveGrid`, `ResponsiveStack`, `ResponsiveRail`, `Card`, `Panel` (neutral), `ThemedPanel`, `BentoGrid`, `FeatureLedger`, `MetricStrip`, `SplitStudio`, `Specimen` |
+| **`components/charts`** | Pure-SVG zero-JS visualizations: `BarChart` (vertical/horizontal), `LineChart` (multi-series/area), `DonutChart` (ring/pie), `RadialGauge`, `Heatmap`, `MeterBar` |
+| **`components/forms`** | Standard inputs (`FormField`, `TextInput`, `PasswordInput`, `OTPInput`, `Rating`, `FileDropzone`, touch keyboard hints), power forms (`Combobox`, `TagInput`, `DateRangePicker`, `PasswordStrengthMeter`, `FormWizard`, `SignaturePad`, `DualRangeSlider`), and typed server validator **`forms.Validate`** |
+| **`components/data`** | `Table` (`StackOnMobile`), smart **`DataGrid`** (client + server `RemoteURL` search, sort, filter pills, bulk select, CSV export), `List`, `DescriptionList`, `Accordion`, `Timeline`, `Sparkline`, `CalendarMonth` |
+| **`components/navigation`** | Responsive `Navbar` (single-row desktop + mobile drawer), `BottomNav`, `ResponsiveSidebar`, `Sidebar`, `SkipLink`, `Breadcrumbs`, `Tabs`, `Pagination`, `Stepper`, `TreeView`, `CommandPaletteTrigger` |
+| **`components/overlays`** | `CommandPalette` (`Ctrl+K`), `Modal`, `Drawer` (focus trap &amp; restore), `Alert`, `Tooltip`, `ToastContainer`, `ActionToastTrigger` (e.g. Undo), `ProgressBar`, `Spinner`, `Skeleton` |
+| **`components/composite`** | `LanguageIconMenu`, `ThemeIconMenu` (searchable + `auto` + curation), `ThemeSwatchGrid`, `UserMenu`, `NotificationCenter`, `DensitySwitcher`, **`InvoiceCard`** (GST + UPI QR), **`ChatThread`**, **`KanbanBoard`**, `RelativeTime`, `CountdownTimer`, `SpotlightTour`, `IconGallery` |
+| **`components/typography`** | `Heading`, `Text`, `Muted`, `Caption`, `Label`, `Code`, `CodeBlock`, `Blockquote`, `Kbd`, `Badge`, `DotBadge`, `Tag`, `Avatar`, `AvatarGroup`, `Stat`, `EmptyState` |
+| **`render/web`** | `net/http` SSR renderer, `PartialHandler`, SSE `Stream` &amp; shared non-blocking **`web.Hub`**, `CSPNonce`, `CSRFTokenFn`, `OnError`, `FontCSS`, `OnlyThemes`, external `StaticCSSURL`/`StaticJSURL` + `sha384` SRI, `theme-color` meta, `auto` theme &amp; `data-density` |
 | **`render/desktop`** | Standalone OS app window launcher (Edge/Chrome `--app` mode, zero CGo) with `/__goui/action` JSON IPC bridge |
-| **`audit` + `cmd/gouilint`** | Automated Floor (`FAIL`) &amp; Reflex (`REFLEX`) linter checking XSS/URL safety, ARIA labels, `aria-pressed`, duplicate IDs, `lang` attribute, WCAG contrast on all 58 themes, and EN/HI/MR key parity |
-| **`assets`** | Embedded CSS + zero-dependency JS runtime with **click ripples**, **selection spring pops**, **star rating cascade**, **modal/drawer/tab transitions**, and `prefers-reduced-motion: reduce` |
+| **`audit` + `cmd/gouilint`** | Quality linter checking XSS/URL safety, ARIA labels, duplicate IDs (`G05`), viewport (`G08`), `lang`, inline hex (`R01`), invalid `data-theme` (`R09`), WCAG contrast across all 58 themes, and EN/HI/MR parity |
+| **`assets`** | Modular **`@layer`** CSS (`assets/css/00_layers.css`, `base.css`, `components.css`, `motion.css`, `domain.css`, `rtl.css`), `@container` queries, `oklch()` tints, zero-dep JS runtime (`data-ui-swap`, `data-ui-form-swap`, swap modes, debounce, SSE reconnect, `startViewTransition`, virtual keyboard engine, 9-principle motion), and **`WriteStaticDir`** (`sha384` SRI + `manifest.json`) |
 
 ---
 
@@ -157,7 +158,7 @@ go run ./examples/showcase --mode=desktop
 go run ./examples/showcase --google-fonts
 ```
 
-### Minimal Web App Example
+### Minimal Web App (`v4`)
 ```go
 package main
 
@@ -165,37 +166,47 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/narayane88/GoUILib/components/buttons"
-	"github.com/narayane88/GoUILib/components/composite"
-	"github.com/narayane88/GoUILib/components/layout"
-	"github.com/narayane88/GoUILib/core"
-	"github.com/narayane88/GoUILib/i18n"
-	"github.com/narayane88/GoUILib/icons"
-	"github.com/narayane88/GoUILib/render/web"
-	"github.com/narayane88/GoUILib/theme"
+	"github.com/narayane88/GoUILib/v4/components/buttons"
+	"github.com/narayane88/GoUILib/v4/components/charts"
+	"github.com/narayane88/GoUILib/v4/components/composite"
+	"github.com/narayane88/GoUILib/v4/components/layout"
+	"github.com/narayane88/GoUILib/v4/components/navigation"
+	"github.com/narayane88/GoUILib/v4/core"
+	"github.com/narayane88/GoUILib/v4/i18n"
+	"github.com/narayane88/GoUILib/v4/icons"
+	"github.com/narayane88/GoUILib/v4/render/web"
+	"github.com/narayane88/GoUILib/v4/theme"
 )
 
 func main() {
-	// Automatically pick a fitting material theme
-	recommended := theme.DefaultManager.Deal("fintech ledger developer", 1)
-	theme.DefaultManager.SetDefault(recommended[0].Theme.ID)
+	picked := theme.DefaultManager.Deal("fintech ledger developer", 1)
+	theme.DefaultManager.SetDefault(picked[0].Theme.ID)
 
 	r := web.New()
 	http.HandleFunc("/", r.Handler(
 		func(ctx *core.RenderContext) string { return "My App" },
 		func(ctx *core.RenderContext) core.Node {
-			return layout.Container("lg",
-				layout.MetricStrip([]layout.StripMetric{
-					{Value: i18n.FormatINR(1245680, ctx.DevanagariDigits), Label: "Revenue"},
-					{Value: "383", Label: "Vector Icons"},
-				}),
-				layout.HStack(layout.StackProps{Wrap: true, Gap: "0.75rem"},
-					composite.LanguageSelector(i18n.DefaultCatalog, "pills"),
-					composite.ThemeSelectDropdown(theme.DefaultManager, ctx.Theme()),
-					buttons.Primary(ctx.T("action.save", "Save"), buttons.WithIcon(icons.Save)),
-					buttons.Outline("WhatsApp", buttons.WithIcon(icons.WhatsApp)),
+			return layout.AppShell(layout.AppShellProps{
+				Navbar: navigation.Navbar(
+					core.Text("MyApp"),
+					[]navigation.NavLink{{Label: "Dashboard", Href: "/", Active: true}},
+					core.Fragment(
+						composite.LanguageIconMenu(i18n.DefaultCatalog, composite.IconMenuOptions{IncludeDigits: true}),
+						composite.ThemeIconMenu(theme.DefaultManager, ctx.Theme()),
+					),
 				),
-			)
+				Main: layout.VStack(layout.StackProps{Gap: "1rem"},
+					layout.MetricStrip([]layout.StripMetric{
+						{Value: i18n.FormatINR(1245680, ctx.DevanagariDigits), Label: "Revenue"},
+						{Value: "383", Label: "Vector Icons"},
+					}),
+					charts.BarChart(charts.BarChartProps{
+						Title: "Monthly Revenue", ShowValues: true,
+						Data:  []charts.BarDatum{{Label: "Oct", Value: 74}, {Label: "Nov", Value: 69}, {Label: "Dec", Value: 92, Tone: core.ToneSuccess}},
+					}),
+					buttons.Primary(ctx.T("action.save", "Save"), buttons.WithIcon(icons.Save)),
+				),
+			})
 		},
 	))
 	log.Fatal(http.ListenAndServe(":8080", nil))
@@ -204,11 +215,8 @@ func main() {
 
 ### Verification & Tooling
 ```bash
-# Vet, test, and build all packages
-go vet ./... && go test -v ./... && go build ./...
-
-# Run automated WCAG contrast, i18n parity & HTML quality audit
-go run ./cmd/gouilint
+# Vet, test (run with -race in CI / CGO-enabled envs), build & audit
+go vet ./... && go test -v ./... && go build ./... && go run ./cmd/gouilint
 
 # Regenerate docs/*.svg directly from live themes & icons
 go run ./cmd/gouidoc
@@ -216,27 +224,27 @@ go run ./cmd/gouidoc
 
 ---
 
-## AI Agent Support
-- **[AGENTS.md](AGENTS.md)** — repository rules for Claude Code, Codex, Cursor, OpenCode, and Antigravity.
-- **[skills/gouilib/SKILL.md](skills/gouilib/SKILL.md)** — drop-in agent skill for generating high-craft GoUILib UIs.
-- **[AI_USAGE.md](AI_USAGE.md)** — complete package map, copy-paste patterns, and interactive `data-ui-*` reference.
-- **[CHANGELOG.md](CHANGELOG.md)** — full release history (`v1.0.0` → `v4.0.0`).
-- **[MIGRATION.md](MIGRATION.md)** — `v3` → `v4` upgrade guide.
-- **[LICENSE](LICENSE)** — MIT License.
-
----
-
-## Browser Support Matrix
+## Browser Support & Versioning
 
 | Browser / Platform | Minimum Version | Notes |
 | :--- | :--- | :--- |
-| Chrome / Edge (Chromium) | 111+ | Full support (`dvh`, `visualViewport`, `color-mix()`, `forced-colors`) |
+| Chrome / Edge (Chromium) | 111+ | Full support (`@layer`, `@container`, `dvh`, `color-mix()`, `forced-colors`; `oklch()` relative colors & `startViewTransition` progressively enhanced) |
 | Firefox | 113+ | Full support incl. Devanagari OpenType glyph shaping |
-| Safari / iOS Safari | 16.4+ | Full support incl. safe-area insets & `interactive-widget` fallback |
+| Safari / iOS Safari | 16.4+ | Full support incl. safe-area insets & touch keyboard scroll fallback |
 | Android WebView / Chrome | 111+ | Full touchscreen & virtual keyboard auto-scroll support |
 | Desktop (`render/desktop`) | Edge / Chrome `--app` | Zero CGo standalone window launcher |
 
-## SemVer & Deprecation Policy
-- **Patch (`v3.0.x`)**: Bug fixes, accessibility improvements, audit refinements, and repo hygiene — zero breaking changes.
-- **Minor (`v3.x.0`)**: Additive components, options, themes, icons, and runtime helpers — backwards compatible.
-- **Major (`vx.0.0`)**: Batched API cleanup and modern CSS architecture changes, always shipped with a `MIGRATION.md` guide and at least one minor release deprecation notice where practical.
+### SemVer & Deprecation Policy
+- **Patch (`v4.0.x`)**: Bug fixes, accessibility improvements, audit refinements & hygiene — zero breaking changes.
+- **Minor (`v4.x.0`)**: Additive components, options, themes, icons & runtime helpers — backwards compatible.
+- **Major (`vx.0.0`)**: Batched API cleanup and CSS architecture upgrades, always accompanied by a `MIGRATION.md` guide.
+
+---
+
+## Documentation
+- **[AGENTS.md](AGENTS.md)** — rules for AI coding assistants (Claude Code, Codex, Cursor, OpenCode, Antigravity).
+- **[skills/gouilib/SKILL.md](skills/gouilib/SKILL.md)** — drop-in agent skill for building GoUILib UIs.
+- **[AI_USAGE.md](AI_USAGE.md)** — package map and copy-paste integration patterns.
+- **[MIGRATION.md](MIGRATION.md)** — `v3` → `v4` upgrade guide.
+- **[CHANGELOG.md](CHANGELOG.md)** — full release history (`v1.0.0` → `v4.0.0`).
+- **[LICENSE](LICENSE)** — MIT License.

@@ -1,6 +1,6 @@
-# GoUILib v3.0.0 — AI Assistant Usage Guide
+# GoUILib v4.0.0 — AI Assistant Usage Guide
 
-Use this guide as context when asking any AI coding assistant to build Web or Desktop UIs with **GoUILib v3.0.0** (featuring 58 material themes, 383 SVG icons, pure-SVG charts, smart DataGrid, power forms, GST Invoice, Chat, Kanban, partial swap + SSE, RTL logical CSS, Indic hooks, theme exporters, and automated quality audit gates).
+Use this guide as context when asking any AI coding assistant to build Web or Desktop UIs with **GoUILib v4.0.0** (featuring 58 material themes, 383 SVG icons, pure-SVG charts, smart DataGrid, power forms, GST Invoice, Chat, Kanban, partial swap + shared SSE `web.Hub`, modular `@layer` + `@container` + `oklch()` CSS, RTL logical CSS, Indic hooks, theme exporters, and automated quality audit gates).
 
 ---
 

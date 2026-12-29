@@ -1,4 +1,4 @@
-# AGENTS.md — GoUILib v2.0.0
+# AGENTS.md — GoUILib v4.0.0
 
 Instructions for AI coding assistants (Claude Code, Codex, Cursor, OpenCode, Antigravity) working with or modifying **GoUILib**.
 
