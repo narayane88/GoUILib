@@ -4,7 +4,7 @@ Instructions for AI coding assistants (Claude Code, Codex, Cursor, OpenCode, Ant
 
 ## Architecture
 - Pure Go `1.26`, **zero external dependencies**.
-- Module path: `github.com/narayane88/GoUILib` (exact case).
+- Module path: `github.com/narayane88/GoUILib/v3` (exact case).
 - Dual backends: `render/web` (`net/http` SSR with design decision stamp) and `render/desktop` (Edge/Chrome `--app` mode + `/__goui/action` IPC).
 - **58 material themes** (`theme/`): **50 crafted material themes** + **8 classic presets** (`light`, `dark`, `high-contrast`, `nord`, `dracula`, `ocean`, `forest`, `solarized`).
 - **3 built-in languages** (`i18n/`): English (`en`), Hindi (`hi`, हिन्दी), Marathi (`mr`, मराठी) with Devanagari shaping and `०-९` digit toggle.

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/narayane88/GoUILib/core"
-	"github.com/narayane88/GoUILib/icons"
+	"github.com/narayane88/GoUILib/v3/core"
+	"github.com/narayane88/GoUILib/v3/icons"
 )
 
 // Heading renders h1..h6 with themed typography and Devanagari-safe line height.

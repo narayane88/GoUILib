@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/narayane88/GoUILib/core"
-	"github.com/narayane88/GoUILib/icons"
+	"github.com/narayane88/GoUILib/v3/core"
+	"github.com/narayane88/GoUILib/v3/icons"
 )
 
 // GridColumn describes a DataGrid column.
@@ -39,6 +39,7 @@ type DataGridProps struct {
 	StackOnMobile  bool     // converts rows into labeled cards on < 640px
 	Striped        bool
 	StickyHeader   bool
+	RemoteURL      string // optional server-side endpoint for remote search/sort/filter/pagination via data-ui-swap
 }
 
 // DataGrid renders an interactive, accessible enterprise table with instant search,
@@ -66,17 +67,23 @@ func DataGrid(p DataGridProps) core.Node {
 			toolbarKids = append(toolbarKids, core.H("span", core.Attrs{"class": "ui-dg-title"}, core.Text(p.Title)))
 		}
 		if p.Searchable {
+			sAttrs := core.Attrs{
+				"type":              "search",
+				"class":             "ui-input",
+				"placeholder":       searchPH,
+				"aria-label":        searchPH,
+				"data-ui-dg-search": id,
+				"inputmode":         "search",
+				"enterkeyhint":      "search",
+			}
+			if p.RemoteURL != "" {
+				sAttrs["data-ui-swap"] = core.SafeURL(p.RemoteURL)
+				sAttrs["data-ui-target"] = "#" + id
+				sAttrs["data-ui-debounce"] = "300"
+			}
 			toolbarKids = append(toolbarKids, core.H("div", core.Attrs{"class": "ui-input-wrap ui-input-sm ui-dg-search"},
 				core.H("span", core.Attrs{"class": "ui-input-icon-left", "aria-hidden": "true"}, icons.Render(icons.SearchIcon, icons.Options{Size: core.SizeXS})),
-				core.H("input", core.Attrs{
-					"type":               "search",
-					"class":              "ui-input",
-					"placeholder":        searchPH,
-					"aria-label":         searchPH,
-					"data-ui-dg-search":  id,
-					"inputmode":          "search",
-					"enterkeyhint":       "search",
-				}),
+				core.H("input", sAttrs),
 			))
 		}
 		if p.ExportCSV {
@@ -234,7 +241,11 @@ func DataGrid(p DataGridProps) core.Node {
 			),
 		)
 
-		return core.H("div", core.Attrs{"id": id, "class": "ui-datagrid", "data-ui-datagrid": id},
+		rootAttrs := core.Attrs{"id": id, "class": "ui-datagrid", "data-ui-datagrid": id}
+		if p.RemoteURL != "" {
+			rootAttrs["data-ui-dg-remote"] = core.SafeURL(p.RemoteURL)
+		}
+		return core.H("div", rootAttrs,
 			core.If(len(toolbarKids) > 0, core.H("div", core.Attrs{"class": "ui-dg-toolbar"}, toolbarKids...)),
 			filterBar,
 			bulkBar,

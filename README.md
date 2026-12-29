@@ -34,12 +34,14 @@
 Requires **Go `1.26+`**. Zero external dependencies — no vendoring or `replace` directive needed.
 
 ```bash
-go get github.com/narayane88/GoUILib@v3.0.0
+go get github.com/narayane88/GoUILib/v3@v3.1.0
 ```
 
 | Version | Tag | Install Command | Highlights |
 | :--- | :--- | :--- | :--- |
-| **Latest** | [`v3.0.0`](https://github.com/narayane88/GoUILib/releases/tag/v3.0.0) | `go get github.com/narayane88/GoUILib@v3.0.0` | **Reactivity (`data-ui-swap` + SSE `web.Stream`)**, **`forms.Validate`**, **GST `InvoiceCard` + UPI QR**, **`ChatThread`**, **`KanbanBoard`**, **`RelativeTime` & `CountdownTimer`**, **`SpotlightTour`**, **RTL logical CSS**, **Indic hooks (`gu`/`bn`/`ta`/`te`/`kn`)**, **theme exporters & hashed static bundler**, **CI workflow** |
+| **Latest** | [`v3.1.0`](https://github.com/narayane88/GoUILib/releases/tag/v3.1.0) | `go get github.com/narayane88/GoUILib/v3@v3.1.0` | **Go `/v3` module path**, **external cached assets + `sha384` SRI**, **`OnlyThemes`**, **`CSRFTokenFn`**, **shared `web.Hub` SSE**, **`data-ui-form-swap` / swap modes / debounce / SSE visibility reconnect / `startViewTransition`**, **actionable toasts**, **theme curation**, **server-side `DataGrid`** |
+| Patch | [`v3.0.1`](https://github.com/narayane88/GoUILib/releases/tag/v3.0.1) | `go get github.com/narayane88/GoUILib@v3.0.1` | MIT `LICENSE`, fixed `audit` `R01` + added `R09`, `buttons.WithType`, `RenderContext.Density`, Indic glyphs, desktop `Navbar` nowrap |
+| Major | [`v3.0.0`](https://github.com/narayane88/GoUILib/releases/tag/v3.0.0) | `go get github.com/narayane88/GoUILib@v3.0.0` | **Reactivity (`data-ui-swap` + SSE `web.Stream`)**, **`forms.Validate`**, **GST `InvoiceCard` + UPI QR**, **`ChatThread`**, **`KanbanBoard`**, **`RelativeTime` & `CountdownTimer`**, **`SpotlightTour`**, **RTL logical CSS**, **Indic hooks (`gu`/`bn`/`ta`/`te`/`kn`)**, **theme exporters & hashed static bundler**, **CI workflow** |
 | Feature | [`v2.4.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.4.0) | `go get github.com/narayane88/GoUILib@v2.4.0` | **Pure-SVG Charts** (`BarChart`, `LineChart`, `DonutChart`, `RadialGauge`, `Heatmap`, `MeterBar`), **Smart `DataGrid`** (search, sort, filter, bulk select, CSV export), **Power Forms** (`Combobox`, `TagInput`, `DateRangePicker`, `PasswordStrengthMeter`, `FormWizard`, `SignaturePad`, `DualRangeSlider`) |
 | Feature | [`v2.3.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.3.0) | `go get github.com/narayane88/GoUILib@v2.3.0` | **383 SVG icons (15 categories)**, **`AppShell`**, **`CommandPalette` (`Ctrl+K`)**, **`SkipLink`**, **`UserMenu`**, **`NotificationCenter`**, **`DensitySwitcher`**, **CSP nonces**, **System (Auto) theme**, **focus trap & roving arrow nav**, **forced-colors & print CSS** |
 | Patch | [`v2.2.1`](https://github.com/narayane88/GoUILib/releases/tag/v2.2.1) | `go get github.com/narayane88/GoUILib@v2.2.1` | Fixed mobile BentoGrid/Ledger wrapping, tablist wrapping (`320px`/`390px`), and bottom-sheet z-index isolation |

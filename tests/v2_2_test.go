@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/narayane88/GoUILib/assets"
+	"github.com/narayane88/GoUILib/v3/assets"
 )
 
 func TestV22InteractionPrinciples(t *testing.T) {

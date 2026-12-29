@@ -3,9 +3,9 @@ package composite
 import (
 	"fmt"
 
-	"github.com/narayane88/GoUILib/components/typography"
-	"github.com/narayane88/GoUILib/core"
-	"github.com/narayane88/GoUILib/icons"
+	"github.com/narayane88/GoUILib/v3/components/typography"
+	"github.com/narayane88/GoUILib/v3/core"
+	"github.com/narayane88/GoUILib/v3/icons"
 )
 
 // UserMenuItem describes a single action or link inside UserMenu.

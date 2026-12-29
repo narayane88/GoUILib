@@ -3,8 +3,8 @@ package overlays
 import (
 	"fmt"
 
-	"github.com/narayane88/GoUILib/core"
-	"github.com/narayane88/GoUILib/icons"
+	"github.com/narayane88/GoUILib/v3/core"
+	"github.com/narayane88/GoUILib/v3/icons"
 )
 
 // Alert renders a contextual banner/callout with semantic icon and optional dismiss button.
@@ -179,6 +179,25 @@ func ToastTrigger(label, message string, tone core.Tone) core.Node {
 		"data-ui-toast":    message,
 		"data-toast-tone":  string(tone),
 	},
+		icons.Render(iconForTone(tone), icons.Options{Size: core.SizeSM}),
+		core.H("span", core.Attrs{"class": "ui-btn-label"}, core.Text(label)),
+	)
+}
+
+// ActionToastTrigger renders a button that triggers a toast notification with an inline action (e.g. Undo).
+func ActionToastTrigger(label, message string, tone core.Tone, actionLabel, actionURL string) core.Node {
+	if tone == "" {
+		tone = core.ToneInfo
+	}
+	attrs := core.Attrs{
+		"type":                    "button",
+		"class":                   core.Classes("ui-btn ui-btn-soft", "ui-tone-"+string(tone), "ui-btn-md"),
+		"data-ui-toast":           message,
+		"data-toast-tone":         string(tone),
+		"data-toast-action-label": actionLabel,
+		"data-toast-action-url":   core.SafeURL(actionURL),
+	}
+	return core.H("button", attrs,
 		icons.Render(iconForTone(tone), icons.Options{Size: core.SizeSM}),
 		core.H("span", core.Attrs{"class": "ui-btn-label"}, core.Text(label)),
 	)

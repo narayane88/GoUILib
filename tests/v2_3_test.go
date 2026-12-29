@@ -6,17 +6,17 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/narayane88/GoUILib/assets"
-	"github.com/narayane88/GoUILib/audit"
-	"github.com/narayane88/GoUILib/components/composite"
-	"github.com/narayane88/GoUILib/components/layout"
-	"github.com/narayane88/GoUILib/components/navigation"
-	"github.com/narayane88/GoUILib/components/overlays"
-	"github.com/narayane88/GoUILib/core"
-	"github.com/narayane88/GoUILib/i18n"
-	"github.com/narayane88/GoUILib/icons"
-	"github.com/narayane88/GoUILib/render/web"
-	"github.com/narayane88/GoUILib/theme"
+	"github.com/narayane88/GoUILib/v3/assets"
+	"github.com/narayane88/GoUILib/v3/audit"
+	"github.com/narayane88/GoUILib/v3/components/composite"
+	"github.com/narayane88/GoUILib/v3/components/layout"
+	"github.com/narayane88/GoUILib/v3/components/navigation"
+	"github.com/narayane88/GoUILib/v3/components/overlays"
+	"github.com/narayane88/GoUILib/v3/core"
+	"github.com/narayane88/GoUILib/v3/i18n"
+	"github.com/narayane88/GoUILib/v3/icons"
+	"github.com/narayane88/GoUILib/v3/render/web"
+	"github.com/narayane88/GoUILib/v3/theme"
 )
 
 func TestV23IconsExpansion(t *testing.T) {

@@ -424,6 +424,48 @@ func (m *Manager) EmitAllCSS() string {
 	return b.String()
 }
 
+// EmitSubsetCSS outputs :root plus [data-theme="<id>"] token blocks only for the curated ids.
+// Falls back to EmitAllCSS when ids is empty or none match registered themes.
+func (m *Manager) EmitSubsetCSS(ids []string) string {
+	if len(ids) == 0 {
+		return m.EmitAllCSS()
+	}
+	seen := make(map[string]struct{}, len(ids))
+	var chosen []*Theme
+	for _, id := range ids {
+		id = strings.TrimSpace(id)
+		if id == "" {
+			continue
+		}
+		if _, dup := seen[id]; dup {
+			continue
+		}
+		if t, ok := m.Get(id); ok {
+			seen[id] = struct{}{}
+			chosen = append(chosen, t)
+		}
+	}
+	if len(chosen) == 0 {
+		return m.EmitAllCSS()
+	}
+	def := m.Default()
+	if _, ok := seen[def.ID]; !ok {
+		def = chosen[0]
+	}
+	var b strings.Builder
+	b.WriteString(":root {\n")
+	b.WriteString(def.EmitVars())
+	b.WriteString("}\n\n")
+	for _, t := range chosen {
+		b.WriteString(`[data-theme="`)
+		b.WriteString(t.ID)
+		b.WriteString("\"] {\n")
+		b.WriteString(t.EmitVars())
+		b.WriteString("}\n\n")
+	}
+	return b.String()
+}
+
 // SortedIDs returns registered theme IDs sorted alphabetically.
 func (m *Manager) SortedIDs() []string {
 	ids := m.IDs()

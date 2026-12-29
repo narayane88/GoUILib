@@ -136,8 +136,6 @@
     }
 
     root.classList.add("ui-theme-transitioning");
-    root.setAttribute("data-theme", effective);
-
     // Dynamically update data-theme-polarity from card/option metadata or fallback set
     let pol = DARK_THEMES.has(effective) ? "dark" : "light";
     const metaCard = document.querySelector('[data-ui-set-theme="' + effective + '"][data-theme-polarity]');
@@ -147,10 +145,13 @@
       const metaOpt = document.querySelector('[data-ui-theme-select] option[value="' + effective + '"][data-theme-polarity]');
       if (metaOpt) pol = metaOpt.getAttribute("data-theme-polarity");
     }
-    root.setAttribute("data-theme-polarity", pol);
-    updateThemeColorMeta();
-
-    setTimeout(function () { root.classList.remove("ui-theme-transitioning"); }, 320);
+    const commitTheme = function () {
+      root.setAttribute("data-theme", effective);
+      root.setAttribute("data-theme-polarity", pol);
+      updateThemeColorMeta();
+    };
+    withViewTransition(commitTheme);
+    setTimeout(function () { root.classList.remove("ui-theme-transitioning"); }, 220);
 
     const activeAttr = root.getAttribute("data-theme-mode") === "auto" ? "auto" : effective;
     document.querySelectorAll("[data-ui-theme-select]").forEach(function (sel) {
@@ -202,7 +203,7 @@
     }
   }
 
-  function showToast(message, tone) {
+  function showToast(message, tone, actionLabel, actionURL) {
     let region = document.getElementById("ui-toast-region");
     if (!region) {
       region = document.createElement("div");
@@ -214,13 +215,22 @@
     const toast = document.createElement("div");
     toast.className = "ui-toast ui-tone-" + (tone || "info");
     toast.setAttribute("role", "status");
-    toast.textContent = message;
+    const msgSpan = document.createElement("span");
+    msgSpan.textContent = message;
+    toast.appendChild(msgSpan);
+    if (actionLabel && actionURL) {
+      const act = document.createElement("a");
+      act.className = "ui-toast-action";
+      act.href = actionURL;
+      act.textContent = actionLabel;
+      toast.appendChild(act);
+    }
     region.appendChild(toast);
     setTimeout(function () {
       toast.style.opacity = "0";
       toast.style.transition = "opacity 0.25s ease";
       setTimeout(function () { toast.remove(); }, 260);
-    }, 3200);
+    }, actionLabel ? 5200 : 3200);
   }
 
   function setLang(code) {
@@ -605,7 +615,12 @@
     }
     const toastBtn = e.target.closest("[data-ui-toast]");
     if (toastBtn) {
-      showToast(toastBtn.getAttribute("data-ui-toast"), toastBtn.getAttribute("data-toast-tone"));
+      showToast(
+        toastBtn.getAttribute("data-ui-toast"),
+        toastBtn.getAttribute("data-toast-tone"),
+        toastBtn.getAttribute("data-toast-action-label"),
+        toastBtn.getAttribute("data-toast-action-url")
+      );
       return;
     }
     const dismissBtn = e.target.closest("[data-ui-dismiss='parent']");
@@ -1452,28 +1467,150 @@
   });
 
   // ==========================================================================
-  // GoUILib v3.0.0 — Declarative Partial Swap, CountdownTimer, SpotlightTour
-  // & First-Invalid Form Focus
+  // GoUILib v3.0.0 / v3.1.0 — Declarative Partial Swap, Form Swap, Swap Modes,
+  // Debounced Swaps, SSE Visibility Reconnect, View Transitions & Auto-Scroll
   // ==========================================================================
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function withViewTransition(fn) {
+    if (typeof document.startViewTransition === "function" && !prefersReducedMotion()) {
+      document.startViewTransition(fn);
+    } else {
+      fn();
+    }
+  }
+
+  function getCSRFToken() {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? meta.getAttribute("content") || "" : "";
+  }
+
+  function applySwapHTML(target, html, mode) {
+    const run = function () {
+      const m = (mode || "innerHTML").toLowerCase();
+      if (m === "outerhtml") {
+        target.outerHTML = html;
+      } else if (m === "beforeend") {
+        target.insertAdjacentHTML("beforeend", html);
+      } else if (m === "afterbegin") {
+        target.insertAdjacentHTML("afterbegin", html);
+      } else if (m === "delete") {
+        target.remove();
+      } else {
+        target.innerHTML = html;
+      }
+      const chatBody = target.matches && target.matches(".ui-chat-body") ? target : target.querySelector && target.querySelector(".ui-chat-body");
+      if (chatBody) chatBody.scrollTop = chatBody.scrollHeight;
+      const firstInv = document.querySelector('[aria-invalid="true"]');
+      if (firstInv && typeof firstInv.focus === "function") {
+        try { firstInv.focus({ preventScroll: false }); } catch (_) {}
+      }
+    };
+    withViewTransition(run);
+    announce("Updated");
+  }
+
+  function performSwap(el, url, targetSel, mode, fetchOpts) {
+    const target = targetSel ? document.querySelector(targetSel) : null;
+    if (!url || !target || !window.fetch) return;
+    el.classList.add("is-swapping");
+    target.setAttribute("aria-busy", "true");
+    const headers = Object.assign({ "X-GoUILib-Partial": "true" }, (fetchOpts && fetchOpts.headers) || {});
+    const csrf = getCSRFToken();
+    if (csrf && !headers["X-CSRF-Token"]) headers["X-CSRF-Token"] = csrf;
+    fetch(url, Object.assign({}, fetchOpts || {}, { headers: headers }))
+      .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.text(); })
+      .then(function (html) {
+        applySwapHTML(target, html, mode);
+        if (el.getAttribute("data-ui-reset") === "true" && typeof el.reset === "function") el.reset();
+        pulseSelect(target);
+      })
+      .catch(function (err) { showToast("Swap failed: " + err.message, "danger"); })
+      .finally(function () {
+        el.classList.remove("is-swapping");
+        if (document.body.contains(target)) target.removeAttribute("aria-busy");
+      });
+  }
+
+  document.addEventListener("submit", function (e) {
+    const form = e.target.closest("form[data-ui-form-swap]");
+    if (!form || form.classList.contains("is-swapping")) return;
+    e.preventDefault();
+    const method = (form.getAttribute("method") || "POST").toUpperCase();
+    const action = form.getAttribute("action") || form.getAttribute("data-ui-form-swap") || window.location.href;
+    const targetSel = form.getAttribute("data-ui-target");
+    const mode = form.getAttribute("data-ui-swap-mode") || "innerHTML";
+    if (method === "GET") {
+      const qs = new URLSearchParams(new FormData(form)).toString();
+      const sep = action.includes("?") ? "&" : "?";
+      performSwap(form, qs ? action + sep + qs : action, targetSel, mode, { method: "GET" });
+    } else {
+      performSwap(form, action, targetSel, mode, { method: method, body: new FormData(form) });
+    }
+  });
+
+  const debounceTimers = new WeakMap();
+  document.addEventListener("input", function (e) {
+    const inp = e.target.closest("[data-ui-debounce][data-ui-swap]");
+    if (!inp) return;
+    const ms = Math.max(0, parseInt(inp.getAttribute("data-ui-debounce") || "300", 10));
+    clearTimeout(debounceTimers.get(inp));
+    debounceTimers.set(inp, setTimeout(function () {
+      const base = inp.getAttribute("data-ui-swap");
+      const name = inp.getAttribute("name") || "q";
+      const sep = base.includes("?") ? "&" : "?";
+      const url = base + sep + encodeURIComponent(name) + "=" + encodeURIComponent(inp.value || "");
+      performSwap(inp, url, inp.getAttribute("data-ui-target"), inp.getAttribute("data-ui-swap-mode") || "innerHTML", { method: "GET" });
+    }, ms));
+  });
+
+  // Declarative SSE binding (data-ui-sse-url + data-sse-event) with visibility pause & backoff
+  document.querySelectorAll("[data-ui-sse-url]").forEach(function (el) {
+    if (typeof window.EventSource !== "function") return;
+    const url = el.getAttribute("data-ui-sse-url");
+    const evName = el.getAttribute("data-sse-event") || "message";
+    const mode = el.getAttribute("data-ui-swap-mode") || "innerHTML";
+    let es = null;
+    let delay = 1000;
+    let retryTimer = null;
+    function disconnect() {
+      clearTimeout(retryTimer);
+      if (es) { es.close(); es = null; }
+    }
+    function connect() {
+      if (document.hidden || es) return;
+      es = new EventSource(url);
+      es.addEventListener(evName, function (ev) {
+        delay = 1000;
+        applySwapHTML(el, ev.data, mode);
+      });
+      es.onerror = function () {
+        disconnect();
+        if (!document.hidden) {
+          retryTimer = setTimeout(connect, delay);
+          delay = Math.min(delay * 2, 30000);
+        }
+      };
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) disconnect();
+      else connect();
+    });
+    connect();
+  });
+
   document.addEventListener("click", function (e) {
     // Declarative Partial Swap (data-ui-swap="<url>" data-ui-target="#id")
     const swapEl = e.target.closest("[data-ui-swap]");
-    if (swapEl && !swapEl.classList.contains("is-swapping")) {
+    if (swapEl && !swapEl.matches("input, textarea, select") && !swapEl.classList.contains("is-swapping")) {
       const url = swapEl.getAttribute("data-ui-swap");
       const targetSel = swapEl.getAttribute("data-ui-target");
-      const target = targetSel ? document.querySelector(targetSel) : null;
-      if (url && target && window.fetch) {
+      const mode = swapEl.getAttribute("data-ui-swap-mode") || "innerHTML";
+      if (url && targetSel) {
         e.preventDefault();
-        swapEl.classList.add("is-swapping");
-        fetch(url, { headers: { "X-GoUILib-Partial": "true" } })
-          .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.text(); })
-          .then(function (html) {
-            target.innerHTML = html;
-            announce("Updated");
-            pulseSelect(target);
-          })
-          .catch(function (err) { showToast("Swap failed: " + err.message, "danger"); })
-          .finally(function () { swapEl.classList.remove("is-swapping"); });
+        performSwap(swapEl, url, targetSel, mode, { method: "GET" });
       }
       return;
     }

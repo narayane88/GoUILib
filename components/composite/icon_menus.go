@@ -4,18 +4,20 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/narayane88/GoUILib/core"
-	"github.com/narayane88/GoUILib/i18n"
-	"github.com/narayane88/GoUILib/icons"
-	"github.com/narayane88/GoUILib/theme"
+	"github.com/narayane88/GoUILib/v3/core"
+	"github.com/narayane88/GoUILib/v3/i18n"
+	"github.com/narayane88/GoUILib/v3/icons"
+	"github.com/narayane88/GoUILib/v3/theme"
 )
 
 // IconMenuOptions customizes the compact icon-based Language and Theme list menus.
 type IconMenuOptions struct {
 	ID            string
-	IconOnly      bool // hides short text badge beside trigger icon (extra compact on phones)
-	IncludeDigits bool // LanguageIconMenu only: shows Devanagari digits (०-९) toggle row inside the menu
-	Align         string // "right" (default) or "left"
+	IconOnly      bool          // hides short text badge beside trigger icon (extra compact on phones)
+	IncludeDigits bool          // LanguageIconMenu only: shows Devanagari digits (०-९) toggle row inside the menu
+	Align         string        // "right" (default) or "left"
+	AllowedThemes []string      // ThemeIconMenu only: restrict visible themes to curated IDs
+	OnlyGenres    []theme.Genre // ThemeIconMenu only: restrict visible themes to specific genres
 }
 
 func scriptGlyph(code string) string {
@@ -242,7 +244,27 @@ func ThemeIconMenu(mgr *theme.Manager, activeID string, opts ...IconMenuOptions)
 		))
 		rows = append(rows, core.H("div", core.Attrs{"class": "ui-menu-divider", "role": "separator"}))
 
+		allowedSet := make(map[string]struct{}, len(o.AllowedThemes))
+		for _, id := range o.AllowedThemes {
+			allowedSet[id] = struct{}{}
+		}
+		genreSet := make(map[theme.Genre]struct{}, len(o.OnlyGenres))
+		for _, g := range o.OnlyGenres {
+			genreSet[g] = struct{}{}
+		}
+		shownCount := 0
 		for _, t := range mgr.List() {
+			if len(allowedSet) > 0 {
+				if _, ok := allowedSet[t.ID]; !ok {
+					continue
+				}
+			}
+			if len(genreSet) > 0 {
+				if _, ok := genreSet[t.Genre]; !ok {
+					continue
+				}
+			}
+			shownCount++
 			isAct := t.ID == activeID
 			rowCls := "ui-menu-item ui-imenu-row ui-tmenu-row"
 			if isAct {
@@ -290,7 +312,7 @@ func ThemeIconMenu(mgr *theme.Manager, activeID string, opts ...IconMenuOptions)
 		},
 			core.H("div", core.Attrs{"class": "ui-imenu-header"},
 				core.H("span", nil, core.Text(ctx.T("theme.choose", "Choose Theme"))),
-				core.H("span", core.Attrs{"class": "ui-caption"}, core.Text(ctx.Digits(fmt.Sprintf("%d", len(mgr.List()))))),
+				core.H("span", core.Attrs{"class": "ui-caption"}, core.Text(ctx.Digits(fmt.Sprintf("%d", shownCount)))),
 			),
 			searchBox,
 			core.H("div", core.Attrs{"class": "ui-imenu-list ui-tmenu-list"}, rows...),

@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/narayane88/GoUILib/icons"
-	"github.com/narayane88/GoUILib/theme"
+	"github.com/narayane88/GoUILib/v3/icons"
+	"github.com/narayane88/GoUILib/v3/theme"
 )
 
 func main() {

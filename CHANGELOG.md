@@ -2,6 +2,17 @@
 
 All notable changes to GoUILib are documented in this file.
 
+## [v3.1.0] - 2026-12-29
+
+### Added — Go Module `/v3`, External Assets + SRI, Shared SSE Hub & Declarative JS Upgrades
+- **Proper Go Major Module Path (`go.mod`)**: Updated module path to `github.com/narayane88/GoUILib/v3` so `go get github.com/narayane88/GoUILib/v3@v3.1.0` works cleanly via `proxy.golang.org`.
+- **Production `web.Options` (`render/web/web.go`)**: Added `StaticCSSURL`, `StaticJSURL`, `StaticCSSSRI`, `StaticJSSRI`, `OnlyThemes` (`theme.EmitSubsetCSS`), `FontCSS`, `CSRFTokenFn` (`<meta name="csrf-token">`), and `OnError` logging hook.
+- **SRI Hashes in Static Bundler (`assets/bundle.go`)**: `WriteStaticDir` now outputs `cssSri` and `jsSri` (`sha384-...`) inside `manifest.json`.
+- **Built-In Shared SSE Hub (`render/web/stream.go`)**: `web.NewHub`, `Broadcast`, `BroadcastNode`, `Handler`, `Close`, non-blocking fan-out, and automatic `WriteTimeout` clearing via `http.NewResponseController`.
+- **Declarative JS Upgrades (`assets/gouilib.js`)**: `data-ui-form-swap` (with `X-CSRF-Token` & `data-ui-reset`), `data-ui-swap-mode` (`innerHTML`/`outerHTML`/`beforeend`/`afterbegin`/`delete`), `data-ui-debounce`, `data-ui-sse-url` (pause when tab hidden + exponential backoff), `.ui-chat-body` auto-scroll, `aria-busy="true"`, and progressive `document.startViewTransition()`.
+- **Actionable Toasts, Theme Curation & Server-Side DataGrid**: `overlays.ActionToastTrigger`, `AllowedThemes`/`OnlyGenres` on `ThemeIconMenu` and `ThemeSwatchGrid`, and `DataGridProps.RemoteURL`.
+- **Runnable Go Doc Examples & Asset Size Budgets**: Added `tests/examples_test.go` and byte-size budget checks in `tests/v3_1_test.go`.
+
 ## [v3.0.1] - 2026-12-29
 
 ### Added & Fixed — Bug Fixes, Ergonomics & Repo Hygiene

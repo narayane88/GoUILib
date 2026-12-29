@@ -10,14 +10,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/narayane88/GoUILib/assets"
-	"github.com/narayane88/GoUILib/audit"
-	"github.com/narayane88/GoUILib/components/composite"
-	"github.com/narayane88/GoUILib/components/forms"
-	"github.com/narayane88/GoUILib/core"
-	"github.com/narayane88/GoUILib/i18n"
-	"github.com/narayane88/GoUILib/render/web"
-	"github.com/narayane88/GoUILib/theme"
+	"github.com/narayane88/GoUILib/v3/assets"
+	"github.com/narayane88/GoUILib/v3/audit"
+	"github.com/narayane88/GoUILib/v3/components/composite"
+	"github.com/narayane88/GoUILib/v3/components/forms"
+	"github.com/narayane88/GoUILib/v3/core"
+	"github.com/narayane88/GoUILib/v3/i18n"
+	"github.com/narayane88/GoUILib/v3/render/web"
+	"github.com/narayane88/GoUILib/v3/theme"
 )
 
 func TestV30PlatformReactivityAndWidgets(t *testing.T) {
@@ -89,7 +89,7 @@ func TestV30PlatformReactivityAndWidgets(t *testing.T) {
 	if err != nil {
 		t.Fatalf("RenderPage error: %v", err)
 	}
-	for _, tok := range []string{"ui-invoice", "CGST", "SGST", "acme@upi", "ui-chat-typing", "ui-kanban", "ui-reltime", "data-ui-countdown", "data-ui-tour", "/* GoUILib · v3.0.0"} {
+	for _, tok := range []string{"ui-invoice", "CGST", "SGST", "acme@upi", "ui-chat-typing", "ui-kanban", "ui-reltime", "data-ui-countdown", "data-ui-tour", "/* GoUILib · v"} {
 		if !strings.Contains(doc, tok) {
 			t.Errorf("rendered HTML missing %q", tok)
 		}

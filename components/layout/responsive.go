@@ -3,7 +3,7 @@ package layout
 import (
 	"fmt"
 
-	"github.com/narayane88/GoUILib/core"
+	"github.com/narayane88/GoUILib/v3/core"
 )
 
 // BreakpointCols specifies column counts per device width tier.

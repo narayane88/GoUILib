@@ -2744,7 +2744,15 @@ th[aria-sort="descending"] .ui-dg-sort-icon { transform: rotate(180deg); }
 }
 
 /* Declarative Partial Swap loading indicator */
-[data-ui-swap].is-swapping { opacity: 0.62; pointer-events: none; transition: opacity 0.14s ease; }
+[data-ui-swap].is-swapping,
+[data-ui-form-swap].is-swapping { opacity: 0.62; pointer-events: none; transition: opacity 0.14s ease; }
+.ui-toast-action {
+  margin-inline-start: 0.65rem;
+  font-weight: 700;
+  text-decoration: underline;
+  color: inherit;
+  white-space: nowrap;
+}
 
 /* RTL Logical Alignment Support (Arabic / Urdu ready) */
 [dir="rtl"] .ui-navbar-actions { margin-inline-start: auto; margin-inline-end: 0; }

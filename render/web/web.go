@@ -6,21 +6,29 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/narayane88/GoUILib/assets"
-	"github.com/narayane88/GoUILib/core"
-	"github.com/narayane88/GoUILib/i18n"
-	"github.com/narayane88/GoUILib/theme"
+	"github.com/narayane88/GoUILib/v3/assets"
+	"github.com/narayane88/GoUILib/v3/core"
+	"github.com/narayane88/GoUILib/v3/i18n"
+	"github.com/narayane88/GoUILib/v3/theme"
 )
 
 // Options configures the GoUILib Web renderer.
 type Options struct {
-	Themes      *theme.Manager
-	Catalog     *i18n.Catalog
-	GoogleFonts bool   // opt-in CDN link for Noto Sans Devanagari + Inter
-	CustomCSS   string // optional extra CSS appended after BaseCSS (e.g. @font-face rules)
-	CustomJS    string // optional extra JS appended after BaseJS
-	FaviconSVG  string // optional inline SVG favicon markup
-	CSPNonce    string // optional default CSP nonce applied to inline <style> and <script> tags
+	Themes       *theme.Manager
+	Catalog      *i18n.Catalog
+	GoogleFonts  bool                            // opt-in CDN link for Noto Sans Devanagari + Inter
+	FontCSS      string                          // self-hosted @font-face CSS (offline Inter + Noto Sans Devanagari)
+	CustomCSS    string                          // optional extra CSS appended after BaseCSS
+	CustomJS     string                          // optional extra JS appended after BaseJS
+	FaviconSVG   string                          // optional inline SVG favicon markup
+	CSPNonce     string                          // optional default CSP nonce applied to inline <style> and <script> tags
+	StaticCSSURL string                          // external immutable CSS URL (pairs with assets.WriteStaticDir)
+	StaticJSURL  string                          // external immutable JS URL (pairs with assets.WriteStaticDir)
+	StaticCSSSRI string                          // optional integrity="sha384-..." for StaticCSSURL
+	StaticJSSRI  string                          // optional integrity="sha384-..." for StaticJSURL
+	OnlyThemes   []string                        // emit CSS only for curated theme IDs in production
+	CSRFTokenFn  func(req *http.Request) string  // optional CSRF token injected via <meta name="csrf-token">
+	OnError      func(req *http.Request, err error) // optional structured error/logging hook (e.g. log/slog)
 }
 
 // Renderer implements core.Renderer for Web HTTP/SSR apps.
@@ -108,10 +116,10 @@ func (r *Renderer) RenderPage(ctx *core.RenderContext, title string, body core.N
 	if ctx != nil && isValidDensity(ctx.Density) {
 		density = ctx.Density
 	}
-	return r.renderPageWithDensity(ctx, title, body, density)
+	return r.renderPageInternal(ctx, title, body, density, "")
 }
 
-func (r *Renderer) renderPageWithDensity(ctx *core.RenderContext, title string, body core.Node, density string) (string, error) {
+func (r *Renderer) renderPageInternal(ctx *core.RenderContext, title string, body core.Node, density, csrfToken string) (string, error) {
 	if ctx == nil {
 		ctx = core.NewRenderContext()
 		r.opts.Catalog.ConfigureContext(ctx, "en", false)
@@ -164,6 +172,9 @@ func (r *Renderer) renderPageWithDensity(ctx *core.RenderContext, title string, 
 	b.WriteString(`<meta charset="utf-8">` + "\n")
 	b.WriteString(`<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">` + "\n")
 	fmt.Fprintf(&b, `<meta name="theme-color" content="%s">`+"\n", html.EscapeString(themeColor))
+	if csrfToken != "" {
+		fmt.Fprintf(&b, `<meta name="csrf-token" content="%s">`+"\n", html.EscapeString(csrfToken))
+	}
 	fmt.Fprintf(&b, "<title>%s</title>\n", html.EscapeString(title))
 	if r.opts.FaviconSVG != "" {
 		fmt.Fprintf(&b, `<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%s">`+"\n",
@@ -174,28 +185,66 @@ func (r *Renderer) renderPageWithDensity(ctx *core.RenderContext, title string, 
 	if ctx.DevanagariDigits {
 		digitsMode = "devanagari"
 	}
-	fmt.Fprintf(&b, "<style%s>\n", nonceAttr)
-	fmt.Fprintf(&b, "/* GoUILib · v3.0.0 · theme=%s · genre=%s · posture=%s · surface=%s · lang=%s · digits=%s */\n",
-		activeTheme.ID, activeTheme.Genre, activeTheme.Posture, activeTheme.Surface, lang, digitsMode)
-	b.WriteString(r.opts.Themes.EmitAllCSS())
-	b.WriteString("\n")
-	b.WriteString(assets.BaseCSS)
-	if r.opts.CustomCSS != "" {
+	themeCSS := r.opts.Themes.EmitSubsetCSS(r.opts.OnlyThemes)
+	if r.opts.StaticCSSURL != "" {
+		sri := ""
+		if r.opts.StaticCSSSRI != "" {
+			sri = fmt.Sprintf(` integrity="%s" crossorigin="anonymous"`, html.EscapeString(r.opts.StaticCSSSRI))
+		}
+		fmt.Fprintf(&b, `<link rel="stylesheet" href="%s"%s>`+"\n", html.EscapeString(core.SafeURL(r.opts.StaticCSSURL)), sri)
+		fmt.Fprintf(&b, "<style%s>\n", nonceAttr)
+		fmt.Fprintf(&b, "/* GoUILib · v3.1.0 · theme=%s · genre=%s · posture=%s · surface=%s · lang=%s · digits=%s */\n",
+			activeTheme.ID, activeTheme.Genre, activeTheme.Posture, activeTheme.Surface, lang, digitsMode)
+		b.WriteString(themeCSS)
+		if r.opts.FontCSS != "" {
+			b.WriteString("\n")
+			b.WriteString(r.opts.FontCSS)
+		}
+		if r.opts.CustomCSS != "" {
+			b.WriteString("\n")
+			b.WriteString(r.opts.CustomCSS)
+		}
+		b.WriteString("\n</style>\n</head>\n<body>\n")
+	} else {
+		fmt.Fprintf(&b, "<style%s>\n", nonceAttr)
+		fmt.Fprintf(&b, "/* GoUILib · v3.1.0 · theme=%s · genre=%s · posture=%s · surface=%s · lang=%s · digits=%s */\n",
+			activeTheme.ID, activeTheme.Genre, activeTheme.Posture, activeTheme.Surface, lang, digitsMode)
+		b.WriteString(themeCSS)
+		if r.opts.FontCSS != "" {
+			b.WriteString("\n")
+			b.WriteString(r.opts.FontCSS)
+		}
 		b.WriteString("\n")
-		b.WriteString(r.opts.CustomCSS)
+		b.WriteString(assets.BaseCSS)
+		if r.opts.CustomCSS != "" {
+			b.WriteString("\n")
+			b.WriteString(r.opts.CustomCSS)
+		}
+		b.WriteString("\n</style>\n</head>\n<body>\n")
 	}
-	b.WriteString("\n</style>\n</head>\n<body>\n")
 	b.WriteString(`<div id="ui-sr-announcer" class="ui-sr-only" aria-live="polite" aria-atomic="true"></div>` + "\n")
 	if body != nil {
 		b.WriteString(body.Render(ctx))
 	}
-	fmt.Fprintf(&b, "\n<script%s>\n", nonceAttr)
-	b.WriteString(assets.BaseJS)
-	if r.opts.CustomJS != "" {
-		b.WriteString("\n")
-		b.WriteString(r.opts.CustomJS)
+	if r.opts.StaticJSURL != "" {
+		sri := ""
+		if r.opts.StaticJSSRI != "" {
+			sri = fmt.Sprintf(` integrity="%s" crossorigin="anonymous"`, html.EscapeString(r.opts.StaticJSSRI))
+		}
+		fmt.Fprintf(&b, "\n<script src=\"%s\" defer%s%s></script>", html.EscapeString(core.SafeURL(r.opts.StaticJSURL)), sri, nonceAttr)
+		if r.opts.CustomJS != "" {
+			fmt.Fprintf(&b, "\n<script%s>\n%s\n</script>", nonceAttr, r.opts.CustomJS)
+		}
+		b.WriteString("\n</body>\n</html>\n")
+	} else {
+		fmt.Fprintf(&b, "\n<script%s>\n", nonceAttr)
+		b.WriteString(assets.BaseJS)
+		if r.opts.CustomJS != "" {
+			b.WriteString("\n")
+			b.WriteString(r.opts.CustomJS)
+		}
+		b.WriteString("\n</script>\n</body>\n</html>\n")
 	}
-	b.WriteString("\n</script>\n</body>\n</html>\n")
 	return b.String(), nil
 }
 
@@ -232,8 +281,15 @@ func (r *Renderer) Handler(title func(ctx *core.RenderContext) string, page func
 		if page != nil {
 			body = page(ctx)
 		}
-		doc, err := r.renderPageWithDensity(ctx, t, body, density)
+		csrf := ""
+		if r.opts.CSRFTokenFn != nil {
+			csrf = r.opts.CSRFTokenFn(req)
+		}
+		doc, err := r.renderPageInternal(ctx, t, body, density, csrf)
 		if err != nil {
+			if r.opts.OnError != nil {
+				r.opts.OnError(req, err)
+			}
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}

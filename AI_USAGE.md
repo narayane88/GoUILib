@@ -6,15 +6,15 @@ Use this guide as context when asking any AI coding assistant to build Web or De
 
 ## 1. Library Overview & Stack
 - **Language / Runtime**: Pure Go `1.26`, **zero external dependencies** (standard library only).
-- **Module Path**: `github.com/narayane88/GoUILib` (install directly with `go get github.com/narayane88/GoUILib@v3.0.0`).
+- **Module Path**: `github.com/narayane88/GoUILib` (install directly with `go get github.com/narayane88/GoUILib/v3@v3.1.0`).
 - **Targets**:
-  - `github.com/narayane88/GoUILib/render/web` — standard `net/http` SSR renderer with automatic CSS decision stamp comment
-  - `github.com/narayane88/GoUILib/render/desktop` — standalone OS app window launcher (Edge/Chrome `--app` mode, zero CGo) with `/__goui/action` JSON IPC bridge
+  - `github.com/narayane88/GoUILib/v3/render/web` — standard `net/http` SSR renderer with automatic CSS decision stamp comment
+  - `github.com/narayane88/GoUILib/v3/render/desktop` — standalone OS app window launcher (Edge/Chrome `--app` mode, zero CGo) with `/__goui/action` JSON IPC bridge
 - **Themes (58 presets)**:
   - **50 Material Themes**: `cobalt`, `studio`, `atelier`, `dusk`, `kiln`, `terminal`, plus 44 more editorial, modern-minimal, atmospheric, and playful materials (`almanac`, `blueprint`, `coral`, `dose`, `furrow`, `grid`, `loom`, `riso`, `vellum`, etc.)
   - **8 Classic Presets**: `light`, `dark`, `high-contrast` (AAA), `nord`, `dracula`, `ocean`, `forest`, `solarized`
 - **Icons**: **383** built-in `24×24` SVG icons (`currentColor`, theme-tintable) across **15 categories** (including Business & India, AI/Cloud/Dev, Accessibility, Social & Brands, and Everyday Life).
-- **Anti-Slop Linter**: `github.com/narayane88/GoUILib/audit` + CLI `cmd/gouilint`.
+- **Anti-Slop Linter**: `github.com/narayane88/GoUILib/v3/audit` + CLI `cmd/gouilint`.
 - **Built-in Motion**: Click ripples, selection spring pops, star-rating cascade, modal/drawer/tab transitions, tactile Cobalt keycap press, and `prefers-reduced-motion: reduce` support.
 
 ---
@@ -23,24 +23,24 @@ Use this guide as context when asking any AI coding assistant to build Web or De
 
 | Import Path | Purpose | Key Entry Points |
 | :--- | :--- | :--- |
-| `github.com/narayane88/GoUILib/core` | Base primitives & escaping | `Node`, `NodeFunc`, `RenderContext`, `H`, `Text`, `Raw`, `Fragment`, `If`, `IfElse`, `Map`, `Attrs`, `Classes`, `SafeURL`, `Size`, `Tone`, `On` |
-| `github.com/narayane88/GoUILib/theme` | Token schema, 58 materials & dealer | `DefaultManager`, `Deal`, `ByGenre`, `Genres`, `AuditContrast`, `Extend`, `LoadJSON`, `EmitAllCSS`, `ContrastRatio`, `ExportJSON`, `ExportCSSFile`, `ExportTailwindV4` |
-| `github.com/narayane88/GoUILib/audit` | Anti-AI-slop & a11y quality gates | `CheckHTML`, `CheckNode`, `CheckThemeContrast`, `CheckI18nParity`, `FullAudit`, `Report` |
-| `github.com/narayane88/GoUILib/cmd/gouilint` | CLI linter for CI / agents | `go run github.com/narayane88/GoUILib/cmd/gouilint -file page.html` |
-| `github.com/narayane88/GoUILib/i18n` | EN / HI / MR catalog & formatters | `DefaultCatalog`, `T`, `Plural`, `ConfigureContext`, `ToDevanagariDigits`, `ToASCIIDigits`, `FormatINR`, `FormatDate` |
-| `github.com/narayane88/GoUILib/icons` | 383 scalable vector SVG icons | `Render`, `SVG`, `Register`, `Search`, `ByCategory`, `Count`, `Options`, constants (`icons.Save`, `icons.ReceiptRupee`, `icons.QrUpi`, `icons.Brain`, `icons.Accessibility`, ...) |
-| `github.com/narayane88/GoUILib/components/buttons` | Complete button system | `Button`, `Primary`, `Secondary`, `Outline`, `Ghost`, `LinkButton`, `Gradient`, `Success`, `Warning`, `Danger`, `Info`, `Icon`, `Copy`, `ToggleButton`, `UploadButton`, `ThemeToggleButton`, `CloseButton`, `FAB`, `Group`, `SplitButton`, `SegmentedControl`, `ChipButton` |
-| `github.com/narayane88/GoUILib/components/layout` | Layout + editorial + AppShell | `Container`, `Section`, `HStack`, `VStack`, `Grid`, `AutoGrid`, `ResponsiveGrid`, `ResponsiveStack`, `Card`, `Panel`, `Divider`, `SplitPane`, `BentoGrid`, `FeatureLedger`, `MetricStrip`, `SplitStudio`, `Specimen`, `AppShell` |
-| `github.com/narayane88/GoUILib/components/typography` | Text & display elements | `Heading`, `Text`, `Muted`, `Caption`, `Label`, `Code`, `CodeBlock`, `Blockquote`, `Kbd`, `Badge`, `DotBadge`, `Tag`, `Avatar`, `AvatarGroup`, `Stat`, `EmptyState` |
-| `github.com/narayane88/GoUILib/components/charts` | Pure-SVG charts (zero JS libs) | `BarChart`, `LineChart`, `DonutChart`, `RadialGauge`, `Heatmap`, `MeterBar` |
-| `github.com/narayane88/GoUILib/components/forms` | Form controls & power forms | `FormField`, `TextInput`, `PasswordInput`, `SearchInput`, `NumberInput`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `ColorPicker`, `FileDropzone`, `OTPInput`, `Rating`, `Fieldset`, `Combobox`, `TagInput`, `DateRangePicker`, `PasswordStrengthMeter`, `FormWizard`, `SignaturePad`, `DualRangeSlider` |
-| `github.com/narayane88/GoUILib/components/navigation` | App navigation | `Navbar`, `BottomNav`, `ResponsiveSidebar`, `Sidebar`, `Breadcrumbs`, `Tabs`, `Pagination`, `Stepper`, `Link`, `TreeView`, `CommandPaletteTrigger`, `SkipLink` |
-| `github.com/narayane88/GoUILib/components/overlays` | Dialogs & feedback | `Alert`, `Modal`, `CommandPalette`, `Drawer`, `Tooltip`, `ToastContainer`, `ToastTrigger`, `ProgressBar`, `Spinner`, `Skeleton` |
-| `github.com/narayane88/GoUILib/components/data` | Data display & DataGrid | `Table`, `DataGrid`, `List`, `DescriptionList`, `Accordion`, `Timeline`, `Sparkline`, `CalendarMonth` |
-| `github.com/narayane88/GoUILib/components/composite` | Pickers, enterprise & domain widgets | `LanguageIconMenu`, `ThemeIconMenu`, `UserMenu`, `NotificationCenter`, `DensitySwitcher`, `InvoiceCard`, `ChatThread`, `KanbanBoard`, `RelativeTime`, `CountdownTimer`, `SpotlightTour`, `ThemeSelectDropdown`, `ThemeSwatchGrid`, `LanguageSelector`, `DigitsToggle`, `IconGallery` |
-| `github.com/narayane88/GoUILib/render/web` | HTTP/SSR, partial swap & SSE | `web.New(web.Options{...})`, `Handler`, `PartialHandler`, `NewStream`, `RenderPage`, `ContextFromRequest` |
-| `github.com/narayane88/GoUILib/render/desktop` | Desktop window + IPC | `desktop.New(desktop.Config{...})`, `Run(ctx, pageFn)` |
-| `github.com/narayane88/GoUILib/assets` | Embedded CSS & JS | `assets.BaseCSS`, `assets.BaseJS` |
+| `github.com/narayane88/GoUILib/v3/core` | Base primitives & escaping | `Node`, `NodeFunc`, `RenderContext`, `H`, `Text`, `Raw`, `Fragment`, `If`, `IfElse`, `Map`, `Attrs`, `Classes`, `SafeURL`, `Size`, `Tone`, `On` |
+| `github.com/narayane88/GoUILib/v3/theme` | Token schema, 58 materials & dealer | `DefaultManager`, `Deal`, `ByGenre`, `Genres`, `AuditContrast`, `Extend`, `LoadJSON`, `EmitAllCSS`, `ContrastRatio`, `ExportJSON`, `ExportCSSFile`, `ExportTailwindV4` |
+| `github.com/narayane88/GoUILib/v3/audit` | Anti-AI-slop & a11y quality gates | `CheckHTML`, `CheckNode`, `CheckThemeContrast`, `CheckI18nParity`, `FullAudit`, `Report` |
+| `github.com/narayane88/GoUILib/v3/cmd/gouilint` | CLI linter for CI / agents | `go run github.com/narayane88/GoUILib/v3/cmd/gouilint -file page.html` |
+| `github.com/narayane88/GoUILib/v3/i18n` | EN / HI / MR catalog & formatters | `DefaultCatalog`, `T`, `Plural`, `ConfigureContext`, `ToDevanagariDigits`, `ToASCIIDigits`, `FormatINR`, `FormatDate` |
+| `github.com/narayane88/GoUILib/v3/icons` | 383 scalable vector SVG icons | `Render`, `SVG`, `Register`, `Search`, `ByCategory`, `Count`, `Options`, constants (`icons.Save`, `icons.ReceiptRupee`, `icons.QrUpi`, `icons.Brain`, `icons.Accessibility`, ...) |
+| `github.com/narayane88/GoUILib/v3/components/buttons` | Complete button system | `Button`, `Primary`, `Secondary`, `Outline`, `Ghost`, `LinkButton`, `Gradient`, `Success`, `Warning`, `Danger`, `Info`, `Icon`, `Copy`, `ToggleButton`, `UploadButton`, `ThemeToggleButton`, `CloseButton`, `FAB`, `Group`, `SplitButton`, `SegmentedControl`, `ChipButton` |
+| `github.com/narayane88/GoUILib/v3/components/layout` | Layout + editorial + AppShell | `Container`, `Section`, `HStack`, `VStack`, `Grid`, `AutoGrid`, `ResponsiveGrid`, `ResponsiveStack`, `Card`, `Panel`, `Divider`, `SplitPane`, `BentoGrid`, `FeatureLedger`, `MetricStrip`, `SplitStudio`, `Specimen`, `AppShell` |
+| `github.com/narayane88/GoUILib/v3/components/typography` | Text & display elements | `Heading`, `Text`, `Muted`, `Caption`, `Label`, `Code`, `CodeBlock`, `Blockquote`, `Kbd`, `Badge`, `DotBadge`, `Tag`, `Avatar`, `AvatarGroup`, `Stat`, `EmptyState` |
+| `github.com/narayane88/GoUILib/v3/components/charts` | Pure-SVG charts (zero JS libs) | `BarChart`, `LineChart`, `DonutChart`, `RadialGauge`, `Heatmap`, `MeterBar` |
+| `github.com/narayane88/GoUILib/v3/components/forms` | Form controls & power forms | `FormField`, `TextInput`, `PasswordInput`, `SearchInput`, `NumberInput`, `Textarea`, `Select`, `Checkbox`, `RadioGroup`, `Switch`, `Slider`, `ColorPicker`, `FileDropzone`, `OTPInput`, `Rating`, `Fieldset`, `Combobox`, `TagInput`, `DateRangePicker`, `PasswordStrengthMeter`, `FormWizard`, `SignaturePad`, `DualRangeSlider` |
+| `github.com/narayane88/GoUILib/v3/components/navigation` | App navigation | `Navbar`, `BottomNav`, `ResponsiveSidebar`, `Sidebar`, `Breadcrumbs`, `Tabs`, `Pagination`, `Stepper`, `Link`, `TreeView`, `CommandPaletteTrigger`, `SkipLink` |
+| `github.com/narayane88/GoUILib/v3/components/overlays` | Dialogs & feedback | `Alert`, `Modal`, `CommandPalette`, `Drawer`, `Tooltip`, `ToastContainer`, `ToastTrigger`, `ProgressBar`, `Spinner`, `Skeleton` |
+| `github.com/narayane88/GoUILib/v3/components/data` | Data display & DataGrid | `Table`, `DataGrid`, `List`, `DescriptionList`, `Accordion`, `Timeline`, `Sparkline`, `CalendarMonth` |
+| `github.com/narayane88/GoUILib/v3/components/composite` | Pickers, enterprise & domain widgets | `LanguageIconMenu`, `ThemeIconMenu`, `UserMenu`, `NotificationCenter`, `DensitySwitcher`, `InvoiceCard`, `ChatThread`, `KanbanBoard`, `RelativeTime`, `CountdownTimer`, `SpotlightTour`, `ThemeSelectDropdown`, `ThemeSwatchGrid`, `LanguageSelector`, `DigitsToggle`, `IconGallery` |
+| `github.com/narayane88/GoUILib/v3/render/web` | HTTP/SSR, partial swap & SSE | `web.New(web.Options{...})`, `Handler`, `PartialHandler`, `NewStream`, `RenderPage`, `ContextFromRequest` |
+| `github.com/narayane88/GoUILib/v3/render/desktop` | Desktop window + IPC | `desktop.New(desktop.Config{...})`, `Run(ctx, pageFn)` |
+| `github.com/narayane88/GoUILib/v3/assets` | Embedded CSS & JS | `assets.BaseCSS`, `assets.BaseJS` |
 
 ---
 
@@ -54,14 +54,14 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/narayane88/GoUILib/components/buttons"
-	"github.com/narayane88/GoUILib/components/composite"
-	"github.com/narayane88/GoUILib/components/layout"
-	"github.com/narayane88/GoUILib/core"
-	"github.com/narayane88/GoUILib/i18n"
-	"github.com/narayane88/GoUILib/icons"
-	"github.com/narayane88/GoUILib/render/web"
-	"github.com/narayane88/GoUILib/theme"
+	"github.com/narayane88/GoUILib/v3/components/buttons"
+	"github.com/narayane88/GoUILib/v3/components/composite"
+	"github.com/narayane88/GoUILib/v3/components/layout"
+	"github.com/narayane88/GoUILib/v3/core"
+	"github.com/narayane88/GoUILib/v3/i18n"
+	"github.com/narayane88/GoUILib/v3/icons"
+	"github.com/narayane88/GoUILib/v3/render/web"
+	"github.com/narayane88/GoUILib/v3/theme"
 )
 
 func main() {

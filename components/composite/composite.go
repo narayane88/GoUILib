@@ -3,10 +3,10 @@ package composite
 import (
 	"fmt"
 
-	"github.com/narayane88/GoUILib/core"
-	"github.com/narayane88/GoUILib/i18n"
-	"github.com/narayane88/GoUILib/icons"
-	"github.com/narayane88/GoUILib/theme"
+	"github.com/narayane88/GoUILib/v3/core"
+	"github.com/narayane88/GoUILib/v3/i18n"
+	"github.com/narayane88/GoUILib/v3/icons"
+	"github.com/narayane88/GoUILib/v3/theme"
 )
 
 // ThemeSelectDropdown renders a compact dropdown selector for choosing among all themes.
@@ -42,13 +42,49 @@ func ThemeSelectDropdown(mgr *theme.Manager, activeID string) core.Node {
 
 // ThemeSwatchGrid renders interactive preview swatch cards for every registered theme,
 // with a genre filter bar and live search across the material catalog.
-func ThemeSwatchGrid(mgr *theme.Manager, activeID string) core.Node {
+// SwatchGridOptions restricts which themes appear inside ThemeSwatchGrid.
+type SwatchGridOptions struct {
+	AllowedThemes []string
+	OnlyGenres    []theme.Genre
+}
+
+func ThemeSwatchGrid(mgr *theme.Manager, activeID string, opts ...SwatchGridOptions) core.Node {
 	return core.NodeFunc(func(ctx *core.RenderContext) string {
 		if mgr == nil {
 			mgr = theme.DefaultManager
 		}
 		if activeID == "" {
 			activeID = ctx.Theme()
+		}
+		var o SwatchGridOptions
+		if len(opts) > 0 {
+			o = opts[0]
+		}
+		allowedSet := make(map[string]struct{}, len(o.AllowedThemes))
+		for _, id := range o.AllowedThemes {
+			allowedSet[id] = struct{}{}
+		}
+		genreSet := make(map[theme.Genre]struct{}, len(o.OnlyGenres))
+		for _, g := range o.OnlyGenres {
+			genreSet[g] = struct{}{}
+		}
+		var visibleThemes []*theme.Theme
+		for _, t := range mgr.List() {
+			if len(allowedSet) > 0 {
+				if _, ok := allowedSet[t.ID]; !ok {
+					continue
+				}
+			}
+			if len(genreSet) > 0 {
+				if _, ok := genreSet[t.Genre]; !ok {
+					continue
+				}
+			}
+			visibleThemes = append(visibleThemes, t)
+		}
+		genreCounts := make(map[theme.Genre]int, len(visibleThemes))
+		for _, t := range visibleThemes {
+			genreCounts[t.Genre]++
 		}
 		// Build genre filter pills
 		genres := mgr.Genres()
@@ -58,9 +94,12 @@ func ThemeSwatchGrid(mgr *theme.Manager, activeID string) core.Node {
 			"class":                 "ui-genre-pill is-active",
 			"data-ui-genre-filter":  "all",
 			"aria-pressed":          "true",
-		}, core.Text(ctx.T("theme.genre.all", "All")+" ("+ctx.Digits(fmt.Sprintf("%d", len(mgr.List())))+")")))
+		}, core.Text(ctx.T("theme.genre.all", "All")+" ("+ctx.Digits(fmt.Sprintf("%d", len(visibleThemes)))+")")))
 		for _, g := range genres {
-			count := len(mgr.ByGenre(g))
+			count := genreCounts[g]
+			if count == 0 {
+				continue
+			}
 			gLabel := ctx.T("theme.genre."+string(g), string(g))
 			pills = append(pills, core.H("button", core.Attrs{
 				"type":                 "button",
@@ -70,8 +109,8 @@ func ThemeSwatchGrid(mgr *theme.Manager, activeID string) core.Node {
 			}, core.Text(gLabel+" ("+ctx.Digits(fmt.Sprintf("%d", count))+")")))
 		}
 
-		cards := make([]core.Node, 0, len(mgr.List()))
-		for _, t := range mgr.List() {
+		cards := make([]core.Node, 0, len(visibleThemes))
+		for _, t := range visibleThemes {
 			isAct := t.ID == activeID
 			cls := "ui-theme-card"
 			if isAct {

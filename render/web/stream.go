@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"sync"
+	"time"
 
-	"github.com/narayane88/GoUILib/core"
+	"github.com/narayane88/GoUILib/v3/core"
 )
 
 // PartialHandler serves an HTML fragment rendered from a single core.Node for
@@ -93,4 +95,164 @@ func (s *Stream) KeepAlive() error {
 	}
 	s.flusher.Flush()
 	return nil
+}
+
+// HubOptions configures a shared SSE broadcast Hub.
+type HubOptions struct {
+	KeepAlive time.Duration // defaults to 25s
+	Buffer    int           // bounded per-client queue (defaults to 16)
+}
+
+type sseMsg struct {
+	event string
+	data  string
+}
+
+type hubClient struct {
+	ch  chan sseMsg
+	ctx *core.RenderContext
+}
+
+// Hub fans out Server-Sent Events across any number of connected tabs using a single
+// shared broadcaster instead of spawning per-tab polling tickers.
+//
+// Tip: if your http.Server sets WriteTimeout, Hub.Handler automatically clears the
+// write deadline for the SSE response via http.NewResponseController.
+type Hub struct {
+	mu        sync.RWMutex
+	clients   map[*hubClient]struct{}
+	keepAlive time.Duration
+	bufSize   int
+	closed    bool
+}
+
+// NewHub creates a new shared SSE broadcast Hub.
+func NewHub(opts ...HubOptions) *Hub {
+	var o HubOptions
+	if len(opts) > 0 {
+		o = opts[0]
+	}
+	if o.KeepAlive <= 0 {
+		o.KeepAlive = 25 * time.Second
+	}
+	if o.Buffer <= 0 {
+		o.Buffer = 16
+	}
+	return &Hub{
+		clients:   make(map[*hubClient]struct{}),
+		keepAlive: o.KeepAlive,
+		bufSize:   o.Buffer,
+	}
+}
+
+// ClientCount returns the number of currently connected SSE clients.
+func (h *Hub) ClientCount() int {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	return len(h.clients)
+}
+
+// Broadcast sends a named SSE event to all connected clients without blocking.
+// Slow clients whose bounded queue is full drop the oldest/latest message safely.
+func (h *Hub) Broadcast(event, data string) {
+	msg := sseMsg{event: event, data: data}
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	if h.closed {
+		return
+	}
+	for c := range h.clients {
+		select {
+		case c.ch <- msg:
+		default:
+		}
+	}
+}
+
+// BroadcastNode renders node per connected client (honoring each client's locale/digits)
+// and pushes it over SSE without blocking.
+func (h *Hub) BroadcastNode(event string, node core.Node) {
+	if node == nil {
+		return
+	}
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	if h.closed {
+		return
+	}
+	for c := range h.clients {
+		msg := sseMsg{event: event, data: node.Render(c.ctx)}
+		select {
+		case c.ch <- msg:
+		default:
+		}
+	}
+}
+
+// Close disconnects all connected SSE clients gracefully.
+func (h *Hub) Close() {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.closed {
+		return
+	}
+	h.closed = true
+	for c := range h.clients {
+		close(c.ch)
+		delete(h.clients, c)
+	}
+}
+
+// Handler returns an http.HandlerFunc that subscribes each browser tab to the Hub.
+func (h *Hub) Handler(r *Renderer) http.HandlerFunc {
+	return func(w http.ResponseWriter, req *http.Request) {
+		// Clear WriteTimeout so long-lived SSE streams aren't terminated mid-flight.
+		_ = http.NewResponseController(w).SetWriteDeadline(time.Time{})
+		stream, ok := r.NewStream(w, req)
+		if !ok {
+			http.Error(w, "streaming unsupported", http.StatusInternalServerError)
+			return
+		}
+		client := &hubClient{
+			ch:  make(chan sseMsg, h.bufSize),
+			ctx: stream.Context(),
+		}
+		h.mu.Lock()
+		if h.closed {
+			h.mu.Unlock()
+			return
+		}
+		h.clients[client] = struct{}{}
+		h.mu.Unlock()
+
+		defer func() {
+			h.mu.Lock()
+			if _, exists := h.clients[client]; exists {
+				delete(h.clients, client)
+				close(client.ch)
+			}
+			h.mu.Unlock()
+		}()
+
+		ticker := time.NewTicker(h.keepAlive)
+		defer ticker.Stop()
+
+		for {
+			select {
+			case <-req.Context().Done():
+				return
+			case msg, open := <-client.ch:
+				if !open {
+					return
+				}
+				if err := stream.SendEvent(msg.event, msg.data); err != nil {
+					return
+				}
+			case <-ticker.C:
+				if err := stream.KeepAlive(); err != nil {
+					return
+				}
+			}
+		}
+	}
 }

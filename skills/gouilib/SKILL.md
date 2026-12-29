@@ -30,5 +30,5 @@ This skill helps AI agents build distinctive, high-craft Go Web and Desktop inte
 
 ## Install
 ```bash
-go get github.com/narayane88/GoUILib@v3.0.0
+go get github.com/narayane88/GoUILib/v3@v3.1.0
 ```

@@ -5,9 +5,9 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/narayane88/GoUILib/core"
-	"github.com/narayane88/GoUILib/i18n"
-	"github.com/narayane88/GoUILib/theme"
+	"github.com/narayane88/GoUILib/v3/core"
+	"github.com/narayane88/GoUILib/v3/i18n"
+	"github.com/narayane88/GoUILib/v3/theme"
 )
 
 // Tier classifies how strictly an audit gate binds.

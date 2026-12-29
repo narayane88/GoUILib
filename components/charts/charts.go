@@ -6,7 +6,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/narayane88/GoUILib/core"
+	"github.com/narayane88/GoUILib/v3/core"
 )
 
 func toneVar(t core.Tone) string {
