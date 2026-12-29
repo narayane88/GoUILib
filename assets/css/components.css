@@ -296,12 +296,12 @@
 .ui-empty-subtitle { margin: 0 auto 1rem; max-width: 36ch; color: var(--ui-fg-muted); font-size: 0.9rem; }
 
 /* Forms & Inputs */
-.ui-field { display: flex; flex-direction: column; gap: 0.25rem; }
+.ui-field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
 .ui-field-hint { margin: 0; font-size: 0.79rem; color: var(--ui-fg-muted); }
 .ui-field-error { margin: 0; font-size: 0.79rem; color: var(--ui-danger-soft-fg); display: flex; align-items: center; gap: 0.3rem; }
 
 .ui-input-wrap {
-  display: flex; align-items: center; background: var(--ui-bg-surface);
+  display: flex; align-items: center; width: 100%; min-height: 2.5rem; background: var(--ui-bg-surface);
   border: 1px solid var(--ui-border-default); border-radius: var(--ui-radius-md);
   overflow: hidden; transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -309,11 +309,22 @@
 .ui-input-wrap.is-invalid { border-color: var(--ui-danger); }
 .ui-input-wrap.is-disabled { opacity: 0.6; background: var(--ui-bg-subtle); }
 .ui-input {
-  flex: 1 1 auto; width: 100%; min-width: 0; border: 0; background: transparent;
-  padding: 0.52rem 0.75rem; font-size: 0.925rem; outline: none;
+  flex: 1 1 auto; width: 100%; min-width: 0; border: 0; background: transparent; color: var(--ui-fg-primary);
+  padding: 0.5rem 0.75rem; font-size: 0.9rem; line-height: 1.4; outline: none;
 }
 .ui-input:focus, .ui-input:focus-visible { outline: none; box-shadow: none; }
+input.ui-input:not(.ui-input-wrap > .ui-input),
+textarea.ui-input:not(.ui-input-wrap > .ui-input) {
+  min-height: 2.5rem; border: 1px solid var(--ui-border-default); border-radius: var(--ui-radius-md);
+  background: var(--ui-bg-surface); transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+input.ui-input:not(.ui-input-wrap > .ui-input):focus,
+textarea.ui-input:not(.ui-input-wrap > .ui-input):focus {
+  border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-focus-ring);
+}
+.ui-input-sm { min-height: 2.1rem; }
 .ui-input-sm .ui-input { padding: 0.35rem 0.6rem; font-size: 0.84rem; }
+.ui-input-lg { min-height: 2.9rem; }
 .ui-input-lg .ui-input { padding: 0.7rem 0.95rem; font-size: 1rem; }
 .ui-input-icon-left  { display: inline-flex; flex-shrink: 0; padding-left: 0.75rem; color: var(--ui-fg-muted); transition: color 0.15s ease; }
 .ui-input-icon-right { display: inline-flex; flex-shrink: 0; padding-right: 0.75rem; color: var(--ui-fg-muted); transition: color 0.15s ease; }
@@ -341,11 +352,12 @@
 
 .ui-select-wrap { position: relative; display: inline-flex; width: 100%; align-items: center; }
 .ui-select {
-  width: 100%; -webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;
+  width: 100%; min-height: 2.5rem; -webkit-appearance: none !important; -moz-appearance: none !important; appearance: none !important;
   background-image: none;
-  padding: 0.52rem 2.2rem 0.52rem 0.75rem;
+  padding: 0.5rem 2.2rem 0.5rem 0.75rem; font-size: 0.9rem; line-height: 1.4;
   border: 1px solid var(--ui-border-default); border-radius: var(--ui-radius-md);
   background-color: var(--ui-bg-surface); color: var(--ui-fg-primary); cursor: pointer; outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .ui-select::-ms-expand, .ui-picker-select::-ms-expand { display: none; }
 .ui-select::picker-icon, .ui-picker-select::picker-icon { display: none; content: none; }
@@ -354,17 +366,29 @@
 
 /* Number Stepper */
 .ui-number-input {
-  display: inline-flex; align-items: center; border: 1px solid var(--ui-border-default);
+  display: flex; align-items: stretch; width: 100%; min-height: 2.5rem;
+  border: 1px solid var(--ui-border-default);
   border-radius: var(--ui-radius-md); overflow: hidden; background: var(--ui-bg-surface);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .ui-number-input:focus-within { border-color: var(--ui-primary); box-shadow: 0 0 0 3px var(--ui-focus-ring); }
 .ui-stepper-btn {
-  width: 2.2rem; height: 2.35rem; border: 0; background: var(--ui-bg-subtle);
+  flex: 0 0 2.35rem; align-self: stretch; height: auto; border: 0;
+  background: var(--ui-bg-subtle); color: var(--ui-fg-secondary);
   cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.14s ease, color 0.14s ease;
 }
-.ui-stepper-btn:hover { background: var(--ui-bg-muted); }
-.ui-stepper-field { width: 4rem; border: 0; text-align: center; background: transparent; outline: none; padding: 0.35rem; }
+.ui-stepper-btn:first-child { border-right: 1px solid var(--ui-border-subtle); }
+.ui-stepper-btn:last-child { border-left: 1px solid var(--ui-border-subtle); }
+.ui-stepper-btn:hover { background: var(--ui-bg-muted); color: var(--ui-fg-primary); }
+.ui-stepper-field {
+  flex: 1 1 auto; width: 100%; min-width: 0; border: 0; text-align: center;
+  background: transparent; color: var(--ui-fg-primary);
+  font-size: 0.9rem; font-variant-numeric: tabular-nums; font-weight: 500;
+  outline: none; padding: 0.45rem 0.65rem; -moz-appearance: textfield;
+}
+.ui-stepper-field::-webkit-outer-spin-button,
+.ui-stepper-field::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .ui-stepper-field:focus, .ui-stepper-field:focus-visible { outline: none; box-shadow: none; }
 
 /* Checkboxes & Radios */
