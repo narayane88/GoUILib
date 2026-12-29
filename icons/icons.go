@@ -64,6 +64,7 @@ func init() {
 	registerCatalogB()
 	registerCatalogC()
 	registerCatalogD()
+	registerCatalogAccounting()
 }
 
 // Register adds or replaces an icon definition in the global registry.
