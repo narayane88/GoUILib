@@ -84,6 +84,9 @@ var (
 	reImgTag     = regexp.MustCompile(`(?i)<img\b[^>]*>`)
 	reAltAttr    = regexp.MustCompile(`(?i)\balt="`)
 	reIDAttr     = regexp.MustCompile(`\sid="([^"]+)"`)
+	reDataTheme  = regexp.MustCompile(`\bdata-theme="([^"]+)"`)
+	reSwatchSpan = regexp.MustCompile(`(?is)<span\b[^>]*class="[^"]*\bui-(?:imenu|theme)-swatch\b[^"]*"[^>]*aria-hidden="true"[^>]*>.*?</span>\s*</span>|<span\b[^>]*aria-hidden="true"[^>]*class="[^"]*\bui-(?:imenu|theme)-swatch\b[^"]*"[^>]*>.*?</span>\s*</span>`)
+	reAriaSwatch = regexp.MustCompile(`(?is)<span\b[^>]*aria-hidden="true"[^>]*style="[^"]*(?:background(?:-color)?|color)\s*:\s*#[0-9a-f]{3,8}[^"]*"[^>]*>`)
 	reInlineHex  = regexp.MustCompile(`(?i)style="[^"]*(?:background(?:-color)?|color)\s*:\s*#[0-9a-f]{3,8}`)
 	reGradient   = regexp.MustCompile(`\bui-btn-gradient\b`)
 	reAllCaps    = regexp.MustCompile(`(?i)text-transform\s*:\s*uppercase`)
@@ -161,8 +164,24 @@ func CheckHTML(target, htmlDoc string) *Report {
 
 	// R01: Hardcoded inline hex colors bypass semantic theme tokens
 	// (ignore theme swatch preview dots marked aria-hidden="true")
-	if len(reInlineHex.FindAllString(htmlDoc, -1)) > 24 {
-		r.add("R01", TierReflex, "many hardcoded inline hex colors detected", "prefer semantic var(--ui-*) tokens so all 14 themes switch cleanly")
+	cleanedForHex := reSwatchSpan.ReplaceAllString(htmlDoc, "")
+	cleanedForHex = reAriaSwatch.ReplaceAllString(cleanedForHex, "")
+	if len(reInlineHex.FindAllString(cleanedForHex, -1)) > 24 {
+		r.add("R01", TierReflex, "many hardcoded inline hex colors detected", fmt.Sprintf("prefer semantic var(--ui-*) tokens so all %d themes switch cleanly", len(theme.DefaultManager.List())))
+	}
+
+	// R09: Warn when a data-theme attribute holds an unregistered theme ID (e.g. label passed to layout.Panel)
+	for _, sub := range reDataTheme.FindAllStringSubmatch(htmlDoc, -1) {
+		if len(sub) < 2 {
+			continue
+		}
+		tid := strings.TrimSpace(sub[1])
+		if tid == "" || tid == "auto" {
+			continue
+		}
+		if _, ok := theme.DefaultManager.Get(tid); !ok {
+			r.add("R09", TierReflex, fmt.Sprintf("unregistered data-theme=%q detected", tid), "use a registered theme ID (or use layout.Card / neutral container for titled panels)")
+		}
 	}
 
 	// R03: Overuse of competing gradient hero buttons

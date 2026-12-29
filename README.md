@@ -184,7 +184,7 @@ func main() {
 			return layout.Container("lg",
 				layout.MetricStrip([]layout.StripMetric{
 					{Value: i18n.FormatINR(1245680, ctx.DevanagariDigits), Label: "Revenue"},
-					{Value: "303", Label: "Vector Icons"},
+					{Value: "383", Label: "Vector Icons"},
 				}),
 				layout.HStack(layout.StackProps{Wrap: true, Gap: "0.75rem"},
 					composite.LanguageSelector(i18n.DefaultCatalog, "pills"),
@@ -217,4 +217,22 @@ go run ./cmd/gouidoc
 - **[AGENTS.md](AGENTS.md)** — repository rules for Claude Code, Codex, Cursor, OpenCode, and Antigravity.
 - **[skills/gouilib/SKILL.md](skills/gouilib/SKILL.md)** — drop-in agent skill for generating high-craft GoUILib UIs.
 - **[AI_USAGE.md](AI_USAGE.md)** — complete package map, copy-paste patterns, and interactive `data-ui-*` reference.
-- **[CHANGELOG.md](CHANGELOG.md)** — full release history (`v1.0.0` → `v2.2.0`).
+- **[CHANGELOG.md](CHANGELOG.md)** — full release history (`v1.0.0` → `v3.0.1`).
+- **[LICENSE](LICENSE)** — MIT License.
+
+---
+
+## Browser Support Matrix
+
+| Browser / Platform | Minimum Version | Notes |
+| :--- | :--- | :--- |
+| Chrome / Edge (Chromium) | 111+ | Full support (`dvh`, `visualViewport`, `color-mix()`, `forced-colors`) |
+| Firefox | 113+ | Full support incl. Devanagari OpenType glyph shaping |
+| Safari / iOS Safari | 16.4+ | Full support incl. safe-area insets & `interactive-widget` fallback |
+| Android WebView / Chrome | 111+ | Full touchscreen & virtual keyboard auto-scroll support |
+| Desktop (`render/desktop`) | Edge / Chrome `--app` | Zero CGo standalone window launcher |
+
+## SemVer & Deprecation Policy
+- **Patch (`v3.0.x`)**: Bug fixes, accessibility improvements, audit refinements, and repo hygiene — zero breaking changes.
+- **Minor (`v3.x.0`)**: Additive components, options, themes, icons, and runtime helpers — backwards compatible.
+- **Major (`vx.0.0`)**: Batched API cleanup and modern CSS architecture changes, always shipped with a `MIGRATION.md` guide and at least one minor release deprecation notice where practical.

@@ -24,7 +24,7 @@ Use this guide as context when asking any AI coding assistant to build Web or De
 | Import Path | Purpose | Key Entry Points |
 | :--- | :--- | :--- |
 | `github.com/narayane88/GoUILib/core` | Base primitives & escaping | `Node`, `NodeFunc`, `RenderContext`, `H`, `Text`, `Raw`, `Fragment`, `If`, `IfElse`, `Map`, `Attrs`, `Classes`, `SafeURL`, `Size`, `Tone`, `On` |
-| `github.com/narayane88/GoUILib/theme` | Token schema, 14 materials & dealer | `DefaultManager`, `Deal`, `ByGenre`, `Genres`, `AuditContrast`, `Extend`, `LoadJSON`, `EmitAllCSS`, `ContrastRatio` |
+| `github.com/narayane88/GoUILib/theme` | Token schema, 58 materials & dealer | `DefaultManager`, `Deal`, `ByGenre`, `Genres`, `AuditContrast`, `Extend`, `LoadJSON`, `EmitAllCSS`, `ContrastRatio`, `ExportJSON`, `ExportCSSFile`, `ExportTailwindV4` |
 | `github.com/narayane88/GoUILib/audit` | Anti-AI-slop & a11y quality gates | `CheckHTML`, `CheckNode`, `CheckThemeContrast`, `CheckI18nParity`, `FullAudit`, `Report` |
 | `github.com/narayane88/GoUILib/cmd/gouilint` | CLI linter for CI / agents | `go run github.com/narayane88/GoUILib/cmd/gouilint -file page.html` |
 | `github.com/narayane88/GoUILib/i18n` | EN / HI / MR catalog & formatters | `DefaultCatalog`, `T`, `Plural`, `ConfigureContext`, `ToDevanagariDigits`, `ToASCIIDigits`, `FormatINR`, `FormatDate` |
@@ -81,7 +81,7 @@ func main() {
 					{Value: "99.9%", Label: "Uptime"},
 				}),
 				layout.FeatureLedger([]layout.LedgerRow{
-					{Title: "Material Themes", Detail: "Switch across 14 editorial & classic themes."},
+					{Title: "Material Themes", Detail: "Switch across 58 editorial, material & classic themes."},
 				}),
 				layout.HStack(layout.StackProps{Wrap: true, Gap: "0.75rem"},
 					composite.LanguageSelector(i18n.DefaultCatalog, "pills"),

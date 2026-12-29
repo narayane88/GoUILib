@@ -584,3 +584,4 @@ func WithBadge(badge string) func(*Props)        { return func(p *Props) { p.Bad
 func WithLabelKey(key string) func(*Props)       { return func(p *Props) { p.LabelKey = key } }
 func WithClass(cls string) func(*Props)          { return func(p *Props) { p.Class = core.Classes(p.Class, cls) } }
 func WithOnClick(action string) func(*Props)     { return func(p *Props) { p.OnClick = action } }
+func WithType(t string) func(*Props)             { return func(p *Props) { p.Type = t } }

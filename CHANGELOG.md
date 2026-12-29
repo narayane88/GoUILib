@@ -2,6 +2,18 @@
 
 All notable changes to GoUILib are documented in this file.
 
+## [v3.0.1] - 2026-12-29
+
+### Added & Fixed — Bug Fixes, Ergonomics & Repo Hygiene
+- **Added MIT `LICENSE`** at repository root.
+- **Fixed `audit` `R01` false positive (`audit/audit.go`)**: swatch preview dots inside `ThemeIconMenu` / `ThemeSwatchGrid` marked `aria-hidden="true"` are now excluded from the inline hex count, and the hint dynamically reports all 58 themes.
+- **Added `audit` `R09` rule**: flags unregistered `data-theme="..."` values (catches accidental label strings passed to `layout.Panel`).
+- **Added `buttons.WithType(t string)`** option helper in `components/buttons/buttons.go`.
+- **Wired `core.RenderContext.Density`** in `render/web/web.go` so `ContextFromRequest` preserves `?density=` / `gouilib_density` and `RenderPage` applies `data-density`.
+- **Added Indic script glyphs & badges** (`gu` `અ`, `bn` `অ`, `ta` `அ`, `te` `అ`, `kn` `ಅ`) in `components/composite/icon_menus.go`.
+- **Fixed desktop `Navbar` wrapping** (`>= 960px` keeps links single-row `nowrap` and truncates `.ui-cmd-trigger` cleanly).
+- **Updated stale `"14"` theme counts** in `audit/audit.go` and `AI_USAGE.md`, and added **Browser Support Matrix** and **SemVer / Deprecation Policy** to `README.md`.
+
 ## [v3.0.0] - 2026-12-28
 
 ### Added — Reactivity, Domain Widgets, Ecosystem Exporters & RTL Readiness

@@ -31,6 +31,7 @@ type RenderContext struct {
 	Locale           string
 	DevanagariDigits bool
 	Dir              string
+	Density          string
 	CSPNonce         string
 	Translate        func(key string, args ...any) string
 	FormatDigits     func(s string) string

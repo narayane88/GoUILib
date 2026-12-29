@@ -24,6 +24,16 @@ func scriptGlyph(code string) string {
 		return "अ"
 	case "mr":
 		return "ळ"
+	case "gu":
+		return "અ"
+	case "bn":
+		return "অ"
+	case "ta":
+		return "அ"
+	case "te":
+		return "అ"
+	case "kn":
+		return "ಅ"
 	default:
 		return "Aa"
 	}
@@ -35,6 +45,16 @@ func shortLangBadge(code string) string {
 		return "हि"
 	case "mr":
 		return "म"
+	case "gu":
+		return "ગુ"
+	case "bn":
+		return "বা"
+	case "ta":
+		return "த"
+	case "te":
+		return "తె"
+	case "kn":
+		return "ಕ"
 	default:
 		return strings.ToUpper(code)
 	}

@@ -90,13 +90,9 @@ func (r *Renderer) ContextFromRequest(req *http.Request) *core.RenderContext {
 	}
 	ctx := core.NewRenderContext()
 	ctx.ThemeID = themeID
+	ctx.Density = density
 	ctx.CSPNonce = r.opts.CSPNonce
 	r.opts.Catalog.ConfigureContext(ctx, locale, devDigits)
-	if density != "" {
-		// Store normalized density in a request-scoped header/fallback via Format helper or cookie;
-		// RenderPage also reads it from options/cookie when available.
-		_ = density
-	}
 	return ctx
 }
 
@@ -108,7 +104,11 @@ func isValidDensity(d string) bool {
 // lang attribute (for Devanagari/Marathi OpenType glyph selection), theme-color meta,
 // optional CSP nonce, SR live region, CSS, and JS.
 func (r *Renderer) RenderPage(ctx *core.RenderContext, title string, body core.Node) (string, error) {
-	return r.renderPageWithDensity(ctx, title, body, "")
+	density := ""
+	if ctx != nil && isValidDensity(ctx.Density) {
+		density = ctx.Density
+	}
+	return r.renderPageWithDensity(ctx, title, body, density)
 }
 
 func (r *Renderer) renderPageWithDensity(ctx *core.RenderContext, title string, body core.Node, density string) (string, error) {

@@ -1291,6 +1291,30 @@ body {
   color: var(--ui-primary-soft-fg);
 }
 
+@media (min-width: 960px) {
+  .ui-navbar-links {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .ui-nav-link {
+    padding: 0.36rem 0.56rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .ui-navbar .ui-cmd-trigger {
+    min-width: 0;
+    max-width: 220px;
+    flex: 0 1 200px;
+  }
+  .ui-navbar .ui-cmd-placeholder {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 @media (max-width: 1023px) {
   .ui-navbar-links { display: none; }
   .ui-nav-hamburger { display: inline-flex; }
