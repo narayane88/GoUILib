@@ -12,8 +12,8 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/narayane88/GoUILib/v3/core"
-	"github.com/narayane88/GoUILib/v3/render/web"
+	"github.com/narayane88/GoUILib/v4/core"
+	"github.com/narayane88/GoUILib/v4/render/web"
 )
 
 // Config defines settings for launching a GoUILib desktop application window.

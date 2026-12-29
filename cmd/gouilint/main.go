@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/narayane88/GoUILib/v3/audit"
-	"github.com/narayane88/GoUILib/v3/i18n"
-	"github.com/narayane88/GoUILib/v3/theme"
+	"github.com/narayane88/GoUILib/v4/audit"
+	"github.com/narayane88/GoUILib/v4/i18n"
+	"github.com/narayane88/GoUILib/v4/theme"
 )
 
 func main() {

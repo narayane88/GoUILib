@@ -1,0 +1,106 @@
+@layer utilities {
+
+/* RTL Logical Alignment Support (Arabic / Urdu ready) */
+[dir="rtl"] .ui-navbar-actions { margin-inline-start: auto; margin-inline-end: 0; }
+[dir="rtl"] .ui-card-header,
+[dir="rtl"] .ui-ledger-row { text-align: start; }
+[dir="rtl"] .ui-icon-menu-panel { inset-inline-end: 0; inset-inline-start: auto; }
+[dir="rtl"] .ui-icon-menu-panel.is-left { inset-inline-start: 0; inset-inline-end: auto; }
+[dir="rtl"] .ui-user-menu-name { text-align: start; }
+[dir="rtl"] .ui-skip-link { inset-inline-start: 0.75rem; left: auto; }
+[dir="rtl"] .ui-toast-region { inset-inline-end: max(1.25rem, var(--ui-safe-right)); left: auto; }
+
+/* Global Density Modes: compact (ERP/data-heavy) | comfortable (default) | spacious (touch/kiosk) */
+[data-density="compact"] .ui-card-body { padding: 0.75rem 0.9rem; }
+[data-density="compact"] .ui-card-header { padding: 0.6rem 0.9rem; }
+[data-density="compact"] .ui-table th,
+[data-density="compact"] .ui-table td { padding: 0.4rem 0.6rem; font-size: 0.82rem; }
+[data-density="compact"] .ui-btn-md { padding: 0.36rem 0.75rem; font-size: 0.83rem; min-height: 2rem; }
+[data-density="compact"] .ui-input { padding: 0.35rem 0.65rem; font-size: 0.86rem; }
+[data-density="compact"] .ui-section { padding: 0.9rem 0; }
+[data-density="compact"] .ui-ledger-row { padding: 0.55rem 0; }
+
+[data-density="spacious"] .ui-card-body { padding: 1.45rem 1.65rem; }
+[data-density="spacious"] .ui-card-header { padding: 1.1rem 1.65rem; }
+[data-density="spacious"] .ui-table th,
+[data-density="spacious"] .ui-table td { padding: 0.95rem 1.1rem; font-size: 0.96rem; }
+[data-density="spacious"] .ui-btn-md { padding: 0.68rem 1.25rem; font-size: 0.96rem; min-height: 2.9rem; }
+[data-density="spacious"] .ui-input { padding: 0.65rem 0.95rem; font-size: 1rem; }
+[data-density="spacious"] .ui-section { padding: 2.2rem 0; }
+[data-density="spacious"] .ui-ledger-row { padding: 1.05rem 0; }
+
+/* Windows High Contrast / Forced Colors Mode */
+@media (forced-colors: active) {
+  .ui-btn,
+  .ui-card,
+  .ui-input-wrap,
+  .ui-badge,
+  .ui-chip,
+  .ui-modal,
+  .ui-drawer,
+  .ui-cmd-dialog,
+  .ui-menu-panel,
+  .ui-alert,
+  .ui-theme-card,
+  .ui-icon-tile {
+    border: 1px solid CanvasText !important;
+  }
+  .ui-btn:focus-visible,
+  .ui-tab:focus-visible,
+  .ui-menu-item:focus-visible,
+  .ui-cmd-item:focus-visible,
+  .ui-nav-link:focus-visible,
+  .ui-skip-link:focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
+  .ui-btn.is-active,
+  .ui-tab.is-active,
+  .ui-cmd-item.is-selected,
+  .ui-imenu-row.is-active {
+    background: Highlight !important;
+    color: HighlightText !important;
+    forced-color-adjust: none;
+  }
+}
+
+/* Clean Print Stylesheet (A4 / Letter invoices, reports & tables) */
+@media print {
+  .ui-navbar,
+  .ui-bottom-nav,
+  .ui-nav-drawer,
+  .ui-skip-link,
+  .ui-fab,
+  .ui-toast-region,
+  .ui-modal-backdrop,
+  .ui-drawer-backdrop,
+  .ui-cmd-backdrop,
+  .ui-menu-panel,
+  .ui-rsb-bar,
+  .ui-rsb-desktop,
+  .ui-no-print {
+    display: none !important;
+  }
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  .ui-card,
+  .ui-panel,
+  .ui-bento-cell {
+    box-shadow: none !important;
+    border-color: #d1d5db !important;
+    break-inside: avoid;
+  }
+  .ui-table th, .ui-table td {
+    border-color: #d1d5db !important;
+    color: #000000 !important;
+  }
+  a[href]::after {
+    content: "";
+  }
+}
+}
+

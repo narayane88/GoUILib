@@ -3,8 +3,8 @@ package overlays
 import (
 	"fmt"
 
-	"github.com/narayane88/GoUILib/v3/core"
-	"github.com/narayane88/GoUILib/v3/icons"
+	"github.com/narayane88/GoUILib/v4/core"
+	"github.com/narayane88/GoUILib/v4/icons"
 )
 
 // Alert renders a contextual banner/callout with semantic icon and optional dismiss button.

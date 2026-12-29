@@ -3,7 +3,7 @@ package layout
 import (
 	"fmt"
 
-	"github.com/narayane88/GoUILib/v3/core"
+	"github.com/narayane88/GoUILib/v4/core"
 )
 
 // Container constrains page content width with responsive horizontal padding.
@@ -185,8 +185,14 @@ func Card(p CardProps, children ...core.Node) core.Node {
 	return core.H("div", attrs, parts...)
 }
 
-// Panel renders a subtle bordered surface block.
-func Panel(themeID string, children ...core.Node) core.Node {
+// Panel renders a neutral subtle bordered surface block.
+// Use ThemedPanel(themeID, children...) when you need a scoped data-theme override.
+func Panel(children ...core.Node) core.Node {
+	return core.H("div", core.Attrs{"class": "ui-panel"}, children...)
+}
+
+// ThemedPanel renders a bordered surface block with an explicit scoped data-theme override.
+func ThemedPanel(themeID string, children ...core.Node) core.Node {
 	return core.H("div", core.Attrs{"class": "ui-panel", "data-theme": themeID}, children...)
 }
 

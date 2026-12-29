@@ -1,0 +1,15 @@
+/* GoUILib v4.0.0 — Cascade Layers & Perceptual oklch() Progressive Enhancement */
+@layer tokens, base, components, utilities;
+
+@layer tokens {
+  @supports (color: oklch(from red l c h)) {
+    :root {
+      --ui-primary-hover: oklch(from var(--ui-primary) calc(l - 0.06) c h);
+      --ui-primary-active: oklch(from var(--ui-primary) calc(l - 0.11) c h);
+    }
+    [data-theme-polarity="dark"] {
+      --ui-primary-hover: oklch(from var(--ui-primary) calc(l + 0.06) c h);
+      --ui-primary-active: oklch(from var(--ui-primary) calc(l + 0.10) c h);
+    }
+  }
+}

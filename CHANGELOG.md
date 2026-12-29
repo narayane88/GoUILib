@@ -2,6 +2,19 @@
 
 All notable changes to GoUILib are documented in this file.
 
+## [v4.0.0] - 2026-12-29
+
+### Breaking & Modern CSS Architecture
+- **Go Module Path**: Updated `go.mod` to `github.com/narayane88/GoUILib/v4` (`go get github.com/narayane88/GoUILib/v4@v4.0.0`).
+- **Fixed `layout.Panel` footgun (`components/layout/layout.go`)**:
+  - `layout.Panel(children ...core.Node)` is now a plain neutral surface container (no `data-theme` arg).
+  - `layout.ThemedPanel(themeID string, children ...core.Node)` handles explicit scoped sub-themes.
+- **Modular `@layer` CSS (`assets/css/`)**: Split `assets/gouilib.css` into embedded modules (`00_layers.css`, `base.css`, `components.css`, `motion.css`, `domain.css`, `rtl.css`) wrapped in `@layer tokens, base, components, utilities;` so consumer stylesheets override GoUILib cleanly without `!important`. `assets.BaseCSS` remains the complete concatenated string.
+- **CSS Container Queries (`@container`)**: Enabled inline-size container queries on `.ui-card`, `.ui-datagrid`, `.ui-invoice`, and `.ui-kanban` so components respond to parent pane width.
+- **Perceptual `oklch()` Progressive Enhancement**: Added `@supports (color: oklch(from red l c h))` relative tint tokens in `00_layers.css`.
+- **Strengthened CI (`.github/workflows/ci.yml`)**: Added `go test -race`, `govulncheck`, and CSS/JS byte-size budget checks.
+- **Added [`MIGRATION.md`](MIGRATION.md)** covering `v3` → `v4`.
+
 ## [v3.1.0] - 2026-12-29
 
 ### Added — Go Module `/v3`, External Assets + SRI, Shared SSE Hub & Declarative JS Upgrades

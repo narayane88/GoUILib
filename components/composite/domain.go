@@ -5,9 +5,9 @@ import (
 	"math"
 	"time"
 
-	"github.com/narayane88/GoUILib/v3/core"
-	"github.com/narayane88/GoUILib/v3/i18n"
-	"github.com/narayane88/GoUILib/v3/icons"
+	"github.com/narayane88/GoUILib/v4/core"
+	"github.com/narayane88/GoUILib/v4/i18n"
+	"github.com/narayane88/GoUILib/v4/icons"
 )
 
 // InvoiceItem describes a single billed line item on a GST invoice.

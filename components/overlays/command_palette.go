@@ -3,8 +3,8 @@ package overlays
 import (
 	"strings"
 
-	"github.com/narayane88/GoUILib/v3/core"
-	"github.com/narayane88/GoUILib/v3/icons"
+	"github.com/narayane88/GoUILib/v4/core"
+	"github.com/narayane88/GoUILib/v4/icons"
 )
 
 // CommandItem describes a single searchable action or navigation item inside CommandPalette.

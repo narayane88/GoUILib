@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/narayane88/GoUILib/v3/core"
+	"github.com/narayane88/GoUILib/v4/core"
 )
 
 // PartialHandler serves an HTML fragment rendered from a single core.Node for

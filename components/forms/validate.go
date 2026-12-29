@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/narayane88/GoUILib/v3/core"
+	"github.com/narayane88/GoUILib/v4/core"
 )
 
 // FieldRule defines server-side validation constraints for one named form field.

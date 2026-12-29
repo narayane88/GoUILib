@@ -1,6 +1,6 @@
 package layout
 
-import "github.com/narayane88/GoUILib/v3/core"
+import "github.com/narayane88/GoUILib/v4/core"
 
 // AppShellProps configures a full, accessible, responsive application shell
 // composing a skip-link, top bar, optional sidebar, breadcrumbs, main landmark,

@@ -12,14 +12,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/narayane88/GoUILib/v3/assets"
-	"github.com/narayane88/GoUILib/v3/components/composite"
-	"github.com/narayane88/GoUILib/v3/components/data"
-	"github.com/narayane88/GoUILib/v3/components/overlays"
-	"github.com/narayane88/GoUILib/v3/core"
-	"github.com/narayane88/GoUILib/v3/i18n"
-	"github.com/narayane88/GoUILib/v3/render/web"
-	"github.com/narayane88/GoUILib/v3/theme"
+	"github.com/narayane88/GoUILib/v4/assets"
+	"github.com/narayane88/GoUILib/v4/components/composite"
+	"github.com/narayane88/GoUILib/v4/components/data"
+	"github.com/narayane88/GoUILib/v4/components/overlays"
+	"github.com/narayane88/GoUILib/v4/core"
+	"github.com/narayane88/GoUILib/v4/i18n"
+	"github.com/narayane88/GoUILib/v4/render/web"
+	"github.com/narayane88/GoUILib/v4/theme"
 )
 
 func TestV31ProductionPerfReactivityAndSecurity(t *testing.T) {

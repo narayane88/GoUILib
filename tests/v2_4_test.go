@@ -4,15 +4,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/narayane88/GoUILib/v3/assets"
-	"github.com/narayane88/GoUILib/v3/audit"
-	"github.com/narayane88/GoUILib/v3/components/charts"
-	"github.com/narayane88/GoUILib/v3/components/data"
-	"github.com/narayane88/GoUILib/v3/components/forms"
-	"github.com/narayane88/GoUILib/v3/core"
-	"github.com/narayane88/GoUILib/v3/i18n"
-	"github.com/narayane88/GoUILib/v3/render/web"
-	"github.com/narayane88/GoUILib/v3/theme"
+	"github.com/narayane88/GoUILib/v4/assets"
+	"github.com/narayane88/GoUILib/v4/audit"
+	"github.com/narayane88/GoUILib/v4/components/charts"
+	"github.com/narayane88/GoUILib/v4/components/data"
+	"github.com/narayane88/GoUILib/v4/components/forms"
+	"github.com/narayane88/GoUILib/v4/core"
+	"github.com/narayane88/GoUILib/v4/i18n"
+	"github.com/narayane88/GoUILib/v4/render/web"
+	"github.com/narayane88/GoUILib/v4/theme"
 )
 
 func TestV24ChartsDataGridAndPowerForms(t *testing.T) {

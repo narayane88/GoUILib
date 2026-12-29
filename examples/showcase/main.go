@@ -10,22 +10,22 @@ import (
 	"os/signal"
 	"time"
 
-	"github.com/narayane88/GoUILib/v3/audit"
-	"github.com/narayane88/GoUILib/v3/components/buttons"
-	"github.com/narayane88/GoUILib/v3/components/charts"
-	"github.com/narayane88/GoUILib/v3/components/composite"
-	"github.com/narayane88/GoUILib/v3/components/data"
-	"github.com/narayane88/GoUILib/v3/components/forms"
-	"github.com/narayane88/GoUILib/v3/components/layout"
-	"github.com/narayane88/GoUILib/v3/components/navigation"
-	"github.com/narayane88/GoUILib/v3/components/overlays"
-	"github.com/narayane88/GoUILib/v3/components/typography"
-	"github.com/narayane88/GoUILib/v3/core"
-	"github.com/narayane88/GoUILib/v3/i18n"
-	"github.com/narayane88/GoUILib/v3/icons"
-	"github.com/narayane88/GoUILib/v3/render/desktop"
-	"github.com/narayane88/GoUILib/v3/render/web"
-	"github.com/narayane88/GoUILib/v3/theme"
+	"github.com/narayane88/GoUILib/v4/audit"
+	"github.com/narayane88/GoUILib/v4/components/buttons"
+	"github.com/narayane88/GoUILib/v4/components/charts"
+	"github.com/narayane88/GoUILib/v4/components/composite"
+	"github.com/narayane88/GoUILib/v4/components/data"
+	"github.com/narayane88/GoUILib/v4/components/forms"
+	"github.com/narayane88/GoUILib/v4/components/layout"
+	"github.com/narayane88/GoUILib/v4/components/navigation"
+	"github.com/narayane88/GoUILib/v4/components/overlays"
+	"github.com/narayane88/GoUILib/v4/components/typography"
+	"github.com/narayane88/GoUILib/v4/core"
+	"github.com/narayane88/GoUILib/v4/i18n"
+	"github.com/narayane88/GoUILib/v4/icons"
+	"github.com/narayane88/GoUILib/v4/render/desktop"
+	"github.com/narayane88/GoUILib/v4/render/web"
+	"github.com/narayane88/GoUILib/v4/theme"
 )
 
 func main() {
@@ -100,7 +100,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 	brand := core.Fragment(
 		core.H("span", core.Attrs{"style": "color: var(--ui-primary); display: inline-flex;"}, icons.Render(icons.Layers, icons.Options{Size: core.SizeLG})),
 		core.Text("GoUILib"),
-		typography.Badge("v3.0", core.TonePrimary, typography.BadgeSoft),
+		typography.Badge("v4.0", core.TonePrimary, typography.BadgeSoft),
 	)
 
 	navLinks := []navigation.NavLink{
@@ -201,7 +201,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 				Content: layout.FeatureLedger([]layout.LedgerRow{
 					{Title: t3(ctx, "Material Themes (No Generic Slop)", "मटीरियल थीम", "मटेरियल थीम"), Detail: t3(ctx, "Cobalt keycaps, Studio dot-grid proof paper, Atelier linen, Dusk smoked glass, Kiln clay, and Terminal phosphor grid.", "कोबाल्ट कीकैप्स, स्टूडियो डॉट-ग्रिड, अटेलियर लिनन, डस्क स्मोक ग्लास, किल्न क्ले और टर्मिनल ग्रिड।", "कोबाल्ट कीकॅप्स, स्टुडिओ डॉट-ग्रिड, अटेलियर लिनन, डस्क स्मोक ग्लास, किल्न क्ले आणि टर्मिनल ग्रिड."), Meta: "6 new"},
 					{Title: t3(ctx, "Automated Quality Linter", "स्वचालित गुणवत्ता लिंटर", "स्वयंचलित गुणवत्ता लिंटर"), Detail: t3(ctx, "audit.CheckHTML + cmd/gouilint verify XSS safety, ARIA labels, Devanagari lang tags, WCAG contrast, and EN/HI/MR key parity.", "XSS सुरक्षा, ARIA लेबल, देवनागरी lang टैग, WCAG कंट्रास्ट और EN/HI/MR की जाँच।", "XSS सुरक्षा, ARIA लेबल, देवनागरी lang टॅग, WCAG कॉन्ट्रास्ट आणि EN/HI/MR ची तपासणी."), Meta: "audit/"},
-					{Title: t3(ctx, "Zero-Dependency Go 1.26", "जीरो-डिपेंडेंसी Go 1.26", "झिरो-डिपेंडन्सी Go 1.26"), Detail: t3(ctx, "Install directly via go get github.com/narayane88/GoUILib@v3.0.0 — works identically on Web and Desktop.", "go get github.com/narayane88/GoUILib@v3.0.0 से सीधे इंस्टॉल करें।", "go get github.com/narayane88/GoUILib@v3.0.0 ने थेट इन्स्टॉल करा."), Meta: "pure Go"},
+					{Title: t3(ctx, "Zero-Dependency Go 1.26", "जीरो-डिपेंडेंसी Go 1.26", "झिरो-डिपेंडन्सी Go 1.26"), Detail: t3(ctx, "Install directly via go get github.com/narayane88/GoUILib/v4@v4.0.0 — works identically on Web and Desktop.", "go get github.com/narayane88/GoUILib/v4@v4.0.0 से सीधे इंस्टॉल करें।", "go get github.com/narayane88/GoUILib/v4@v4.0.0 ने थेट इन्स्टॉल करा."), Meta: "pure Go"},
 				}),
 			},
 			{
@@ -272,7 +272,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 					buttons.Icon(icons.Heart, "Like", buttons.WithTone(core.ToneDanger), buttons.WithVariant(buttons.VariantSoft), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Bell, "Notifications", buttons.WithTone(core.ToneWarning), buttons.WithVariant(buttons.VariantSolid), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Settings, ctx.T("nav.settings", "Settings"), buttons.WithVariant(buttons.VariantGhost)),
-					buttons.Copy("", "go get github.com/narayane88/GoUILib@v3.0.0"),
+					buttons.Copy("", "go get github.com/narayane88/GoUILib/v4@v4.0.0"),
 					buttons.ToggleButton(t3(ctx, "Bookmark", "बुकमार्क", "बुकमार्क"), icons.Bookmark, false),
 					buttons.UploadButton("demo-upload", "files", "", "image/*,.pdf", true),
 				),

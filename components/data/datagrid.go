@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/narayane88/GoUILib/v3/core"
-	"github.com/narayane88/GoUILib/v3/icons"
+	"github.com/narayane88/GoUILib/v4/core"
+	"github.com/narayane88/GoUILib/v4/icons"
 )
 
 // GridColumn describes a DataGrid column.

@@ -21,11 +21,23 @@ jobs:
       - name: Vet
         run: go vet ./...
 
-      - name: Test
-        run: go test -v ./...
+      - name: Test (with race detector)
+        run: go test -race -v ./...
 
       - name: Build
         run: go build ./...
 
       - name: GoUILib Quality Audit (gouilint)
         run: go run ./cmd/gouilint
+
+      - name: Vulnerability Check (govulncheck)
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+      - name: Asset Size Budget Check
+        run: |
+          CSS_BYTES=$(cat assets/css/*.css | wc -c)
+          JS_BYTES=$(wc -c < assets/gouilib.js)
+          echo "CSS raw bytes: $CSS_BYTES (limit: 163840)"
+          echo "JS raw bytes:  $JS_BYTES (limit: 97280)"
+          test "$CSS_BYTES" -le 163840
+          test "$JS_BYTES" -le 97280

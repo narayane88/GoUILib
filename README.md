@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/hero-banner.svg" alt="GoUILib v3.0.0 — Pure Go Web + Desktop UI Library" width="100%" />
+<img src="docs/hero-banner.svg" alt="GoUILib v4.0.0 — Pure Go Web + Desktop UI Library" width="100%" />
 
 <p>
   <a href="https://github.com/narayane88/GoUILib/releases/latest"><img src="https://img.shields.io/github/v/release/narayane88/GoUILib?color=0ea5e9&label=release&style=flat-square" alt="Latest Release" /></a>
@@ -34,12 +34,13 @@
 Requires **Go `1.26+`**. Zero external dependencies — no vendoring or `replace` directive needed.
 
 ```bash
-go get github.com/narayane88/GoUILib/v3@v3.1.0
+go get github.com/narayane88/GoUILib/v4@v4.0.0
 ```
 
 | Version | Tag | Install Command | Highlights |
 | :--- | :--- | :--- | :--- |
-| **Latest** | [`v3.1.0`](https://github.com/narayane88/GoUILib/releases/tag/v3.1.0) | `go get github.com/narayane88/GoUILib/v3@v3.1.0` | **Go `/v3` module path**, **external cached assets + `sha384` SRI**, **`OnlyThemes`**, **`CSRFTokenFn`**, **shared `web.Hub` SSE**, **`data-ui-form-swap` / swap modes / debounce / SSE visibility reconnect / `startViewTransition`**, **actionable toasts**, **theme curation**, **server-side `DataGrid`** |
+| **Latest** | [`v4.0.0`](https://github.com/narayane88/GoUILib/releases/tag/v4.0.0) | `go get github.com/narayane88/GoUILib/v4@v4.0.0` | **Modular `@layer` CSS**, **`@container` queries**, **`oklch()` tints**, **neutral `layout.Panel` + `layout.ThemedPanel`**, **CI `govulncheck` + asset budgets**, **[`MIGRATION.md`](MIGRATION.md)** |
+| Minor | [`v3.1.0`](https://github.com/narayane88/GoUILib/releases/tag/v3.1.0) | `go get github.com/narayane88/GoUILib/v3@v3.1.0` | **Go `/v3` module path**, **external cached assets + `sha384` SRI**, **`OnlyThemes`**, **`CSRFTokenFn`**, **shared `web.Hub` SSE**, **`data-ui-form-swap` / swap modes / debounce / SSE visibility reconnect / `startViewTransition`**, **actionable toasts**, **theme curation**, **server-side `DataGrid`** |
 | Patch | [`v3.0.1`](https://github.com/narayane88/GoUILib/releases/tag/v3.0.1) | `go get github.com/narayane88/GoUILib@v3.0.1` | MIT `LICENSE`, fixed `audit` `R01` + added `R09`, `buttons.WithType`, `RenderContext.Density`, Indic glyphs, desktop `Navbar` nowrap |
 | Major | [`v3.0.0`](https://github.com/narayane88/GoUILib/releases/tag/v3.0.0) | `go get github.com/narayane88/GoUILib@v3.0.0` | **Reactivity (`data-ui-swap` + SSE `web.Stream`)**, **`forms.Validate`**, **GST `InvoiceCard` + UPI QR**, **`ChatThread`**, **`KanbanBoard`**, **`RelativeTime` & `CountdownTimer`**, **`SpotlightTour`**, **RTL logical CSS**, **Indic hooks (`gu`/`bn`/`ta`/`te`/`kn`)**, **theme exporters & hashed static bundler**, **CI workflow** |
 | Feature | [`v2.4.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.4.0) | `go get github.com/narayane88/GoUILib@v2.4.0` | **Pure-SVG Charts** (`BarChart`, `LineChart`, `DonutChart`, `RadialGauge`, `Heatmap`, `MeterBar`), **Smart `DataGrid`** (search, sort, filter, bulk select, CSV export), **Power Forms** (`Combobox`, `TagInput`, `DateRangePicker`, `PasswordStrengthMeter`, `FormWizard`, `SignaturePad`, `DualRangeSlider`) |
@@ -219,7 +220,8 @@ go run ./cmd/gouidoc
 - **[AGENTS.md](AGENTS.md)** — repository rules for Claude Code, Codex, Cursor, OpenCode, and Antigravity.
 - **[skills/gouilib/SKILL.md](skills/gouilib/SKILL.md)** — drop-in agent skill for generating high-craft GoUILib UIs.
 - **[AI_USAGE.md](AI_USAGE.md)** — complete package map, copy-paste patterns, and interactive `data-ui-*` reference.
-- **[CHANGELOG.md](CHANGELOG.md)** — full release history (`v1.0.0` → `v3.0.1`).
+- **[CHANGELOG.md](CHANGELOG.md)** — full release history (`v1.0.0` → `v4.0.0`).
+- **[MIGRATION.md](MIGRATION.md)** — `v3` → `v4` upgrade guide.
 - **[LICENSE](LICENSE)** — MIT License.
 
 ---
