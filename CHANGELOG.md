@@ -2,6 +2,17 @@
 
 All notable changes to GoUILib are documented in this file.
 
+## [v4.2.0] - 2026-12-29
+
+### Added — Pure-Go Code 128B SVG Barcode & Printable Label Components
+- **`components/data/barcode.go`**: Zero-dependency ISO/IEC 15417 **Code 128B** barcode encoder and crisp vector SVG renderer (`data.EncodeCode128B`, `data.BarcodeSVG`, `data.Barcode`, `data.BarcodeLabel`) scannable by standard USB/Bluetooth/laser barcode readers.
+- **`assets/css/domain.css`**: Added print-safe `.ui-barcode` and `.ui-barcode-label` sticker card styles.
+
+## [v4.1.0] - 2026-12-29
+
+### Added — 12 Dedicated Accounting & ERP Vector Icons
+- Added `LedgerBook`, `TaxDocument`, `EWayTruck`, `AuditTrail`, `BillSplit`, `ChequeBook`, `BatchExpiry`, `ForexExchange`, `FiscalSplit`, `MakerChecker`, `CashFlow`, and `InvoiceCard` to `icons/`.
+
 ## [v4.0.0] - 2026-12-29
 
 ### Breaking & Modern CSS Architecture

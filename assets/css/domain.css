@@ -254,5 +254,18 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Code 128B Barcode & Retail Sticker Label */
+.ui-barcode { display: inline-flex; flex-direction: column; align-items: center; gap: 0.25rem; max-width: 100%; }
+.ui-barcode-title { font-size: 0.74rem; font-weight: 700; color: var(--ui-fg-secondary); }
+.ui-barcode-svg { background: #fff; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--ui-border-subtle); max-width: 100%; }
+.ui-barcode-label { background: #fff; color: #0f172a; border: 1px dashed #94a3b8; border-radius: 6px; padding: 6px 8px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; break-inside: avoid; }
+.ui-bl-company { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; color: #334155; }
+.ui-bl-item { font-size: 0.78rem; font-weight: 700; line-height: 1.2; color: #0f172a; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-bl-meta { font-size: 0.67rem; color: #475569; }
+.ui-bl-svg { width: 100%; max-width: 190px; }
+.ui-bl-prices { display: flex; align-items: baseline; justify-content: center; gap: 0.45rem; font-variant-numeric: tabular-nums; }
+.ui-bl-mrp { font-size: 0.68rem; color: #475569; }
+.ui-bl-price { font-size: 0.84rem; font-weight: 800; color: #0f172a; }
 }
 

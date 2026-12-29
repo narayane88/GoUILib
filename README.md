@@ -36,12 +36,14 @@
 Requires **Go `1.26+`**. Zero external dependencies — installs directly via `proxy.golang.org` with no vendoring or `replace` directive.
 
 ```bash
-go get github.com/narayane88/GoUILib/v4@v4.0.0
+go get github.com/narayane88/GoUILib/v4@v4.2.0
 ```
 
 | Milestone | Tag | Highlights |
 | :--- | :--- | :--- |
-| **Latest** | [`v4.0.0`](https://github.com/narayane88/GoUILib/releases/tag/v4.0.0) | Modular `@layer` CSS (`assets/css/`), `@container` queries, `oklch()` tints, neutral `layout.Panel` + `layout.ThemedPanel`, CI `govulncheck` + byte budgets, [`MIGRATION.md`](MIGRATION.md) |
+| **Latest** | [`v4.2.0`](https://github.com/narayane88/GoUILib/releases/tag/v4.2.0) | Pure-Go ISO/IEC 15417 **Code 128B SVG Barcode** &amp; printable retail sticker label components (`data.Barcode`, `data.BarcodeSVG`, `data.BarcodeLabel`, `data.EncodeCode128B`) — zero external dependencies |
+| Accounting | [`v4.1.0`](https://github.com/narayane88/GoUILib/releases/tag/v4.1.0) | 12 dedicated Accounting &amp; ERP SVG icons (`LedgerBook`, `TaxDocument`, `EWayTruck`, `AuditTrail`, `BillSplit`, `ChequeBook`, `BatchExpiry`, `ForexExchange`, `FiscalSplit`, `MakerChecker`, `CashFlow`, `InvoiceCard`) |
+| v4 Core | [`v4.0.0`](https://github.com/narayane88/GoUILib/releases/tag/v4.0.0) | Modular `@layer` CSS (`assets/css/`), `@container` queries, `oklch()` tints, neutral `layout.Panel` + `layout.ThemedPanel`, CI `govulncheck` + byte budgets, [`MIGRATION.md`](MIGRATION.md) |
 | Production | [`v3.1.0`](https://github.com/narayane88/GoUILib/releases/tag/v3.1.0) | External cached assets + `sha384` SRI, `OnlyThemes`, `CSRFTokenFn`, `OnError`, shared `web.Hub` SSE, `data-ui-form-swap` / swap modes / debounce / `startViewTransition`, actionable toasts, theme curation, server-side `DataGrid` |
 | Platform | [`v3.0.0`](https://github.com/narayane88/GoUILib/releases/tag/v3.0.0) | Partial swaps, SSE `web.Stream`, `forms.Validate`, GST `InvoiceCard` + UPI QR, `ChatThread`, `KanbanBoard`, `RelativeTime`, `CountdownTimer`, `SpotlightTour`, RTL CSS, Indic hooks, theme exporters & static bundler |
 | Data &amp; Forms | [`v2.4.0`](https://github.com/narayane88/GoUILib/releases/tag/v2.4.0) | Pure-SVG charts (`BarChart`, `LineChart`, `DonutChart`, `RadialGauge`, `Heatmap`, `MeterBar`), smart `DataGrid`, 7 power forms & `FormWizard` |
