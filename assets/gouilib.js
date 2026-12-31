@@ -1029,26 +1029,112 @@
   // ==========================================================================
   // GoUILib v2.4.0 — Smart DataGrid & Power Form Controllers
   // ==========================================================================
-  function dgSync(dgId) {
+  function dgBuildPages(current, total) {
+    if (total <= 7) {
+      const out = [];
+      for (let i = 1; i <= total; i++) out.push(i);
+      return out;
+    }
+    const out = [1];
+    let start = current - 2;
+    let end = current + 2;
+    if (current <= 4) { start = 2; end = 5; }
+    else if (current >= total - 3) { start = total - 4; end = total - 1; }
+    if (start > 2) out.push(0);
+    for (let p = start; p <= end; p++) {
+      if (p > 1 && p < total) out.push(p);
+    }
+    if (end < total - 1) out.push(0);
+    out.push(total);
+    return out;
+  }
+
+  function dgRenderPager(dg, dgId, curPage, totalPages) {
+    const pager = dg.querySelector('[data-ui-dg-pager="' + dgId + '"]');
+    if (!pager) return;
+    const prevLbl = pager.getAttribute("data-lbl-prev") || "Previous";
+    const nextLbl = pager.getAttribute("data-lbl-next") || "Next";
+    pager.innerHTML = "";
+    const mkBtn = function (label, page, active, disabled, isNav) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ui-dg-page-btn" + (isNav ? " ui-dg-page-nav" : "") + (active ? " is-active" : "");
+      b.setAttribute("data-ui-dg-page", String(page));
+      b.setAttribute("data-dg-id", dgId);
+      if (active) b.setAttribute("aria-current", "page");
+      if (disabled) b.disabled = true;
+      if (isNav) b.setAttribute("aria-label", label);
+      b.textContent = label;
+      return b;
+    };
+    pager.appendChild(mkBtn(prevLbl, "prev", false, curPage <= 1, true));
+    dgBuildPages(curPage, totalPages).forEach(function (num) {
+      if (num === 0) {
+        const sp = document.createElement("span");
+        sp.className = "ui-dg-ellipsis";
+        sp.setAttribute("aria-hidden", "true");
+        sp.textContent = "…";
+        pager.appendChild(sp);
+      } else {
+        pager.appendChild(mkBtn(String(num), num, num === curPage, false, false));
+      }
+    });
+    pager.appendChild(mkBtn(nextLbl, "next", false, curPage >= totalPages, true));
+  }
+
+  function dgSync(dgId, resetPage) {
     const dg = document.getElementById(dgId);
     if (!dg) return;
     const searchEl = dg.querySelector('[data-ui-dg-search="' + dgId + '"]');
     const q = searchEl ? searchEl.value.trim().toLowerCase() : "";
     const activePill = dg.querySelector('[data-ui-dg-filter="' + dgId + '"].is-active');
     const status = activePill ? (activePill.getAttribute("data-dg-status") || "all") : "all";
-    let visible = 0;
-    const rows = dg.querySelectorAll("[data-ui-dg-row]");
+    const rows = Array.from(dg.querySelectorAll("[data-ui-dg-row]"));
+    const matched = [];
     rows.forEach(function (tr) {
       const hay = (tr.getAttribute("data-dg-search") || "").toLowerCase();
       const st = (tr.getAttribute("data-dg-status") || "").toLowerCase();
-      const show = (!q || hay.includes(q)) && (status === "all" || st === status);
-      tr.hidden = !show;
-      if (show) visible++;
+      const ok = (!q || hay.includes(q)) && (status === "all" || st === status);
+      tr.setAttribute("data-dg-matched", ok ? "true" : "false");
+      if (ok) matched.push(tr);
+      else tr.hidden = true;
     });
+
+    const hasPager = dg.hasAttribute("data-dg-pagesize");
+    if (!hasPager) {
+      matched.forEach(function (tr) { tr.hidden = false; });
+      const sum = dg.querySelector('[data-ui-dg-summary="' + dgId + '"]');
+      if (sum) {
+        sum.textContent = matched.length + " / " + (sum.getAttribute("data-dg-total") || rows.length);
+      }
+      dgSyncBulk(dgId);
+      return;
+    }
+
+    const pageSize = parseInt(dg.getAttribute("data-dg-pagesize") || "0", 10);
+    const totalMatched = matched.length;
+    const totalPages = (pageSize > 0 && totalMatched > 0) ? Math.ceil(totalMatched / pageSize) : 1;
+    let curPage = resetPage ? 1 : (parseInt(dg.getAttribute("data-dg-page") || "1", 10) || 1);
+    if (curPage < 1) curPage = 1;
+    if (curPage > totalPages) curPage = totalPages;
+    dg.setAttribute("data-dg-page", String(curPage));
+
+    const startIdx = (pageSize > 0) ? (curPage - 1) * pageSize : 0;
+    const endIdx = (pageSize > 0) ? Math.min(totalMatched, startIdx + pageSize) : totalMatched;
+    matched.forEach(function (tr, i) {
+      tr.hidden = (pageSize > 0) && (i < startIdx || i >= endIdx);
+    });
+
     const sum = dg.querySelector('[data-ui-dg-summary="' + dgId + '"]');
     if (sum) {
-      sum.textContent = visible + " / " + (sum.getAttribute("data-dg-total") || rows.length);
+      const tpl = sum.getAttribute("data-dg-range-tpl") || "Showing {{from}} to {{to}} of {{total}} entries";
+      const fromNum = totalMatched === 0 ? 0 : startIdx + 1;
+      sum.textContent = tpl
+        .replace("{{from}}", String(fromNum))
+        .replace("{{to}}", String(endIdx))
+        .replace("{{total}}", String(totalMatched));
     }
+    dgRenderPager(dg, dgId, curPage, totalPages);
     dgSyncBulk(dgId);
   }
 
@@ -1080,7 +1166,8 @@
       .map(function (th) { return csvEsc(th.textContent); });
     lines.push(headers.join(","));
     Array.from(tbl.querySelectorAll("tbody tr[data-ui-dg-row]")).forEach(function (tr) {
-      if (tr.hidden) return;
+      const matched = tr.getAttribute("data-dg-matched");
+      if (matched === "false" || (matched === null && tr.hidden)) return;
       const cells = Array.from(tr.querySelectorAll("td"))
         .filter(function (td) { return !td.hasAttribute("data-dg-skip-export"); })
         .map(function (td) { return csvEsc(td.getAttribute("data-dg-val") || td.textContent); });
@@ -1126,6 +1213,7 @@
       return nextDir === "ascending" ? cmp : -cmp;
     });
     rows.forEach(function (r) { tbody.appendChild(r); });
+    if (dg.hasAttribute("data-dg-pagesize")) dgSync(dgId, true);
     announce("Sorted " + nextDir);
   }
 
@@ -1210,7 +1298,7 @@
   document.addEventListener("input", function (e) {
     const t = e.target;
     if (t.matches("[data-ui-dg-search]")) {
-      dgSync(t.getAttribute("data-ui-dg-search"));
+      dgSync(t.getAttribute("data-ui-dg-search"), true);
     } else if (t.matches("[data-ui-pw-strength]")) {
       updatePwStrength(t);
     } else if (t.matches("[data-drange-low], [data-drange-high]")) {
@@ -1301,7 +1389,25 @@
           b.classList.toggle("is-active", on);
           b.setAttribute("aria-pressed", String(on));
         });
-        dgSync(id);
+        dgSync(id, true);
+      }
+      return;
+    }
+
+    const dgPageBtn = e.target.closest("[data-ui-dg-page]");
+    if (dgPageBtn && !dgPageBtn.disabled) {
+      const id = dgPageBtn.getAttribute("data-dg-id");
+      const dg = document.getElementById(id);
+      if (dg) {
+        const raw = dgPageBtn.getAttribute("data-ui-dg-page");
+        let cur = parseInt(dg.getAttribute("data-dg-page") || "1", 10) || 1;
+        if (raw === "prev") cur--;
+        else if (raw === "next") cur++;
+        else cur = parseInt(raw, 10) || 1;
+        dg.setAttribute("data-dg-page", String(cur));
+        dgSync(id, false);
+        const wrap = dg.querySelector(".ui-dg-wrap");
+        if (wrap) wrap.scrollTop = 0;
       }
       return;
     }
@@ -1465,6 +1571,16 @@
       }
     } else if (t.matches("[data-ui-dg-row-chk]")) {
       dgSyncBulk(t.getAttribute("data-ui-dg-row-chk"));
+    } else if (t.matches("[data-ui-dg-pagesize]")) {
+      const id = t.getAttribute("data-ui-dg-pagesize");
+      const dg = document.getElementById(id);
+      if (dg) {
+        dg.setAttribute("data-dg-pagesize", t.value || "0");
+        dgSync(id, true);
+        const wrap = dg.querySelector(".ui-dg-wrap");
+        if (wrap) wrap.scrollTop = 0;
+        announce("Showing " + (t.value === "0" ? "all" : t.value) + " entries per page");
+      }
     }
   });
 

@@ -39,7 +39,46 @@ type DataGridProps struct {
 	StackOnMobile  bool     // converts rows into labeled cards on < 640px
 	Striped        bool
 	StickyHeader   bool
+	PageSize       int    // initial rows per page (e.g. 10); 0 disables pagination unless PageSizes is set
+	PageSizes      []int  // selectable page sizes (e.g. []int{10, 20, 50}); defaults to [10, 20, 50] when PageSize > 0
+	AllowShowAll   bool   // adds an "All" option to the rows-per-page dropdown
+	MaxHeight      string // optional scrollable table container max-height (e.g. "380px")
 	RemoteURL      string // optional server-side endpoint for remote search/sort/filter/pagination via data-ui-swap
+}
+
+// buildPageItems returns page numbers with 0 representing an ellipsis gap ("...").
+func buildPageItems(current, total int) []int {
+	if total <= 7 {
+		out := make([]int, total)
+		for i := range out {
+			out[i] = i + 1
+		}
+		return out
+	}
+	var out []int
+	out = append(out, 1)
+	start := current - 2
+	end := current + 2
+	if current <= 4 {
+		start = 2
+		end = 5
+	} else if current >= total-3 {
+		start = total - 4
+		end = total - 1
+	}
+	if start > 2 {
+		out = append(out, 0)
+	}
+	for p := start; p <= end; p++ {
+		if p > 1 && p < total {
+			out = append(out, p)
+		}
+	}
+	if end < total-1 {
+		out = append(out, 0)
+	}
+	out = append(out, total)
+	return out
 }
 
 // DataGrid renders an interactive, accessible enterprise table with instant search,
@@ -60,11 +99,62 @@ func DataGrid(p DataGridProps) core.Node {
 		allLbl := ctx.T("grid.all", "All")
 		selectedLbl := ctx.T("grid.selected", "selected")
 		clearLbl := ctx.T("grid.clearSelection", "Clear")
+		showLbl := ctx.T("grid.show", "Show")
+		entriesLbl := ctx.T("grid.entries", "entries")
+		allEntriesLbl := ctx.T("grid.allEntries", "All")
+		prevLbl := ctx.T("action.previous", "Previous")
+		nextLbl := ctx.T("action.next", "Next")
+		rangeTpl := ctx.T("grid.showingRange", "Showing {{from}} to {{to}} of {{total}} entries")
+
+		// Determine pagination state
+		paginated := p.PageSize > 0 || len(p.PageSizes) > 0
+		pageSizes := p.PageSizes
+		if paginated && len(pageSizes) == 0 {
+			pageSizes = []int{10, 20, 50}
+		}
+		pageSize := p.PageSize
+		if paginated && pageSize <= 0 {
+			pageSize = pageSizes[0]
+		}
+		if paginated {
+			found := false
+			for _, ps := range pageSizes {
+				if ps == pageSize {
+					found = true
+					break
+				}
+			}
+			if !found {
+				pageSizes = append([]int{pageSize}, pageSizes...)
+			}
+		}
 
 		// Toolbar
 		var toolbarKids []core.Node
 		if p.Title != "" {
 			toolbarKids = append(toolbarKids, core.H("span", core.Attrs{"class": "ui-dg-title"}, core.Text(p.Title)))
+		}
+		if paginated {
+			opts := make([]core.Node, 0, len(pageSizes)+1)
+			for _, ps := range pageSizes {
+				oa := core.Attrs{"value": fmt.Sprintf("%d", ps)}
+				oa.SetBool("selected", ps == pageSize)
+				opts = append(opts, core.H("option", oa, core.Text(ctx.Digits(fmt.Sprintf("%d", ps)))))
+			}
+			if p.AllowShowAll {
+				opts = append(opts, core.H("option", core.Attrs{"value": "0"}, core.Text(allEntriesLbl)))
+			}
+			selID := id + "-pagesize"
+			toolbarKids = append(toolbarKids, core.H("label", core.Attrs{"class": "ui-dg-length", "for": selID},
+				core.H("span", nil, core.Text(showLbl)),
+				core.H("select", core.Attrs{
+					"id":                  selID,
+					"class":               "ui-select ui-dg-pagesize-select",
+					"aria-label":          showLbl + " " + entriesLbl,
+					"data-ui-dg-pagesize": id,
+				}, opts...),
+				core.H("span", nil, core.Text(entriesLbl)),
+			))
 		}
 		if p.Searchable {
 			sAttrs := core.Attrs{
@@ -221,6 +311,9 @@ func DataGrid(p DataGridProps) core.Node {
 				"data-dg-search": searchHay,
 				"data-dg-status": strings.ToLower(row.Status),
 			}
+			if paginated && pageSize > 0 && ri >= pageSize {
+				trAttrs["hidden"] = core.BoolAttrValue
+			}
 			trs = append(trs, core.H("tr", trAttrs, tds...))
 		}
 
@@ -235,13 +328,101 @@ func DataGrid(p DataGridProps) core.Node {
 			tblCls = core.Classes(tblCls, "is-sticky-head")
 		}
 
-		summary := core.H("div", core.Attrs{"class": "ui-dg-footer"},
-			core.H("span", core.Attrs{"class": "ui-caption", "data-ui-dg-summary": id, "data-dg-total": fmt.Sprintf("%d", len(p.Rows))},
-				core.Text(fmt.Sprintf("%s / %s", ctx.Digits(fmt.Sprintf("%d", len(p.Rows))), ctx.Digits(fmt.Sprintf("%d", len(p.Rows))))),
-			),
+		totalRows := len(p.Rows)
+		summaryText := fmt.Sprintf("%s / %s", ctx.Digits(fmt.Sprintf("%d", totalRows)), ctx.Digits(fmt.Sprintf("%d", totalRows)))
+		var pagerNode core.Node
+		if paginated {
+			fromIdx := 0
+			toIdx := 0
+			if totalRows > 0 {
+				fromIdx = 1
+				toIdx = totalRows
+				if pageSize > 0 && pageSize < totalRows {
+					toIdx = pageSize
+				}
+			}
+			s := strings.ReplaceAll(rangeTpl, "{{from}}", ctx.Digits(fmt.Sprintf("%d", fromIdx)))
+			s = strings.ReplaceAll(s, "{{to}}", ctx.Digits(fmt.Sprintf("%d", toIdx)))
+			s = strings.ReplaceAll(s, "{{total}}", ctx.Digits(fmt.Sprintf("%d", totalRows)))
+			summaryText = s
+
+			totalPages := 1
+			if pageSize > 0 && totalRows > 0 {
+				totalPages = (totalRows + pageSize - 1) / pageSize
+			}
+			pKids := make([]core.Node, 0, totalPages+4)
+			prevAttrs := core.Attrs{
+				"type":            "button",
+				"class":           "ui-dg-page-btn ui-dg-page-nav",
+				"data-ui-dg-page": "prev",
+				"data-dg-id":      id,
+				"aria-label":      prevLbl,
+			}
+			prevAttrs.SetBool("disabled", true)
+			pKids = append(pKids, core.H("button", prevAttrs, core.Text(prevLbl)))
+			for _, num := range buildPageItems(1, totalPages) {
+				if num == 0 {
+					pKids = append(pKids, core.H("span", core.Attrs{"class": "ui-dg-ellipsis", "aria-hidden": "true"}, core.Text("…")))
+					continue
+				}
+				cls := "ui-dg-page-btn"
+				pa := core.Attrs{
+					"type":            "button",
+					"class":           cls,
+					"data-ui-dg-page": fmt.Sprintf("%d", num),
+					"data-dg-id":      id,
+				}
+				if num == 1 {
+					pa["class"] = core.Classes(cls, "is-active")
+					pa["aria-current"] = "page"
+				}
+				pKids = append(pKids, core.H("button", pa, core.Text(ctx.Digits(fmt.Sprintf("%d", num)))))
+			}
+			nextAttrs := core.Attrs{
+				"type":            "button",
+				"class":           "ui-dg-page-btn ui-dg-page-nav",
+				"data-ui-dg-page": "next",
+				"data-dg-id":      id,
+				"aria-label":      nextLbl,
+			}
+			nextAttrs.SetBool("disabled", totalPages <= 1)
+			pKids = append(pKids, core.H("button", nextAttrs, core.Text(nextLbl)))
+
+			pagerNode = core.H("nav", core.Attrs{
+				"class":               "ui-dg-pager ui-no-print",
+				"aria-label":          ctx.T("nav.pagination", "Pagination"),
+				"data-ui-dg-pager":    id,
+				"data-lbl-prev":       prevLbl,
+				"data-lbl-next":       nextLbl,
+			}, pKids...)
+		}
+
+		summaryAttrs := core.Attrs{
+			"class":              "ui-dg-summary ui-caption",
+			"data-ui-dg-summary": id,
+			"data-dg-total":      fmt.Sprintf("%d", totalRows),
+		}
+		if paginated {
+			summaryAttrs["data-dg-range-tpl"] = rangeTpl
+		}
+		footerCls := "ui-dg-footer"
+		if paginated {
+			footerCls = core.Classes(footerCls, "is-paginated")
+		}
+		summary := core.H("div", core.Attrs{"class": footerCls},
+			core.H("span", summaryAttrs, core.Text(summaryText)),
+			pagerNode,
 		)
 
+		wrapAttrs := core.Attrs{"class": "ui-table-wrap ui-dg-wrap"}
+		if p.MaxHeight != "" {
+			wrapAttrs["style"] = core.Style("max-height", p.MaxHeight)
+		}
 		rootAttrs := core.Attrs{"id": id, "class": "ui-datagrid", "data-ui-datagrid": id}
+		if paginated {
+			rootAttrs["data-dg-pagesize"] = fmt.Sprintf("%d", pageSize)
+			rootAttrs["data-dg-page"] = "1"
+		}
 		if p.RemoteURL != "" {
 			rootAttrs["data-ui-dg-remote"] = core.SafeURL(p.RemoteURL)
 		}
@@ -249,7 +430,7 @@ func DataGrid(p DataGridProps) core.Node {
 			core.If(len(toolbarKids) > 0, core.H("div", core.Attrs{"class": "ui-dg-toolbar"}, toolbarKids...)),
 			filterBar,
 			bulkBar,
-			core.H("div", core.Attrs{"class": "ui-table-wrap ui-dg-wrap"},
+			core.H("div", wrapAttrs,
 				core.H("table", core.Attrs{"class": tblCls},
 					core.H("thead", nil, core.H("tr", nil, ths...)),
 					core.H("tbody", nil, trs...),

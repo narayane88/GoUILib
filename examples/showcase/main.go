@@ -100,7 +100,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 	brand := core.Fragment(
 		core.H("span", core.Attrs{"style": "color: var(--ui-primary); display: inline-flex;"}, icons.Render(icons.Layers, icons.Options{Size: core.SizeLG})),
 		core.Text("GoUILib"),
-		typography.Badge("v4.0", core.TonePrimary, typography.BadgeSoft),
+		typography.Badge("v4.5", core.TonePrimary, typography.BadgeSoft),
 	)
 
 	navLinks := []navigation.NavLink{
@@ -201,7 +201,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 				Content: layout.FeatureLedger([]layout.LedgerRow{
 					{Title: t3(ctx, "Material Themes (No Generic Slop)", "मटीरियल थीम", "मटेरियल थीम"), Detail: t3(ctx, "Cobalt keycaps, Studio dot-grid proof paper, Atelier linen, Dusk smoked glass, Kiln clay, and Terminal phosphor grid.", "कोबाल्ट कीकैप्स, स्टूडियो डॉट-ग्रिड, अटेलियर लिनन, डस्क स्मोक ग्लास, किल्न क्ले और टर्मिनल ग्रिड।", "कोबाल्ट कीकॅप्स, स्टुडिओ डॉट-ग्रिड, अटेलियर लिनन, डस्क स्मोक ग्लास, किल्न क्ले आणि टर्मिनल ग्रिड."), Meta: "6 new"},
 					{Title: t3(ctx, "Automated Quality Linter", "स्वचालित गुणवत्ता लिंटर", "स्वयंचलित गुणवत्ता लिंटर"), Detail: t3(ctx, "audit.CheckHTML + cmd/gouilint verify XSS safety, ARIA labels, Devanagari lang tags, WCAG contrast, and EN/HI/MR key parity.", "XSS सुरक्षा, ARIA लेबल, देवनागरी lang टैग, WCAG कंट्रास्ट और EN/HI/MR की जाँच।", "XSS सुरक्षा, ARIA लेबल, देवनागरी lang टॅग, WCAG कॉन्ट्रास्ट आणि EN/HI/MR ची तपासणी."), Meta: "audit/"},
-					{Title: t3(ctx, "Zero-Dependency Go 1.26", "जीरो-डिपेंडेंसी Go 1.26", "झिरो-डिपेंडन्सी Go 1.26"), Detail: t3(ctx, "Install directly via go get github.com/narayane88/GoUILib/v4@v4.0.0 — works identically on Web and Desktop.", "go get github.com/narayane88/GoUILib/v4@v4.0.0 से सीधे इंस्टॉल करें।", "go get github.com/narayane88/GoUILib/v4@v4.0.0 ने थेट इन्स्टॉल करा."), Meta: "pure Go"},
+					{Title: t3(ctx, "Zero-Dependency Go 1.26", "जीरो-डिपेंडेंसी Go 1.26", "झिरो-डिपेंडन्सी Go 1.26"), Detail: t3(ctx, "Install directly via go get github.com/narayane88/GoUILib/v4@v4.5.0 — works identically on Web and Desktop.", "go get github.com/narayane88/GoUILib/v4@v4.5.0 से सीधे इंस्टॉल करें।", "go get github.com/narayane88/GoUILib/v4@v4.5.0 ने थेट इन्स्टॉल करा."), Meta: "pure Go"},
 				}),
 			},
 			{
@@ -272,7 +272,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 					buttons.Icon(icons.Heart, "Like", buttons.WithTone(core.ToneDanger), buttons.WithVariant(buttons.VariantSoft), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Bell, "Notifications", buttons.WithTone(core.ToneWarning), buttons.WithVariant(buttons.VariantSolid), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Settings, ctx.T("nav.settings", "Settings"), buttons.WithVariant(buttons.VariantGhost)),
-					buttons.Copy("", "go get github.com/narayane88/GoUILib/v4@v4.0.0"),
+					buttons.Copy("", "go get github.com/narayane88/GoUILib/v4@v4.5.0"),
 					buttons.ToggleButton(t3(ctx, "Bookmark", "बुकमार्क", "बुकमार्क"), icons.Bookmark, false),
 					buttons.UploadButton("demo-upload", "files", "", "image/*,.pdf", true),
 				),
@@ -704,11 +704,39 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 		),
 	)
 
+	dgClients := []string{"Pune FinTech", "Mumbai Logistics", "Nagpur ERP Labs", "Nashik AgriTech", "Kolhapur Steel", "Thane MedTech", "Aurangabad Solar", "Solapur Textiles", "Satara Foods", "Sangli Agro"}
+	dgStatuses := []struct {
+		name string
+		tone core.Tone
+	}{
+		{"Paid", core.ToneSuccess},
+		{"Review", core.ToneWarning},
+		{"Active", core.ToneInfo},
+	}
+	dgRows := make([]data.GridRow, 0, 28)
+	for i := 0; i < 28; i++ {
+		invNo := fmt.Sprintf("INV-%d", 1041+i)
+		client := dgClients[i%len(dgClients)]
+		amt := int64(42000 + ((i*17300)%290000))
+		st := dgStatuses[i%len(dgStatuses)]
+		dgRows = append(dgRows, data.GridRow{
+			ID:         fmt.Sprintf("inv-%d", i+1),
+			Status:     st.name,
+			PlainCells: []string{invNo, client, fmt.Sprintf("%d", amt), st.name},
+			Cells: []core.Node{
+				core.Text(invNo),
+				core.Text(client),
+				core.Text(i18n.FormatINR(amt, ctx.DevanagariDigits)),
+				typography.DotBadge(st.name, st.tone),
+			},
+		})
+	}
+
 	datagridSec := layout.Section("datagrid",
-		t3(ctx, "Smart Enterprise DataGrid (v2.4)", "स्मार्ट एंटरप्राइज़ DataGrid (v2.4)", "स्मार्ट एंटरप्राइझ DataGrid (v2.4)"),
-		t3(ctx, "Instant search, sortable columns (aria-sort), status filter pills, bulk row selection, one-click CSV export & mobile card stacking.",
-			"तुरंत खोज, सॉर्टेबल कॉलम, स्टेटस फ़िल्टर, बल्क चयन, एक-क्लिक CSV निर्यात और मोबाइल कार्ड व्यू।",
-			"तात्काळ शोध, सॉर्ट होणारे कॉलम, स्टेटस फिल्टर, बल्क निवड, एक-क्लिक CSV निर्यात आणि मोबाइल कार्ड व्ह्यू."),
+		t3(ctx, "Smart Enterprise DataGrid (v4.5)", "स्मार्ट एंटरप्राइज़ DataGrid (v4.5)", "स्मार्ट एंटरप्राइझ DataGrid (v4.5)"),
+		t3(ctx, "Show 10 / 20 / 50 / All entries, sticky-header vertical & horizontal scroll, unclipped numbered pagination with ellipsis, search, sort, filters & CSV export.",
+			"10 / 20 / 50 / सभी पंक्तियाँ चुनें, स्टिकी हेडर स्क्रॉल, पेज नंबर के साथ पेजिनेशन, खोज, सॉर्ट, फ़िल्टर और CSV निर्यात।",
+			"10 / 20 / 50 / सर्व नोंदी निवडा, स्टिकी हेडर स्क्रोल, पृष्ठ क्रमांक पेजिनेशन, शोध, सॉर्ट, फिल्टर आणि CSV निर्यात."),
 		layout.Card(layout.CardProps{},
 			data.DataGrid(data.DataGridProps{
 				ID:            "demo-dg",
@@ -720,6 +748,10 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 				Striped:       true,
 				StickyHeader:  true,
 				StackOnMobile: true,
+				PageSize:      10,
+				PageSizes:     []int{10, 20, 50},
+				AllowShowAll:  true,
+				MaxHeight:     "360px",
 				StatusFilters: []string{"Paid", "Review", "Active"},
 				Columns: []data.GridColumn{
 					{Key: "id", Header: t3(ctx, "Invoice", "क्र.", "क्र."), Sortable: true},
@@ -727,12 +759,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 					{Key: "amount", Header: t3(ctx, "Amount", "राशि", "रक्कम"), Align: "right", Sortable: true, Numeric: true},
 					{Key: "status", Header: t3(ctx, "Status", "स्थिति", "स्थिती"), Sortable: true},
 				},
-				Rows: []data.GridRow{
-					{ID: "inv-1", Status: "Paid", PlainCells: []string{"INV-1041", "Pune FinTech", "84500", "Paid"}, Cells: []core.Node{core.Text("INV-1041"), core.Text("Pune FinTech"), core.Text(i18n.FormatINR(84500, ctx.DevanagariDigits)), typography.DotBadge("Paid", core.ToneSuccess)}},
-					{ID: "inv-2", Status: "Review", PlainCells: []string{"INV-1042", "Mumbai Logistics", "142000", "Review"}, Cells: []core.Node{core.Text("INV-1042"), core.Text("Mumbai Logistics"), core.Text(i18n.FormatINR(142000, ctx.DevanagariDigits)), typography.DotBadge("Review", core.ToneWarning)}},
-					{ID: "inv-3", Status: "Active", PlainCells: []string{"INV-1043", "Nagpur ERP Labs", "315000", "Active"}, Cells: []core.Node{core.Text("INV-1043"), core.Text("Nagpur ERP Labs"), core.Text(i18n.FormatINR(315000, ctx.DevanagariDigits)), typography.DotBadge("Active", core.ToneInfo)}},
-					{ID: "inv-4", Status: "Paid", PlainCells: []string{"INV-1044", "Nashik AgriTech", "58900", "Paid"}, Cells: []core.Node{core.Text("INV-1044"), core.Text("Nashik AgriTech"), core.Text(i18n.FormatINR(58900, ctx.DevanagariDigits)), typography.DotBadge("Paid", core.ToneSuccess)}},
-				},
+				Rows: dgRows,
 			}),
 		),
 	)

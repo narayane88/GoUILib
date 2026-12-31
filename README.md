@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/hero-banner.svg" alt="GoUILib v4.0.0 — Pure Go Web + Desktop UI Library" width="100%" />
+<img src="docs/hero-banner.svg" alt="GoUILib v4.5.0 — Pure Go Web + Desktop UI Library" width="100%" />
 
 <p>
   <a href="https://github.com/narayane88/GoUILib/releases/latest"><img src="https://img.shields.io/github/v/release/narayane88/GoUILib?color=0ea5e9&label=release&style=flat-square" alt="Latest Release" /></a>
@@ -36,12 +36,13 @@
 Requires **Go `1.26+`**. Zero external dependencies — installs directly via `proxy.golang.org` with no vendoring or `replace` directive.
 
 ```bash
-go get github.com/narayane88/GoUILib/v4@v4.2.0
+go get github.com/narayane88/GoUILib/v4@v4.5.0
 ```
 
 | Milestone | Tag | Highlights |
 | :--- | :--- | :--- |
-| **Latest** | [`v4.2.0`](https://github.com/narayane88/GoUILib/releases/tag/v4.2.0) | Pure-Go ISO/IEC 15417 **Code 128B SVG Barcode** &amp; printable retail sticker label components (`data.Barcode`, `data.BarcodeSVG`, `data.BarcodeLabel`, `data.EncodeCode128B`) — zero external dependencies |
+| **Latest** | [`v4.5.0`](https://github.com/narayane88/GoUILib/releases/tag/v4.5.0) | **`DataGrid` rows-per-page (`10 / 20 / 50 / All`)**, **scrollable `MaxHeight` table with sticky header & pinned footer**, **numbered pagination with ellipsis (`Showing 1 to 10 of 216 entries`)**, EN/HI/MR localization |
+| Barcodes | [`v4.2.0`](https://github.com/narayane88/GoUILib/releases/tag/v4.2.0) | Pure-Go ISO/IEC 15417 **Code 128B SVG Barcode** &amp; printable retail sticker label components (`data.Barcode`, `data.BarcodeSVG`, `data.BarcodeLabel`, `data.EncodeCode128B`) — zero external dependencies |
 | Accounting | [`v4.1.0`](https://github.com/narayane88/GoUILib/releases/tag/v4.1.0) | 12 dedicated Accounting &amp; ERP SVG icons (`LedgerBook`, `TaxDocument`, `EWayTruck`, `AuditTrail`, `BillSplit`, `ChequeBook`, `BatchExpiry`, `ForexExchange`, `FiscalSplit`, `MakerChecker`, `CashFlow`, `InvoiceCard`) |
 | v4 Core | [`v4.0.0`](https://github.com/narayane88/GoUILib/releases/tag/v4.0.0) | Modular `@layer` CSS (`assets/css/`), `@container` queries, `oklch()` tints, neutral `layout.Panel` + `layout.ThemedPanel`, CI `govulncheck` + byte budgets, [`MIGRATION.md`](MIGRATION.md) |
 | Production | [`v3.1.0`](https://github.com/narayane88/GoUILib/releases/tag/v3.1.0) | External cached assets + `sha384` SRI, `OnlyThemes`, `CSRFTokenFn`, `OnError`, shared `web.Hub` SSE, `data-ui-form-swap` / swap modes / debounce / `startViewTransition`, actionable toasts, theme curation, server-side `DataGrid` |

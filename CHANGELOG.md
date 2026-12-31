@@ -2,6 +2,16 @@
 
 All notable changes to GoUILib are documented in this file.
 
+## [v4.5.0] - 2026-12-31
+
+### Added — DataGrid Rows-Per-Page Selector, Scrollable Container & Numbered Pagination
+- **Rows-per-page dropdown** (`DataGridProps.PageSize`, `PageSizes: []int{10, 20, 50}`, `AllowShowAll: true`): classic `Show [10 ▾] entries` selector in the DataGrid toolbar.
+- **Scrollable table viewport with pinned footer** (`DataGridProps.MaxHeight`): vertical & horizontal scrolling stays inside `.ui-dg-wrap` (`overscroll-behavior: contain; scrollbar-gutter: stable;`) while the summary and pagination bar remain pinned outside below the table — never scrolled away or clipped on the left.
+- **Numbered pagination with smart ellipsis**: renders `Showing 1 to 10 of 216 entries` on the left and `Previous [1] 2 3 4 5 … 22 Next` on the right, fully reactive with search, status filters, sorting, and page-size changes (auto-resets to page 1 and scrolls table back to top).
+- **CSV Export** exports all filtered rows (not just the current visible page).
+- **100% EN / HI / MR Parity**: Added `grid.show`, `grid.entries`, `grid.allEntries`, and `grid.showingRange` across `MessagesEN`, `MessagesHI`, and `MessagesMR` with Devanagari numeral SSR support.
+- **Showcase**: Upgraded `#demo-dg` in `examples/showcase` to **28 invoice rows** with `10 / 20 / 50 / All` and `MaxHeight: "360px"`.
+
 ## [v4.2.0] - 2026-12-29
 
 ### Added — Pure-Go Code 128B SVG Barcode & Printable Label Components

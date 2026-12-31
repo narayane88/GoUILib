@@ -52,8 +52,8 @@ func TestV40ModernCSSAndCleanAPI(t *testing.T) {
 	if err != nil {
 		t.Fatalf("RenderPage error: %v", err)
 	}
-	if !strings.Contains(doc, "/* GoUILib · v4.0.0") {
-		t.Errorf("expected v4.0.0 design decision stamp")
+	if !strings.Contains(doc, "/* GoUILib · v4.") {
+		t.Errorf("expected v4 design decision stamp")
 	}
 	rep := audit.FullAudit("v4.0 test", doc, theme.DefaultManager, i18n.DefaultCatalog)
 	if !rep.Pass() {

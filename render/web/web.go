@@ -193,7 +193,7 @@ func (r *Renderer) renderPageInternal(ctx *core.RenderContext, title string, bod
 		}
 		fmt.Fprintf(&b, `<link rel="stylesheet" href="%s"%s>`+"\n", html.EscapeString(core.SafeURL(r.opts.StaticCSSURL)), sri)
 		fmt.Fprintf(&b, "<style%s>\n", nonceAttr)
-		fmt.Fprintf(&b, "/* GoUILib · v4.0.0 · theme=%s · genre=%s · posture=%s · surface=%s · lang=%s · digits=%s */\n",
+		fmt.Fprintf(&b, "/* GoUILib · v4.5.0 · theme=%s · genre=%s · posture=%s · surface=%s · lang=%s · digits=%s */\n",
 			activeTheme.ID, activeTheme.Genre, activeTheme.Posture, activeTheme.Surface, lang, digitsMode)
 		b.WriteString(themeCSS)
 		if r.opts.FontCSS != "" {
@@ -207,7 +207,7 @@ func (r *Renderer) renderPageInternal(ctx *core.RenderContext, title string, bod
 		b.WriteString("\n</style>\n</head>\n<body>\n")
 	} else {
 		fmt.Fprintf(&b, "<style%s>\n", nonceAttr)
-		fmt.Fprintf(&b, "/* GoUILib · v4.0.0 · theme=%s · genre=%s · posture=%s · surface=%s · lang=%s · digits=%s */\n",
+		fmt.Fprintf(&b, "/* GoUILib · v4.5.0 · theme=%s · genre=%s · posture=%s · surface=%s · lang=%s · digits=%s */\n",
 			activeTheme.ID, activeTheme.Genre, activeTheme.Posture, activeTheme.Surface, lang, digitsMode)
 		b.WriteString(themeCSS)
 		if r.opts.FontCSS != "" {
