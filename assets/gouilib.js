@@ -1223,8 +1223,10 @@
       if (dd) {
         dd.hidden = false;
         t.setAttribute("aria-expanded", "true");
+        const tokens = q.split(/\s+/).filter(Boolean);
         dd.querySelectorAll("[data-cb-val]").forEach(function (opt) {
-          opt.hidden = q !== "" && !(opt.getAttribute("data-cb-search") || "").includes(q);
+          const hay = (opt.getAttribute("data-cb-search") || "").toLowerCase();
+          opt.hidden = tokens.length > 0 && !tokens.every(function (tok) { return hay.includes(tok); });
         });
       }
     }
@@ -1695,4 +1697,214 @@
   if (firstInvalid && typeof firstInvalid.focus === "function") {
     try { firstInvalid.focus({ preventScroll: false }); } catch (_) {}
   }
+
+  // Multi-word SearchableSelect (bordered .ui-input-wrap + non-clipping fixed dropdown)
+  document.querySelectorAll('select[data-ui-searchable-select="true"]').forEach(function (sel) {
+    if (sel.dataset.uiSsInit === "1") return;
+    sel.dataset.uiSsInit = "1";
+
+    const wrap = document.createElement("div");
+    wrap.className = "ui-ss-wrap";
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+    sel.classList.add("ui-ss-native");
+    sel.setAttribute("tabindex", "-1");
+    sel.setAttribute("aria-hidden", "true");
+
+    const ctrl = document.createElement("div");
+    ctrl.className = "ui-input-wrap ui-ss-control" + (sel.disabled ? " is-disabled" : "");
+
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "ui-input";
+    inp.autocomplete = "off";
+    inp.disabled = sel.disabled;
+    inp.setAttribute("data-no-draft", "true");
+    inp.setAttribute("role", "combobox");
+    inp.setAttribute("aria-autocomplete", "list");
+    inp.setAttribute("aria-expanded", "false");
+    inp.placeholder = sel.getAttribute("data-placeholder") || "Type any word to search...";
+
+    const clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.className = "ui-ss-clear";
+    clearBtn.title = "Clear selection";
+    clearBtn.setAttribute("aria-label", "Clear selection");
+    clearBtn.textContent = "×";
+    clearBtn.style.display = "none";
+
+    const menu = document.createElement("div");
+    menu.className = "ui-ss-menu";
+    menu.setAttribute("role", "listbox");
+
+    ctrl.appendChild(inp);
+    ctrl.appendChild(clearBtn);
+    wrap.appendChild(ctrl);
+    document.body.appendChild(menu);
+
+    const opts = Array.from(sel.options)
+      .filter(function (o) { return o.value !== ""; })
+      .map(function (o) {
+        return {
+          value: o.value,
+          label: (o.textContent || "").trim(),
+          hay: ((o.textContent || "") + " " + (o.getAttribute("data-search") || "")).toLowerCase(),
+        };
+      });
+
+    const labelFor = function (val) {
+      const f = opts.find(function (o) { return o.value === val; });
+      return f ? f.label : "";
+    };
+    const syncFromSelect = function () {
+      inp.value = labelFor(sel.value);
+      clearBtn.style.display = sel.value && !sel.disabled ? "" : "none";
+      inp.setCustomValidity("");
+      ctrl.classList.remove("is-invalid");
+    };
+    syncFromSelect();
+
+    const positionMenu = function () {
+      const r = ctrl.getBoundingClientRect();
+      const maxH = 260;
+      const spaceBelow = window.innerHeight - r.bottom - 12;
+      const w = Math.max(r.width, 220);
+      menu.style.width = w + "px";
+      menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + "px";
+      if (spaceBelow < 180 && r.top > spaceBelow) {
+        menu.style.maxHeight = Math.min(maxH, Math.max(120, r.top - 12)) + "px";
+        menu.style.top = "auto";
+        menu.style.bottom = (window.innerHeight - r.top + 4) + "px";
+      } else {
+        menu.style.maxHeight = Math.min(maxH, Math.max(120, spaceBelow)) + "px";
+        menu.style.bottom = "auto";
+        menu.style.top = (r.bottom + 4) + "px";
+      }
+    };
+
+    let activeIdx = -1;
+    let filtered = [];
+    const esc = function (s) {
+      return String(s || "").replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    };
+
+    const renderMenu = function (query) {
+      const tokens = String(query || "").toLowerCase().trim().split(/\s+/).filter(Boolean);
+      filtered = tokens.length === 0
+        ? opts
+        : opts.filter(function (o) { return tokens.every(function (t) { return o.hay.includes(t); }); });
+      activeIdx = filtered.length > 0 ? 0 : -1;
+      if (!filtered.length) {
+        menu.innerHTML = '<div class="ui-ss-empty">No matching option found</div>';
+        return;
+      }
+      menu.innerHTML = filtered.slice(0, 80).map(function (o, i) {
+        const cls = "ui-ss-opt" + (i === activeIdx ? " is-active" : "") + (o.value === sel.value ? " is-selected" : "");
+        return '<div class="' + cls + '" data-ss-val="' + esc(o.value) + '" role="option"><span>' + esc(o.label) + "</span></div>";
+      }).join("") + (filtered.length > 80 ? '<div class="ui-ss-empty">Showing first 80 of ' + filtered.length + " — type more to narrow</div>" : "");
+    };
+
+    const openMenu = function (q) {
+      if (sel.disabled) return;
+      renderMenu(q);
+      positionMenu();
+      menu.classList.add("is-open");
+      inp.setAttribute("aria-expanded", "true");
+    };
+    const closeMenu = function () {
+      menu.classList.remove("is-open");
+      inp.setAttribute("aria-expanded", "false");
+    };
+    const choose = function (val) {
+      sel.value = val;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+      syncFromSelect();
+      closeMenu();
+    };
+    const highlight = function () {
+      menu.querySelectorAll(".ui-ss-opt").forEach(function (el, i) {
+        el.classList.toggle("is-active", i === activeIdx);
+        if (i === activeIdx) el.scrollIntoView({ block: "nearest" });
+      });
+    };
+
+    inp.addEventListener("focus", function () {
+      const curLbl = labelFor(sel.value);
+      if (inp.value === curLbl) { inp.select(); openMenu(""); }
+      else { openMenu(inp.value); }
+    });
+    inp.addEventListener("input", function () {
+      if (sel.value && inp.value !== labelFor(sel.value)) {
+        sel.value = "";
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      clearBtn.style.display = inp.value ? "" : "none";
+      inp.setCustomValidity("");
+      ctrl.classList.remove("is-invalid");
+      openMenu(inp.value);
+    });
+    inp.addEventListener("keydown", function (e) {
+      const shown = filtered.slice(0, 80);
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (!menu.classList.contains("is-open")) openMenu(inp.value);
+        else if (shown.length) { activeIdx = (activeIdx + 1) % shown.length; highlight(); }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (shown.length) { activeIdx = (activeIdx - 1 + shown.length) % shown.length; highlight(); }
+      } else if (e.key === "Enter") {
+        if (menu.classList.contains("is-open") && activeIdx >= 0 && shown[activeIdx]) {
+          e.preventDefault();
+          choose(shown[activeIdx].value);
+        }
+      } else if (e.key === "Escape") {
+        closeMenu();
+        syncFromSelect();
+      }
+    });
+    menu.addEventListener("mousedown", function (e) {
+      const opt = e.target.closest(".ui-ss-opt");
+      if (!opt) return;
+      e.preventDefault();
+      choose(opt.getAttribute("data-ss-val") || "");
+    });
+    clearBtn.addEventListener("click", function () {
+      sel.value = "";
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+      inp.value = "";
+      clearBtn.style.display = "none";
+      inp.focus();
+      openMenu("");
+    });
+    window.addEventListener("scroll", function () { if (menu.classList.contains("is-open")) positionMenu(); }, true);
+    window.addEventListener("resize", function () { if (menu.classList.contains("is-open")) positionMenu(); });
+    document.addEventListener("click", function (e) {
+      if (!wrap.contains(e.target) && !menu.contains(e.target)) {
+        closeMenu();
+        if (sel.value) syncFromSelect();
+      }
+    });
+    sel.addEventListener("change", function () {
+      if (document.activeElement !== inp) syncFromSelect();
+    });
+
+    const form = sel.closest("form");
+    if (form && sel.required) {
+      form.addEventListener("submit", function (e) {
+        if (!sel.value) {
+          e.preventDefault();
+          ctrl.classList.add("is-invalid");
+          inp.setCustomValidity("Please select an option from the list.");
+          inp.reportValidity();
+          inp.focus();
+          openMenu(inp.value);
+        } else {
+          inp.setCustomValidity("");
+          ctrl.classList.remove("is-invalid");
+        }
+      });
+    }
+  });
 })();
