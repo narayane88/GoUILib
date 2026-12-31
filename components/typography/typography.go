@@ -206,13 +206,16 @@ type StatProps struct {
 	Label    string
 	Value    string
 	Delta    string
+	Hint     string
+	Progress int // 1..100 draws a subtle tonal progress bar at card bottom
 	Positive bool
 	Negative bool
 	Icon     icons.Name
 	Tone     core.Tone
 }
 
-// Stat renders a compact KPI metric card with trend indicator and themed icon.
+// Stat renders a modern KPI metric card with tonal accent stripe, radial wash,
+// tinted icon badge, trend indicator, and optional bottom micro progress bar.
 func Stat(p StatProps) core.Node {
 	return core.NodeFunc(func(ctx *core.RenderContext) string {
 		tone := p.Tone
@@ -247,7 +250,19 @@ func Stat(p StatProps) core.Node {
 			dk = append(dk, core.Text(ctx.Digits(p.Delta)))
 			kids = append(kids, core.H("div", core.Attrs{"class": dCls}, dk...))
 		}
-		return core.H("div", core.Attrs{"class": "ui-stat"}, kids...).Render(ctx)
+		if p.Hint != "" {
+			kids = append(kids, core.H("div", core.Attrs{"class": "ui-stat-hint"}, core.Text(p.Hint)))
+		}
+		if p.Progress > 0 {
+			pct := p.Progress
+			if pct > 100 {
+				pct = 100
+			}
+			kids = append(kids, core.H("div", core.Attrs{"class": "ui-stat-bar", "aria-hidden": "true"},
+				core.H("div", core.Attrs{"class": "ui-stat-bar-fill", "style": core.Style("width", fmt.Sprintf("%d%%", pct))}),
+			))
+		}
+		return core.H("div", core.Attrs{"class": core.Classes("ui-stat", "ui-tone-"+string(tone))}, kids...).Render(ctx)
 	})
 }
 
