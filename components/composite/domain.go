@@ -151,6 +151,9 @@ type ChatMessage struct {
 	Outgoing  bool
 	Delivered bool
 	Read      bool
+	MediaTag  string   // optional media label e.g. "Image", "PDF", "Voice"
+	MediaURL  string   // optional sanitized preview/download link
+	Buttons   []string // optional interactive quick-reply button labels
 }
 
 // ChatThreadProps configures a support / WhatsApp-style conversation view.
@@ -159,6 +162,7 @@ type ChatThreadProps struct {
 	Subtitle string
 	Messages []ChatMessage
 	Typing   bool
+	SSEURL   string // optional live SSE URL to stream updates into the thread
 }
 
 // ChatThread renders responsive incoming/outgoing message bubbles with read-receipt ticks
@@ -183,10 +187,34 @@ func ChatThread(p ChatThreadProps) core.Node {
 				}
 				tick = core.H("span", core.Attrs{"class": tCls, "aria-label": "Read"}, icons.Render(ic, icons.Options{Size: core.SizeXS}))
 			}
+			var mediaNode core.Node
+			if m.MediaTag != "" {
+				if safe := core.SafeURL(m.MediaURL); safe != "" {
+					mediaNode = core.H("a", core.Attrs{"class": "ui-chat-media", "href": safe, "target": "_blank", "rel": "noopener noreferrer"},
+						icons.Render(icons.FileText, icons.Options{Size: core.SizeXS}),
+						core.Text(m.MediaTag),
+					)
+				} else {
+					mediaNode = core.H("div", core.Attrs{"class": "ui-chat-media"},
+						icons.Render(icons.FileText, icons.Options{Size: core.SizeXS}),
+						core.Text(m.MediaTag),
+					)
+				}
+			}
+			var btnsNode core.Node
+			if len(m.Buttons) > 0 {
+				pills := make([]core.Node, 0, len(m.Buttons))
+				for _, b := range m.Buttons {
+					pills = append(pills, core.H("span", core.Attrs{"class": "ui-chat-btn-pill"}, core.Text(b)))
+				}
+				btnsNode = core.H("div", core.Attrs{"class": "ui-chat-buttons"}, pills...)
+			}
 			bubbles = append(bubbles, core.H("div", core.Attrs{"class": cls},
 				core.H("div", core.Attrs{"class": "ui-chat-bubble"},
 					core.If(m.Sender != "" && !m.Outgoing, core.H("div", core.Attrs{"class": "ui-chat-sender"}, core.Text(m.Sender))),
-					core.H("div", core.Attrs{"class": "ui-chat-text"}, core.Text(m.Text)),
+					mediaNode,
+					core.If(m.Text != "", core.H("div", core.Attrs{"class": "ui-chat-text"}, core.Text(m.Text))),
+					btnsNode,
 					core.H("div", core.Attrs{"class": "ui-chat-meta"},
 						core.If(m.Time != "", core.H("span", nil, core.Text(ctx.Digits(m.Time)))),
 						tick,
@@ -201,6 +229,10 @@ func ChatThread(p ChatThreadProps) core.Node {
 				),
 			))
 		}
+		bodyAttrs := core.Attrs{"class": "ui-chat-body", "role": "log", "aria-live": "polite"}
+		if p.SSEURL != "" {
+			bodyAttrs["data-ui-sse-url"] = p.SSEURL
+		}
 		return core.H("div", core.Attrs{"class": "ui-chat"},
 			core.If(p.Title != "", core.H("div", core.Attrs{"class": "ui-chat-header"},
 				core.H("div", core.Attrs{"class": "ui-imenu-text"},
@@ -208,7 +240,7 @@ func ChatThread(p ChatThreadProps) core.Node {
 					core.If(p.Subtitle != "", core.H("span", core.Attrs{"class": "ui-caption"}, core.Text(p.Subtitle))),
 				),
 			)),
-			core.H("div", core.Attrs{"class": "ui-chat-body", "role": "log", "aria-live": "polite"}, bubbles...),
+			core.H("div", bodyAttrs, bubbles...),
 		).Render(ctx)
 	})
 }
