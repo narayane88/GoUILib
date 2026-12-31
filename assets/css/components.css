@@ -1441,6 +1441,15 @@ html.ui-keyboard-open .ui-fab-bottom-left {
   pointer-events: none;
   transition: transform 0.18s ease, opacity 0.16s ease;
 }
+html.ui-keyboard-open body {
+  padding-bottom: calc(var(--ui-kb-offset, 0px) + 96px) !important;
+}
+html.ui-keyboard-open input,
+html.ui-keyboard-open select,
+html.ui-keyboard-open textarea {
+  scroll-margin-top: 84px;
+  scroll-margin-bottom: calc(var(--ui-kb-offset, 0px) + 72px);
+}
 
 /* Responsive Sidebar wrapper */
 .ui-rsb-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 1.25rem; align-items: start; max-width: 100%; }

@@ -789,7 +789,7 @@
     const nav = document.querySelector(".ui-navbar");
     const navH = nav ? nav.getBoundingClientRect().height : 0;
     const topBound = visTop + navH + 14;
-    const bottomBound = visTop + visHeight - 20;
+    const bottomBound = visTop + visHeight - 48;
 
     const r = el.getBoundingClientRect();
     const tr = target.getBoundingClientRect();
@@ -802,14 +802,14 @@
       const sBottom = Math.min(sr.bottom, bottomBound);
       const sTop = Math.max(sr.top, topBound);
       if (r.bottom > sBottom) {
-        scroller.scrollBy({ top: (r.bottom - sBottom) + 28, behavior: "smooth" });
+        scroller.scrollBy({ top: (r.bottom - sBottom) + 32, behavior: "smooth" });
       } else if (tr.top < sTop) {
         scroller.scrollBy({ top: (tr.top - sTop) - 16, behavior: "smooth" });
       }
       return;
     }
     if (r.bottom > bottomBound) {
-      const desired = window.scrollY + (r.bottom - bottomBound) + 32;
+      const desired = window.scrollY + (r.bottom - bottomBound) + 40;
       window.scrollTo({ top: Math.max(0, desired), behavior: "smooth" });
     } else if (tr.top < topBound) {
       const desired = window.scrollY - (topBound - tr.top) - 16;
@@ -817,7 +817,13 @@
     }
   }
 
-  let lastKbOpen = false;
+  let lastVVHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  let userManuallyScrolled = false;
+  let kbTimer2 = null;
+
+  document.addEventListener("touchmove", function () { userManuallyScrolled = true; }, { passive: true });
+  document.addEventListener("wheel", function () { userManuallyScrolled = true; }, { passive: true });
+
   function updateVisualViewport(fromResize) {
     const vv = window.visualViewport;
     if (!vv) return;
@@ -825,14 +831,15 @@
     // Ignore small deltas (< 120px) caused by browser URL bar show/hide
     const kbOpen = rawDiff > 120;
     const kbOffset = kbOpen ? Math.round(rawDiff) : 0;
+    const heightChanged = Math.abs(vv.height - lastVVHeight) > 16;
+    lastVVHeight = vv.height;
     root.style.setProperty("--ui-kb-offset", kbOffset + "px");
     root.style.setProperty("--ui-vv-height", Math.round(vv.height) + "px");
     root.classList.toggle("ui-keyboard-open", kbOpen);
-    // Only auto-scroll when the soft keyboard JUST opened via resize — NEVER hijack manual user scrolling!
-    if (fromResize && kbOpen && !lastKbOpen && activeField) {
+    // Keep focused field visible across ALL keyboard animation steps, but NEVER hijack manual user scrolling!
+    if (fromResize && kbOpen && heightChanged && !userManuallyScrolled && activeField) {
       ensureFieldVisible(activeField);
     }
-    lastKbOpen = kbOpen;
   }
 
   if (window.visualViewport) {
@@ -843,17 +850,24 @@
   document.addEventListener("focusin", function (e) {
     if (!e.target || !e.target.matches || !e.target.matches(EDITABLE_SEL)) return;
     activeField = e.target;
+    userManuallyScrolled = false;
     clearTimeout(kbTimer);
-    // Run immediately + after soft keyboard finishes animating into view
+    clearTimeout(kbTimer2);
+    // Run immediately + after soft keyboard animates (both fast iOS & slower Android keyboards)
     requestAnimationFrame(function () { ensureFieldVisible(e.target); });
     kbTimer = setTimeout(function () {
-      updateVisualViewport();
-      ensureFieldVisible(e.target);
-    }, 280);
+      updateVisualViewport(false);
+      if (!userManuallyScrolled && activeField === e.target) ensureFieldVisible(e.target);
+    }, 180);
+    kbTimer2 = setTimeout(function () {
+      updateVisualViewport(false);
+      if (!userManuallyScrolled && activeField === e.target) ensureFieldVisible(e.target);
+    }, 380);
   });
 
   document.addEventListener("focusout", function () {
     clearTimeout(kbTimer);
+    clearTimeout(kbTimer2);
     kbTimer = setTimeout(function () {
       if (!document.activeElement || !document.activeElement.matches || !document.activeElement.matches(EDITABLE_SEL)) {
         activeField = null;
