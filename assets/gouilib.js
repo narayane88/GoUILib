@@ -2040,4 +2040,26 @@
       });
     }
   });
+
+  // Exclusive Collapsible AccordionSidebar + dynamic --ui-nav-h for independent menu/page scrolling
+  const syncNavHeight = function () {
+    const nav = document.querySelector(".ui-navbar");
+    if (nav) {
+      const h = Math.round(nav.getBoundingClientRect().height);
+      if (h > 0) root.style.setProperty("--ui-nav-h", h + "px");
+    }
+  };
+  syncNavHeight();
+  window.addEventListener("resize", syncNavHeight, { passive: true });
+  document.querySelectorAll(".ui-acc-sidebar").forEach(function (sb) {
+    const grps = Array.from(sb.querySelectorAll("details.ui-acc-group"));
+    grps.forEach(function (grp) {
+      grp.addEventListener("toggle", function () {
+        if (!grp.open) return;
+        grps.forEach(function (other) {
+          if (other !== grp && other.open) other.open = false;
+        });
+      });
+    });
+  });
 })();
