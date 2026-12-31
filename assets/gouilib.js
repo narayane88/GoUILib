@@ -817,7 +817,8 @@
     }
   }
 
-  function updateVisualViewport() {
+  let lastKbOpen = false;
+  function updateVisualViewport(fromResize) {
     const vv = window.visualViewport;
     if (!vv) return;
     const rawDiff = window.innerHeight - vv.height - vv.offsetTop;
@@ -827,14 +828,16 @@
     root.style.setProperty("--ui-kb-offset", kbOffset + "px");
     root.style.setProperty("--ui-vv-height", Math.round(vv.height) + "px");
     root.classList.toggle("ui-keyboard-open", kbOpen);
-    if (kbOpen && activeField) {
+    // Only auto-scroll when the soft keyboard JUST opened via resize — NEVER hijack manual user scrolling!
+    if (fromResize && kbOpen && !lastKbOpen && activeField) {
       ensureFieldVisible(activeField);
     }
+    lastKbOpen = kbOpen;
   }
 
   if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", updateVisualViewport);
-    window.visualViewport.addEventListener("scroll", updateVisualViewport);
+    window.visualViewport.addEventListener("resize", function () { updateVisualViewport(true); });
+    window.visualViewport.addEventListener("scroll", function () { updateVisualViewport(false); });
   }
 
   document.addEventListener("focusin", function (e) {
