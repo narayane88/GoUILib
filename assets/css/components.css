@@ -2179,7 +2179,7 @@ html.ui-keyboard-open textarea {
   color: var(--ui-primary-soft-fg);
   font-size: 0.84rem;
 }
-.ui-dg-wrap { max-height: 440px; overflow: auto; }
+.ui-dg-wrap { max-height: clamp(420px, calc(100dvh - 260px), 960px); overflow: auto; }
 .ui-datagrid-table.is-sticky-head thead th {
   position: sticky;
   top: 0;
@@ -2270,11 +2270,15 @@ th[aria-sort="descending"] .ui-dg-sort-icon { transform: rotate(180deg); }
   user-select: none;
 }
 .ui-dg-wrap {
-  max-height: 440px;
+  max-height: clamp(420px, calc(100dvh - 260px), 960px);
   overflow: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
   scrollbar-gutter: stable;
 }
+
+/* --- Draggable Floating Action Button --- */
+[data-ui-draggable] { touch-action: none; user-select: none; cursor: grab; }
+[data-ui-draggable].is-dragging { cursor: grabbing !important; transition: none !important; opacity: 0.94; }
 @media (max-width: 639px) {
   .ui-dg-search { max-width: 100%; min-width: 0; width: 100%; }
   .ui-dg-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 0.2rem; }

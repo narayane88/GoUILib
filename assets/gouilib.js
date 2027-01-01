@@ -2127,4 +2127,92 @@
       }
     });
   }
+
+  // Reusable Draggable Floating Action Button (Pointer Events + Viewport Clamping + Persistence)
+  document.querySelectorAll("[data-ui-draggable]").forEach(function (el) {
+    const storeKey = el.getAttribute("data-ui-draggable") || "";
+    const clampPos = function (x, y) {
+      const r = el.getBoundingClientRect();
+      const maxX = Math.max(8, window.innerWidth - (r.width || 48) - 8);
+      const maxY = Math.max(8, window.innerHeight - (r.height || 48) - 8);
+      return {
+        x: Math.min(maxX, Math.max(8, x)),
+        y: Math.min(maxY, Math.max(8, y)),
+      };
+    };
+    const applyPos = function (x, y) {
+      const p = clampPos(x, y);
+      el.style.left = p.x + "px";
+      el.style.top = p.y + "px";
+      el.style.right = "auto";
+      el.style.bottom = "auto";
+      return p;
+    };
+    if (storeKey) {
+      try {
+        const saved = JSON.parse(window.localStorage.getItem(storeKey) || "null");
+        if (saved && typeof saved.x === "number" && typeof saved.y === "number") {
+          applyPos(saved.x, saved.y);
+        }
+      } catch (err) {}
+    }
+
+    let active = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+    el.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      const r = el.getBoundingClientRect();
+      active = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = r.left;
+      origTop = r.top;
+      if (el.setPointerCapture) {
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (!active) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) > 6) {
+        moved = true;
+        el.classList.add("is-dragging");
+      }
+      if (moved) {
+        e.preventDefault();
+        applyPos(origLeft + dx, origTop + dy);
+      }
+    });
+    const finish = function (e) {
+      if (!active) return;
+      active = false;
+      el.classList.remove("is-dragging");
+      if (moved) {
+        const r = el.getBoundingClientRect();
+        const p = applyPos(r.left, r.top);
+        if (storeKey) {
+          try { window.localStorage.setItem(storeKey, JSON.stringify(p)); } catch (err) {}
+        }
+        el.dataset.uiDragged = "1";
+        setTimeout(function () { delete el.dataset.uiDragged; }, 80);
+      }
+      if (e && el.releasePointerCapture) {
+        try { el.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
+    };
+    el.addEventListener("pointerup", finish);
+    el.addEventListener("pointercancel", finish);
+    el.addEventListener("click", function (e) {
+      if (el.dataset.uiDragged === "1") {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+    window.addEventListener("resize", function () {
+      if (el.style.left && el.style.top) {
+        applyPos(parseFloat(el.style.left) || 0, parseFloat(el.style.top) || 0);
+      }
+    }, { passive: true });
+  });
 })();
