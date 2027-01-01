@@ -19,10 +19,12 @@ import (
 	"github.com/narayane88/GoUILib/v4/components/layout"
 	"github.com/narayane88/GoUILib/v4/components/navigation"
 	"github.com/narayane88/GoUILib/v4/components/overlays"
+	"github.com/narayane88/GoUILib/v4/components/rbac"
 	"github.com/narayane88/GoUILib/v4/components/typography"
 	"github.com/narayane88/GoUILib/v4/core"
 	"github.com/narayane88/GoUILib/v4/i18n"
 	"github.com/narayane88/GoUILib/v4/icons"
+	"github.com/narayane88/GoUILib/v4/printkit"
 	"github.com/narayane88/GoUILib/v4/render/desktop"
 	"github.com/narayane88/GoUILib/v4/render/web"
 	"github.com/narayane88/GoUILib/v4/theme"
@@ -64,6 +66,59 @@ func main() {
 	}
 
 	renderer := web.New(webOpts)
+	http.HandleFunc("/print/preview", func(w http.ResponseWriter, req *http.Request) {
+		q := req.URL.Query()
+		size := q.Get("size")
+		if size != "Letter" {
+			size = "A4"
+		}
+		ori := q.Get("orientation")
+		if ori != "landscape" {
+			ori = "portrait"
+		}
+		embed := q.Get("embed") == "1"
+		lang := q.Get("lang")
+		if lang != "mr" {
+			lang = "en"
+		}
+		bodyHTML := `<h2 style="margin:0 0 8px">Tax Invoice — INV-2026-1048</h2>
+<p style="margin:0 0 14px;color:#475569">Bill To: <strong>Sahyadri Digital Works</strong> · GSTIN: 27AADCS5678G1Z9</p>
+<table style="width:100%;border-collapse:collapse;font-size:13px">
+<thead><tr style="background:#f1f5f9">
+<th style="text-align:left;padding:8px;border:1px solid #cbd5e1">Item</th>
+<th style="text-align:right;padding:8px;border:1px solid #cbd5e1">HSN</th>
+<th style="text-align:right;padding:8px;border:1px solid #cbd5e1">Qty</th>
+<th style="text-align:right;padding:8px;border:1px solid #cbd5e1">Rate</th>
+<th style="text-align:right;padding:8px;border:1px solid #cbd5e1">Amount</th>
+</tr></thead>
+<tbody>
+<tr><td style="padding:8px;border:1px solid #cbd5e1">GoUILib Platform License</td><td style="text-align:right;padding:8px;border:1px solid #cbd5e1">998314</td><td style="text-align:right;padding:8px;border:1px solid #cbd5e1">1</td><td style="text-align:right;padding:8px;border:1px solid #cbd5e1">₹45,000</td><td style="text-align:right;padding:8px;border:1px solid #cbd5e1">₹45,000</td></tr>
+<tr><td style="padding:8px;border:1px solid #cbd5e1">Marathi i18n Support</td><td style="text-align:right;padding:8px;border:1px solid #cbd5e1">998313</td><td style="text-align:right;padding:8px;border:1px solid #cbd5e1">2</td><td style="text-align:right;padding:8px;border:1px solid #cbd5e1">₹12,000</td><td style="text-align:right;padding:8px;border:1px solid #cbd5e1">₹24,000</td></tr>
+</tbody>
+<tfoot>
+<tr><td colspan="4" style="text-align:right;padding:7px;border:1px solid #cbd5e1">Subtotal</td><td style="text-align:right;padding:7px;border:1px solid #cbd5e1">₹69,000</td></tr>
+<tr><td colspan="4" style="text-align:right;padding:7px;border:1px solid #cbd5e1">CGST (9%) + SGST (9%)</td><td style="text-align:right;padding:7px;border:1px solid #cbd5e1">₹12,420</td></tr>
+<tr style="background:#f8fafc;font-weight:700"><td colspan="4" style="text-align:right;padding:9px;border:1px solid #cbd5e1">Grand Total</td><td style="text-align:right;padding:9px;border:1px solid #cbd5e1">₹81,420</td></tr>
+</tfoot></table>
+<p style="margin-top:18px;font-size:12px;color:#64748b">Generated cleanly by GoUILib printkit · Zero external PDF libraries · Ready for A4/Letter &amp; PDF export.</p>`
+		printkit.ServeDocument(w, req, printkit.DocumentOptions{
+			Title:          "INV-2026-1048 — Print Preview",
+			PageSize:       size,
+			Orientation:    ori,
+			BodyHTML:       bodyHTML,
+			ShowPreviewBar: !embed,
+			RawQuery:       req.URL.RawQuery,
+			BasePath:       "/print/preview",
+			Org: printkit.OrgHeader{
+				NameEN:  "GoUILib Systems Pvt. Ltd.",
+				NameMR:  "गो-यूआय-लिब सिस्टम्स प्रा. लि.",
+				Tagline: "Pure Go Web + Desktop UI Library",
+				RegNo:   "GSTIN: 27AABCG1234F1Z5",
+				Address: "Baner, Pune, Maharashtra 411045",
+				Lang:    lang,
+			},
+		}, "gouilib-invoice-1048.pdf", printkit.FindBrowser())
+	})
 	http.HandleFunc("/partial/ping", renderer.PartialHandler(func(ctx *core.RenderContext, _ *http.Request) core.Node {
 		return typography.DotBadge(
 			t3(ctx, "Swapped at ", "अपडेट समय ", "अद्ययावत वेळ ")+ctx.Digits(time.Now().Format("15:04:05")),
@@ -100,7 +155,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 	brand := core.Fragment(
 		core.H("span", core.Attrs{"style": "color: var(--ui-primary); display: inline-flex;"}, icons.Render(icons.Layers, icons.Options{Size: core.SizeLG})),
 		core.Text("GoUILib"),
-		typography.Badge("v4.5", core.TonePrimary, typography.BadgeSoft),
+		typography.Badge("v4.8", core.TonePrimary, typography.BadgeSoft),
 	)
 
 	navLinks := []navigation.NavLink{
@@ -201,7 +256,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 				Content: layout.FeatureLedger([]layout.LedgerRow{
 					{Title: t3(ctx, "Material Themes (No Generic Slop)", "मटीरियल थीम", "मटेरियल थीम"), Detail: t3(ctx, "Cobalt keycaps, Studio dot-grid proof paper, Atelier linen, Dusk smoked glass, Kiln clay, and Terminal phosphor grid.", "कोबाल्ट कीकैप्स, स्टूडियो डॉट-ग्रिड, अटेलियर लिनन, डस्क स्मोक ग्लास, किल्न क्ले और टर्मिनल ग्रिड।", "कोबाल्ट कीकॅप्स, स्टुडिओ डॉट-ग्रिड, अटेलियर लिनन, डस्क स्मोक ग्लास, किल्न क्ले आणि टर्मिनल ग्रिड."), Meta: "6 new"},
 					{Title: t3(ctx, "Automated Quality Linter", "स्वचालित गुणवत्ता लिंटर", "स्वयंचलित गुणवत्ता लिंटर"), Detail: t3(ctx, "audit.CheckHTML + cmd/gouilint verify XSS safety, ARIA labels, Devanagari lang tags, WCAG contrast, and EN/HI/MR key parity.", "XSS सुरक्षा, ARIA लेबल, देवनागरी lang टैग, WCAG कंट्रास्ट और EN/HI/MR की जाँच।", "XSS सुरक्षा, ARIA लेबल, देवनागरी lang टॅग, WCAG कॉन्ट्रास्ट आणि EN/HI/MR ची तपासणी."), Meta: "audit/"},
-					{Title: t3(ctx, "Zero-Dependency Go 1.26", "जीरो-डिपेंडेंसी Go 1.26", "झिरो-डिपेंडन्सी Go 1.26"), Detail: t3(ctx, "Install directly via go get github.com/narayane88/GoUILib/v4@v4.5.0 — works identically on Web and Desktop.", "go get github.com/narayane88/GoUILib/v4@v4.5.0 से सीधे इंस्टॉल करें।", "go get github.com/narayane88/GoUILib/v4@v4.5.0 ने थेट इन्स्टॉल करा."), Meta: "pure Go"},
+					{Title: t3(ctx, "Zero-Dependency Go 1.26", "जीरो-डिपेंडेंसी Go 1.26", "झिरो-डिपेंडन्सी Go 1.26"), Detail: t3(ctx, "Install directly via go get github.com/narayane88/GoUILib/v4@v4.8.0 — works identically on Web and Desktop.", "go get github.com/narayane88/GoUILib/v4@v4.8.0 से सीधे इंस्टॉल करें।", "go get github.com/narayane88/GoUILib/v4@v4.8.0 ने थेट इन्स्टॉल करा."), Meta: "pure Go"},
 				}),
 			},
 			{
@@ -272,7 +327,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 					buttons.Icon(icons.Heart, "Like", buttons.WithTone(core.ToneDanger), buttons.WithVariant(buttons.VariantSoft), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Bell, "Notifications", buttons.WithTone(core.ToneWarning), buttons.WithVariant(buttons.VariantSolid), buttons.WithShape(buttons.ShapeCircle)),
 					buttons.Icon(icons.Settings, ctx.T("nav.settings", "Settings"), buttons.WithVariant(buttons.VariantGhost)),
-					buttons.Copy("", "go get github.com/narayane88/GoUILib/v4@v4.5.0"),
+					buttons.Copy("", "go get github.com/narayane88/GoUILib/v4@v4.8.0"),
 					buttons.ToggleButton(t3(ctx, "Bookmark", "बुकमार्क", "बुकमार्क"), icons.Bookmark, false),
 					buttons.UploadButton("demo-upload", "files", "", "image/*,.pdf", true),
 				),
@@ -575,7 +630,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 							Items: []composite.NotificationItem{
 								{Title: t3(ctx, "GST Invoice #1048 paid", "GST चालान #1048 भुगतान", "GST पावती #1048 भरणा"), Message: i18n.FormatINR(84500, ctx.DevanagariDigits), Time: "2m ago", Tone: core.ToneSuccess, Icon: icons.ReceiptRupee, Unread: true},
 								{Title: t3(ctx, "AI Audit completed", "AI ऑडिट पूर्ण", "AI ऑडिट पूर्ण"), Message: t3(ctx, "0 FAIL · 0 REFLEX · 58 themes verified", "0 त्रुटियाँ · 58 थीम सत्यापित", "0 त्रुटी · 58 थीम सत्यापित"), Time: "18m ago", Tone: core.ToneInfo, Icon: icons.ShieldKey, Unread: true},
-								{Title: t3(ctx, "New release ready", "नया रिलीज़ तैयार", "नवीन आवृत्ती तयार"), Message: "v2.3.0 · 383 SVG icons", Time: "1h ago", Tone: core.TonePrimary, Icon: icons.SparklesWand, Unread: false},
+								{Title: t3(ctx, "New release ready", "नया रिलीज़ तैयार", "नवीन आवृत्ती तयार"), Message: fmt.Sprintf("v4.8.0 · %d SVG icons", icons.Count()), Time: "1h ago", Tone: core.TonePrimary, Icon: icons.SparklesWand, Unread: false},
 							},
 						}),
 						composite.UserMenu(composite.UserMenuProps{
@@ -620,7 +675,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 				Heading: t3(ctx, "Jump to section", "अनुभाग पर जाएं", "विभागावर जा"),
 				Items: []overlays.CommandItem{
 					{Label: t3(ctx, "Material Themes (58)", "मटीरियल थीम (58)", "मटेरियल थीम (58)"), Description: t3(ctx, "Browse swatches & genre filters", "स्वॉच और श्रेणी देखें", "स्वॉच आणि प्रकार पहा"), Icon: icons.Palette, Href: "#themes", Shortcut: []string{"G", "T"}},
-					{Label: t3(ctx, "Vector Icons (383)", "वेक्टर आइकन (383)", "वेक्टर आयकॉन (383)"), Description: t3(ctx, "Search 15 icon categories", "15 आइकन श्रेणियाँ खोजें", "15 आयकॉन प्रकार शोधा"), Icon: icons.Sparkles, Href: "#icons", Shortcut: []string{"G", "I"}},
+					{Label: fmt.Sprintf("%s (%d)", t3(ctx, "Vector Icons", "वेक्टर आइकन", "वेक्टर आयकॉन"), icons.Count()), Description: t3(ctx, "Search 15 icon categories", "15 आइकन श्रेणियाँ खोजें", "15 आयकॉन प्रकार शोधा"), Icon: icons.Sparkles, Href: "#icons", Shortcut: []string{"G", "I"}},
 					{Label: t3(ctx, "Enterprise & A11y (v2.3)", "एंटरप्राइज़ व सुलभता (v2.3)", "एंटरप्राइझ व सुलभता (v2.3)"), Description: t3(ctx, "Density, notifications & user menu", "डेंसिटी, सूचनाएँ व यूज़र मेनू", "डेंसिटी, सूचना व युझर मेनू"), Icon: icons.ShieldKey, Href: "#enterprise"},
 					{Label: t3(ctx, "Forms & Controls", "फ़ॉर्म और कंट्रोल", "फॉर्म आणि घटक"), Icon: icons.Sliders, Href: "#forms"},
 				},
@@ -748,10 +803,11 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 				Striped:       true,
 				StickyHeader:  true,
 				StackOnMobile: true,
-				PageSize:      10,
-				PageSizes:     []int{10, 20, 50},
-				AllowShowAll:  true,
-				MaxHeight:     "360px",
+				PageSize:        10,
+				PageSizes:       []int{10, 20, 50},
+				AllowShowAll:    true,
+				AllowFullScreen: true,
+				MaxHeight:       "360px",
 				StatusFilters: []string{"Paid", "Review", "Active"},
 				Columns: []data.GridColumn{
 					{Key: "id", Header: t3(ctx, "Invoice", "क्र.", "क्र."), Sortable: true},
@@ -854,7 +910,7 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 					Messages: []composite.ChatMessage{
 						{Sender: "Priya", Text: t3(ctx, "Namaskar! GST invoice #1048 is ready for review.", "नमस्कार! GST चालान #1048 समीक्षा के लिए तैयार है।", "नमस्कार! GST पावती #1048 तपासणीसाठी तयार आहे."), Time: "10:14 AM"},
 						{Text: t3(ctx, "Looks crisp on both mobile and print!", "मोबाइल और प्रिंट दोनों पर स्पष्ट दिख रहा है!", "मोबाइल आणि प्रिंट दोन्हीवर छान दिसतेय!"), Time: "10:15 AM", Outgoing: true, Delivered: true, Read: true},
-						{Sender: "Priya", Text: t3(ctx, "All 58 themes & 383 icons synced automatically.", "सभी 58 थीम और 383 आइकन स्वचालित सिंक हो गए।", "सर्व 58 थीम आणि 383 आयकॉन आपोआप जुळले."), Time: "10:16 AM"},
+						{Sender: "Priya", Text: fmt.Sprintf(t3(ctx, "All 58 themes & %d icons synced automatically.", "सभी 58 थीम और %d आइकन स्वचालित सिंक हो गए।", "सर्व 58 थीम आणि %d आयकॉन आपोआप जुळले."), icons.Count()), Time: "10:16 AM"},
 					},
 				}),
 			),
@@ -888,14 +944,183 @@ func buildShowcase(ctx *core.RenderContext) core.Node {
 		{TargetSelector: "#v3-platform", Title: t3(ctx, "v3.0 Platform Ready", "v3.0 प्लेटफ़ॉर्म तैयार", "v3.0 प्लॅटफॉर्म सज्ज"), Body: t3(ctx, "GST Invoice, Chat, Kanban, SSE & Partial Swaps.", "GST चालान, चैट, कानबान और SSE।", "GST पावती, चॅट, कानबान आणि SSE.")},
 	})
 
+	// Section 2g: v4.1–v4.7 Suite — Stat KPIs, Barcodes, RichSpinners, SearchableSelect,
+	// Realtime Pipelines, AccordionSidebar, PrintPicker & RBAC Matrix
+	v4SuiteSec := layout.Section("v4-suite",
+		t3(ctx, "v4.1–v4.7 New Suite — Barcodes, Spinners, Realtime, RBAC & Print", "v4.1–v4.7 नए घटक — बारकोड, स्पिनर, रियलटाइम, RBAC व प्रिंट", "v4.1–v4.7 नवीन घटक — बारकोड, स्पिनर, रिअलटाइम, RBAC व प्रिंट"),
+		t3(ctx, "Code 128B barcodes & sticker labels, 5 RichSpinner variants, ProgressRing/Milestones, redesigned Stat KPIs, SearchableSelect, FlowPipeline, EventStreamLog, AccordionSidebar, PrintPicker & RBAC Matrix.",
+			"कोड 128B बारकोड, 5 स्पिनर वेरिएंट, प्रोग्रेस रिंग/माइलस्टोन, नया Stat KPI, सर्च सेलेक्ट, फ्लो पाइपलाइन, इवेंट लॉग, अकॉर्डियन साइडबार, प्रिंट पिकर और RBAC मैट्रिक्स।",
+			"कोड 128B बारकोड, 5 स्पिनर प्रकार, प्रोग्रेस रिंग/माइलस्टोन, नवीन Stat KPI, सर्च सेलेक्ट, फ्लो पाइपलाइन, इव्हेंट लॉग, अ‍ॅकॉर्डियन साइडबार, प्रिंट पिकर आणि RBAC मॅट्रिक्स."),
+		layout.VStack(layout.StackProps{Gap: "1.1rem"},
+			// 1. Redesigned Stat KPI cards
+			layout.Grid(4, "0.9rem",
+				typography.Stat(typography.StatProps{Label: t3(ctx, "Monthly Revenue", "मासिक राजस्व", "मासिक महसूल"), Value: i18n.FormatINR(1245680, ctx.DevanagariDigits), Delta: "+18.4%", Positive: true, Hint: t3(ctx, "vs last month", "पिछले माह से", "मागील महिन्यापेक्षा"), Progress: 84, Icon: icons.Rupee, Tone: core.TonePrimary}),
+				typography.Stat(typography.StatProps{Label: t3(ctx, "Vector Icons", "वेक्टर आइकन", "वेक्टर आयकॉन"), Value: fmt.Sprintf("%d", icons.Count()), Delta: "+28 new", Positive: true, Hint: t3(ctx, "15 categories incl. ERP", "15 श्रेणियाँ (ERP सहित)", "15 प्रकार (ERP सह)"), Progress: 92, Icon: icons.Sparkles, Tone: core.ToneAccent}),
+				typography.Stat(typography.StatProps{Label: t3(ctx, "Webhook SLA", "वेबहुक SLA", "वेबहुक SLA"), Value: "99.92%", Delta: "14 ms avg", Positive: true, Hint: t3(ctx, "Zero dropped events", "0 छूटे इवेंट", "0 गमावलेले इव्हेंट"), Progress: 99, Icon: icons.LivePulse, Tone: core.ToneSuccess}),
+				typography.Stat(typography.StatProps{Label: t3(ctx, "Pending Reviews", "लंबित समीक्षाएं", "प्रलंबित तपासणी"), Value: "7", Delta: "-3 today", Negative: false, Hint: t3(ctx, "Maker-checker queue", "मेकर-चेकर कतार", "मेकर-चेकर रांग"), Progress: 35, Icon: icons.MakerChecker, Tone: core.ToneWarning}),
+			),
+			// 2. Barcodes + RichSpinners / ProgressRing / Milestones
+			layout.Grid(2, "1rem",
+				layout.Card(layout.CardProps{Title: t3(ctx, "Code 128B Barcode & Retail Sticker (v4.2)", "कोड 128B बारकोड व लेबल (v4.2)", "कोड 128B बारकोड व लेबल (v4.2)")},
+					layout.HStack(layout.StackProps{Wrap: true, Gap: "1.25rem", Align: "center", Justify: "around"},
+						data.Barcode(data.BarcodeProps{
+							Value:    "GOUI-2027-01",
+							Label:    "Asset Tag (Code 128B)",
+							Height:   44,
+							BarWidth: 1.5,
+							ShowText: true,
+						}),
+						data.BarcodeLabel(data.BarcodeLabelProps{
+							Company:  "GoUILib Mart",
+							ItemName: "Cotton Kurta — Indigo",
+							Meta:     "Size: L · SKU: KRT-409",
+							Code:     "KRT409LIND",
+							MRP:      "MRP ₹1,299.00",
+							Price:    "₹999.00",
+							Height:   36,
+						}),
+					),
+				),
+				layout.Card(layout.CardProps{Title: t3(ctx, "RichSpinners, ProgressRing & Milestones (v4.2)", "रिच स्पिनर, प्रोग्रेस रिंग व माइलस्टोन (v4.2)", "रिच स्पिनर, प्रोग्रेस रिंग व माइलस्टोन (v4.2)")},
+					layout.VStack(layout.StackProps{Gap: "0.95rem"},
+						layout.HStack(layout.StackProps{Wrap: true, Gap: "1rem", Align: "center"},
+							overlays.RichSpinner(core.SizeMD, core.TonePrimary, overlays.SpinnerRing, "Ring"),
+							overlays.RichSpinner(core.SizeMD, core.ToneAccent, overlays.SpinnerDualRing, "Dual"),
+							overlays.RichSpinner(core.SizeMD, core.ToneSuccess, overlays.SpinnerDots, "Dots"),
+							overlays.RichSpinner(core.SizeMD, core.ToneWarning, overlays.SpinnerPulse, "Pulse"),
+							overlays.RichSpinner(core.SizeMD, core.ToneInfo, overlays.SpinnerBars, "Bars"),
+						),
+						overlays.ProgressRing(overlays.ProgressRingProps{
+							Percent:   82,
+							WordLabel: t3(ctx, "Almost Complete", "लगभग पूर्ण", "जवळपास पूर्ण"),
+							SubLabel:  t3(ctx, "Add GST certificate to reach 100%", "100% के लिए GST प्रमाणपत्र जोड़ें", "100% साठी GST प्रमाणपत्र जोडा"),
+							Size:      84,
+							Tone:      core.ToneSuccess,
+						}),
+						overlays.ProgressMilestones([]overlays.MilestoneStep{
+							{Label: "Account", Detail: "Verified", Done: true},
+							{Label: "KYC", Detail: "In review", Active: true},
+							{Label: "Go Live", Detail: "Pending"},
+						}),
+					),
+				),
+			),
+			// 3. SearchableSelect + AccordionSidebar + PrintPicker
+			layout.Grid(2, "1rem",
+				layout.Card(layout.CardProps{Title: t3(ctx, "SearchableSelect (v4.4) & PrintPicker (v4.7)", "सर्च सेलेक्ट (v4.4) व प्रिंट पिकर (v4.7)", "सर्च सेलेक्ट (v4.4) व प्रिंट पिकर (v4.7)")},
+					layout.VStack(layout.StackProps{Gap: "0.95rem"},
+						forms.FormField(forms.FieldProps{ID: "demo-ss", Label: t3(ctx, "Customer (multi-word search)", "ग्राहक (मल्टी-वर्ड खोज)", "ग्राहक (मल्टी-वर्ड शोध)")},
+							forms.SearchableSelect(forms.SearchableSelectProps{
+								ID:       "demo-ss",
+								Name:     "customer_id",
+								Selected: "c2",
+								Options: []forms.SearchableSelectOption{
+									{Value: "c1", Label: "Pune FinTech Pvt Ltd", Search: "9822011122 pune gst"},
+									{Value: "c2", Label: "Sahyadri Digital Works", Search: "9850033344 satara kyc"},
+									{Value: "c3", Label: "Mumbai Logistics Hub", Search: "9890055566 mumbai port"},
+									{Value: "c4", Label: "Nagpur ERP Labs", Search: "9765077788 nagpur erp"},
+								},
+							}),
+						),
+						layout.HStack(layout.StackProps{Wrap: true, Gap: "0.75rem", Align: "center"},
+							overlays.PrintPickerButton("demo-print-modal", "Open Print Preview / PDF (Alt+P)"),
+							typography.Caption(t3(ctx, "Click printer icon (or press Alt+P) to open live PDF Print Preview.", "प्रिंटर आइकन दबाएं (या Alt+P) — लाइव PDF प्रीव्यू खुलेगा।", "प्रिंटर आयकॉन दाबा (किंवा Alt+P) — थेट PDF प्रिंट प्रीव्यू उघडेल.")),
+						),
+						layout.HStack(layout.StackProps{Wrap: true, Gap: "0.5rem", Align: "center"},
+							composite.LiveBeacon("SSE Live", core.ToneSuccess, true),
+							composite.LiveBeacon("Webhook OK", core.ToneInfo, true),
+							composite.LiveBeacon("Rate Limit 82%", core.ToneWarning, false),
+						),
+					),
+				),
+				layout.Card(layout.CardProps{Title: t3(ctx, "Exclusive AccordionSidebar (v4.6)", "अकॉर्डियन साइडबार (v4.6)", "अ‍ॅकॉर्डियन साइडबार (v4.6)")},
+					navigation.AccordionSidebar([]navigation.SidebarGroup{
+						{Heading: "Dashboard", Items: []navigation.NavLink{{Label: t3(ctx, "Overview", "सारांश", "सारांश"), Href: "#v4-suite", Icon: icons.Home, Active: true}}},
+						{Heading: t3(ctx, "Accounting & ERP", "लेखांकन व ERP", "लेखा व ERP"), Items: []navigation.NavLink{
+							{Label: t3(ctx, "Ledger Book", "खाता बही", "खतावणी"), Href: "#v4-suite", Icon: icons.LedgerBook},
+							{Label: t3(ctx, "E-Way Bills", "ई-वे बिल", "ई-वे बिल"), Href: "#v4-suite", Icon: icons.EWayTruck, Badge: "3"},
+							{Label: t3(ctx, "Cash Flow", "नकदी प्रवाह", "रोख प्रवाह"), Href: "#v4-suite", Icon: icons.CashFlow},
+						}},
+						{Heading: t3(ctx, "Security & Audit", "सुरक्षा व ऑडिट", "सुरक्षा व ऑडिट"), Items: []navigation.NavLink{
+							{Label: t3(ctx, "Audit Trail", "ऑडिट ट्रेल", "ऑडिट ट्रेल"), Href: "#v4-suite", Icon: icons.AuditTrail},
+							{Label: t3(ctx, "RBAC Matrix", "RBAC मैट्रिक्स", "RBAC मॅट्रिक्स"), Href: "#v4-suite", Icon: icons.ShieldKey},
+						}},
+					}),
+				),
+			),
+			// 4. Realtime FlowPipeline & EventStreamLog inside GlassCard
+			composite.GlassCard(composite.GlassCardProps{
+				Title:    t3(ctx, "Realtime Webhook Pipeline & Event Stream (v4.3)", "रियलटाइम वेबहुक पाइपलाइन व इवेंट लॉग (v4.3)", "रिअलटाइम वेबहुक पाइपलाइन व इव्हेंट लॉग (v4.3)"),
+				Subtitle: t3(ctx, "Live topology, latency telemetry & expandable event payloads.", "लाइव टोपोलॉजी, लेटेंसी और इवेंट पेलोड।", "लाइव्ह टोपोलॉजी, लेटन्सी आणि इव्हेंट पेलोड."),
+				Icon:     icons.Webhook,
+				Tone:     core.TonePrimary,
+				Glow:     true,
+				Badge:    composite.LiveBeacon("Connected", core.ToneSuccess, true),
+			},
+				layout.Grid(2, "1rem",
+					composite.FlowPipeline(composite.FlowPipelineProps{
+						SourceTitle:    "GoUILib Hub",
+						SourceSubtitle: "Primary WhatsApp & Webhook Dispatcher",
+						SourceOnline:   true,
+						Targets: []composite.FlowTarget{
+							{Name: "Billing ERP", URL: "https://erp.example.in/hook", Status: "healthy", LatencyMs: 42, Events: []string{"invoice.paid", "gst.filed"}},
+							{Name: "Warehouse", URL: "https://wms.example.in/hook", Status: "degraded", LatencyMs: 310, Events: []string{"dispatch.ready"}},
+						},
+					}),
+					composite.EventStreamLog(composite.EventStreamLogProps{
+						ID:    "demo-event-log",
+						Title: t3(ctx, "Live Event Stream", "लाइव इवेंट स्ट्रीम", "लाइव्ह इव्हेंट स्ट्रीम"),
+						Entries: []composite.EventLogEntry{
+							{ID: "ev-1", Event: "invoice.paid", Target: "erp.example.in", StatusCode: 200, LatencyMs: 42, Timestamp: "10:21:04", Payload: `{"invoice":"INV-1048","amount":81420}`},
+							{ID: "ev-2", Event: "whatsapp.read", Target: "crm.example.in", StatusCode: 200, LatencyMs: 28, Timestamp: "10:21:09", Payload: `{"msgId":"wamid.99","status":"read"}`},
+							{ID: "ev-3", Event: "webhook.retry", Target: "wms.example.in", StatusCode: 503, LatencyMs: 310, Timestamp: "10:21:14", Tone: core.ToneWarning, Payload: `{"attempt":2,"nextRetry":"5s"}`},
+						},
+					}),
+				),
+			),
+			// 5. Role-Wise RBAC Matrix (v4.7)
+			layout.Card(layout.CardProps{Title: t3(ctx, "Role-Wise Menu Accessibility Matrix — rbac.Matrix (v4.7)", "रोल-वाइज़ RBAC मैट्रिक्स (v4.7)", "रोल-निहाय RBAC मॅट्रिक्स (v4.7)")},
+				rbac.Matrix(rbac.MatrixProps{
+					ID:           "demo-rbac",
+					RoleCode:     "accountant",
+					RoleName:     "Accountant",
+					NewRoleHref:  "#v4-suite",
+					CancelHref:   "#v4-suite",
+					RoleTabs: []rbac.RoleTab{
+						{Label: "Admin", Href: "#v4-suite"},
+						{Label: "Accountant", Href: "#v4-suite", Active: true},
+						{Label: "Viewer", Href: "#v4-suite"},
+					},
+					Modules: []rbac.Module{
+						{Code: "invoices", Label: "GST Invoices", SubMenus: []string{"Sales", "Credit Notes", "E-Way"}},
+						{Code: "ledger", Label: "Ledger & Reports", SubMenus: []string{"Day Book", "Trial Balance"}},
+						{Code: "users", Label: "Users & Roles", SubMenus: []string{"Access Control", "Audit Log"}},
+					},
+					Granted: map[string]bool{
+						"invoices.read": true, "invoices.write": true, "invoices.edit": true, "invoices.print": true, "invoices.export": true,
+						"ledger.read": true, "ledger.print": true, "ledger.export": true, "ledger.share": true,
+					},
+				}),
+			),
+		),
+	)
+
+	printModal := overlays.PrintPickerModal(overlays.PrintPickerProps{
+		ID:         "demo-print-modal",
+		Title:      t3(ctx, "Print Preview (PDF)", "प्रिंट प्रीव्यू (PDF)", "प्रिंट प्रीव्यू (PDF)"),
+		PreviewURL: "/print/preview",
+		PDFURL:     "/print/preview?format=pdf",
+	})
+
 	return core.Fragment(
 		navigation.SkipLink("main-content"),
 		navigation.Navbar(brand, navLinks, navActions),
 		core.H("main", core.Attrs{"id": "main-content", "tabindex": "-1"},
-			layout.Container("xl", hero, themesSec, kpiSec, editorialSec, enterpriseSec, chartsSec, datagridSec, powerFormsSec, v3Sec, uxSec, buttonsSec, formsSec, navFeedbackSec, dataSec, iconSec, footer),
+			layout.Container("xl", hero, themesSec, kpiSec, editorialSec, enterpriseSec, v4SuiteSec, chartsSec, datagridSec, powerFormsSec, v3Sec, uxSec, buttonsSec, formsSec, navFeedbackSec, dataSec, iconSec, footer),
 		),
 		bottomNav,
 		tour,
+		printModal,
 		cmdPalette,
 		modal,
 		drawer,

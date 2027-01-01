@@ -2,6 +2,20 @@
 
 All notable changes to GoUILib are documented in this file.
 
+## [v4.8.0] - 2027-01-01
+
+### Added & Upgraded — Live Print Preview (PDF), Full-Screen DataGrid & Complete `v4.1`–`v4.7` Showcase
+- **Live Print Preview PDF Modal (`components/overlays/print_picker.go`, `assets/css/components.css`, `assets/gouilib.js`)**: Upgraded `PrintPickerModal` to render a full-viewport PDF paper-sheet preview (`PreviewURL`, `PDFURL`, `TargetSelector`, `PageSize`, `Orientation`, `DownloadPDFLabel`) with `A4`/`Letter` & `Portrait`/`Landscape` selectors, lazy-loaded `<iframe>` preview, `Download PDF`, `Print / Save as PDF`, and `Alt+P` / `Esc` shortcuts (retains `Items` grid fallback when only `Items` are provided).
+- **Full-Screen Auto-Fit `DataGrid` (`components/data/datagrid.go`)**: Added `AllowFullScreen bool` toggle button (`data-ui-dg-fullscreen`, `aria-pressed`) expanding `.ui-datagrid.is-fullscreen` cleanly across all devices (`320px`–`4K`) with `Escape` exit and unclipped toolbar/filter/footer layout.
+- **Complete Showcase Coverage (`examples/showcase/main.go`)**: Added `/print/preview` powered by `printkit.ServeDocument` (GST invoice preview + `?format=pdf`) and wired `#v4-suite` showcasing `typography.Stat`, `data.Barcode` / `BarcodeLabel`, `overlays.RichSpinner` / `ProgressRing` / `ProgressMilestones`, `forms.SearchableSelect`, `overlays.PrintPickerModal`, `navigation.AccordionSidebar`, `composite.LiveBeacon` / `GlassCard` / `FlowPipeline` / `EventStreamLog`, and `rbac.Matrix`.
+
+### Fixed
+- **`.ui-input-wrap` Double Focus Ring (`assets/css/components.css`)**: Replaced the fragile `input.ui-input:not(.ui-input-wrap > .ui-input)` selector with an explicit descendant reset on `.ui-input-wrap .ui-input` (covering `:focus`, `:focus-visible`, and nested inputs), preventing any inner blue border/shadow from overlapping left icons such as the lock icon in `PasswordInput`.
+- **DataGrid Footer Spacing & Mobile Full-Screen Filter Pills (`assets/css/components.css`, `assets/gouilib.js`)**: Added `box-sizing: border-box; width: 100%; padding-inline: 0.5rem;` on `.ui-dg-footer`, `overflow-wrap: break-word;` on `.ui-dg-summary`, `flex-shrink: 0;` on fullscreen toolbar/filters/bulk/footer bars (plus mobile filter pill `flex-shrink: 0`), removed duplicate `.ui-dg-wrap`, and skipped `.is-fullscreen` inside `dgFitHeights()`.
+- **Theme Toggle Instant Repaint (`assets/gouilib.js`, `assets/css/base.css`)**: Fixed `ThemeToggle` to read `data-theme-polarity` instead of a hardcoded dark-theme list and removed `ui-theme-transitioning` / `body` transition racing so switching `dracula → light → dark` paints cleanly in a single frame.
+- **Mobile `DataGrid` Search Height (`assets/css/components.css`, `assets/css/domain.css`)**: Changed `.ui-dg-search` from `flex: 1 1 180px` to `flex: 0 0 auto` in stacked mobile/container layouts.
+- **Dynamic Icon Count**: Replaced hardcoded `383` icon counts in `examples/showcase` with `icons.Count()` (`411`).
+
 ## [v4.7.0] - 2027-01-01
 
 ### Added — Reusable RBAC Matrix, Print & PDF Export Engine (`printkit`), and Universal Print Picker Modal

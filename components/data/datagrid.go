@@ -41,9 +41,10 @@ type DataGridProps struct {
 	StickyHeader   bool
 	PageSize       int    // initial rows per page (e.g. 10); 0 disables pagination unless PageSizes is set
 	PageSizes      []int  // selectable page sizes (e.g. []int{10, 20, 50}); defaults to [10, 20, 50] when PageSize > 0
-	AllowShowAll   bool   // adds an "All" option to the rows-per-page dropdown
-	MaxHeight      string // optional scrollable table container max-height (e.g. "380px")
-	RemoteURL      string // optional server-side endpoint for remote search/sort/filter/pagination via data-ui-swap
+	AllowShowAll    bool   // adds an "All" option to the rows-per-page dropdown
+	AllowFullScreen bool   // adds a Fullscreen toggle button expanding the DataGrid cleanly across any device screen
+	MaxHeight       string // optional scrollable table container max-height (e.g. "380px")
+	RemoteURL       string // optional server-side endpoint for remote search/sort/filter/pagination via data-ui-swap
 }
 
 // buildPageItems returns page numbers with 0 representing an ellipsis gap ("...").
@@ -185,6 +186,19 @@ func DataGrid(p DataGridProps) core.Node {
 			},
 				icons.Render(icons.Download, icons.Options{Size: core.SizeXS}),
 				core.H("span", core.Attrs{"class": "ui-btn-label"}, core.Text(exportLbl)),
+			))
+		}
+		if p.AllowFullScreen {
+			toolbarKids = append(toolbarKids, core.H("button", core.Attrs{
+				"type":                  "button",
+				"class":                 "ui-btn ui-btn-outline ui-tone-secondary ui-btn-sm ui-btn-icon ui-dg-fs-btn ui-no-print",
+				"data-ui-dg-fullscreen": id,
+				"aria-label":            "Toggle full screen table",
+				"aria-pressed":          "false",
+				"title":                 "Full Screen / Exit (Esc)",
+			},
+				core.H("span", core.Attrs{"class": "ui-dg-fs-open", "aria-hidden": "true"}, icons.Render(icons.Maximize, icons.Options{Size: core.SizeXS})),
+				core.H("span", core.Attrs{"class": "ui-dg-fs-close", "aria-hidden": "true", "hidden": core.BoolAttrValue}, icons.Render(icons.Minimize, icons.Options{Size: core.SizeXS})),
 			))
 		}
 

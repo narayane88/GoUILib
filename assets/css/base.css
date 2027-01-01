@@ -19,7 +19,6 @@ body {
   line-height: var(--ui-lh-base);
   background: var(--ui-bg-canvas);
   color: var(--ui-fg-primary);
-  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 /* Give Devanagari scripts extra breathing room for upper/lower matras */

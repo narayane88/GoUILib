@@ -135,7 +135,6 @@
       setCookie("gouilib_theme", id);
     }
 
-    root.classList.add("ui-theme-transitioning");
     // Dynamically update data-theme-polarity from card/option metadata or fallback set
     let pol = DARK_THEMES.has(effective) ? "dark" : "light";
     const metaCard = document.querySelector('[data-ui-set-theme="' + effective + '"][data-theme-polarity]');
@@ -145,13 +144,10 @@
       const metaOpt = document.querySelector('[data-ui-theme-select] option[value="' + effective + '"][data-theme-polarity]');
       if (metaOpt) pol = metaOpt.getAttribute("data-theme-polarity");
     }
-    const commitTheme = function () {
-      root.setAttribute("data-theme", effective);
-      root.setAttribute("data-theme-polarity", pol);
-      updateThemeColorMeta();
-    };
-    withViewTransition(commitTheme);
-    setTimeout(function () { root.classList.remove("ui-theme-transitioning"); }, 220);
+    // Apply theme tokens synchronously for crisp, instant 1-frame repaint (no text/bg mismatch)
+    root.setAttribute("data-theme", effective);
+    root.setAttribute("data-theme-polarity", pol);
+    updateThemeColorMeta();
 
     const activeAttr = root.getAttribute("data-theme-mode") === "auto" ? "auto" : effective;
     document.querySelectorAll("[data-ui-theme-select]").forEach(function (sel) {
@@ -522,8 +518,10 @@
       return;
     }
     if (e.target.closest("[data-ui-theme-toggle]")) {
+      const pol = root.getAttribute("data-theme-polarity");
       const cur = root.getAttribute("data-theme") || "light";
-      applyTheme(DARK_THEMES.has(cur) ? "light" : "dark");
+      const isDark = pol ? pol === "dark" : DARK_THEMES.has(cur);
+      applyTheme(isDark ? "light" : "dark");
       return;
     }
     const langBtn = e.target.closest("[data-ui-set-lang]");
@@ -2095,14 +2093,52 @@
     });
   });
 
-  // Reusable Universal Print Picker Modal (Alt+P / Esc / Print Current Page)
+  // Reusable Universal Print Preview / PDF Modal (Alt+P / Esc / Size / Orientation / Print)
   const printModals = Array.from(document.querySelectorAll("[data-ui-print-modal]"));
   if (printModals.length) {
-    const closePrintModal = function (m) { if (m) m.classList.remove("is-open"); };
+    const syncPrintPreview = function (m) {
+      if (!m) return;
+      const mid = m.id;
+      const paper = m.querySelector('[data-print-paper="' + mid + '"]');
+      const sizeSel = m.querySelector('[data-print-size="' + mid + '"]');
+      const orientSel = m.querySelector('[data-print-orient="' + mid + '"]');
+      const sz = sizeSel ? sizeSel.value : "A4";
+      const ori = orientSel ? orientSel.value : "portrait";
+      if (paper) {
+        paper.classList.remove("is-A4", "is-Letter", "is-portrait", "is-landscape");
+        paper.classList.add("is-" + sz, "is-" + ori);
+      }
+      const iframe = m.querySelector('[data-print-iframe="' + mid + '"]');
+      if (iframe) {
+        const base = iframe.getAttribute("data-print-src") || "";
+        if (base) {
+          const sep = base.includes("?") ? "&" : "?";
+          const next = base + sep + "size=" + encodeURIComponent(sz) + "&orientation=" + encodeURIComponent(ori) + "&embed=1";
+          if (iframe.getAttribute("src") !== next) iframe.setAttribute("src", next);
+        }
+      } else {
+        const box = m.querySelector('[data-print-clone-box="' + mid + '"]');
+        if (box && !box.hasChildNodes()) {
+          const sel = box.getAttribute("data-print-selector") || "main";
+          const src = document.querySelector(sel);
+          if (src) box.innerHTML = src.innerHTML;
+        }
+      }
+    };
+    const openPrintModal = function (m) {
+      if (!m) return;
+      m.classList.add("is-open");
+      document.documentElement.style.overflow = "hidden";
+      syncPrintPreview(m);
+    };
+    const closePrintModal = function (m) {
+      if (!m) return;
+      m.classList.remove("is-open");
+      document.documentElement.style.overflow = "";
+    };
     document.querySelectorAll("[data-ui-print-open]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        const m = document.getElementById(btn.getAttribute("data-ui-print-open"));
-        if (m) m.classList.add("is-open");
+        openPrintModal(document.getElementById(btn.getAttribute("data-ui-print-open")));
       });
     });
     document.querySelectorAll("[data-ui-print-close]").forEach(function (btn) {
@@ -2110,9 +2146,25 @@
         closePrintModal(document.getElementById(btn.getAttribute("data-ui-print-close")));
       });
     });
+    document.querySelectorAll("[data-print-size], [data-print-orient]").forEach(function (sel) {
+      sel.addEventListener("change", function () {
+        const mid = sel.getAttribute("data-print-size") || sel.getAttribute("data-print-orient");
+        syncPrintPreview(document.getElementById(mid));
+      });
+    });
     document.querySelectorAll("[data-ui-print-current]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        closePrintModal(document.getElementById(btn.getAttribute("data-ui-print-current")));
+        const mid = btn.getAttribute("data-ui-print-current");
+        const m = document.getElementById(mid);
+        const iframe = m && m.querySelector('[data-print-iframe="' + mid + '"]');
+        if (iframe && iframe.contentWindow && typeof iframe.contentWindow.print === "function") {
+          try {
+            iframe.contentWindow.focus();
+            iframe.contentWindow.print();
+            return;
+          } catch (_) {}
+        }
+        closePrintModal(m);
         setTimeout(function () { window.print(); }, 80);
       });
     });
@@ -2122,12 +2174,41 @@
     document.addEventListener("keydown", function (e) {
       if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.key.toLowerCase() === "p") {
         e.preventDefault();
-        printModals[0].classList.toggle("is-open");
+        if (printModals[0].classList.contains("is-open")) closePrintModal(printModals[0]);
+        else openPrintModal(printModals[0]);
       } else if (e.key === "Escape") {
         printModals.forEach(closePrintModal);
       }
     });
   }
+
+  // DataGrid Full-Screen Auto-Fit toggle across all devices (Esc to exit)
+  function setDataGridFullscreen(dg, on) {
+    if (!dg) return;
+    dg.classList.toggle("is-fullscreen", on);
+    document.documentElement.style.overflow = on ? "hidden" : "";
+    const btn = dg.querySelector('[data-ui-dg-fullscreen="' + dg.id + '"]');
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(on));
+      const o = btn.querySelector(".ui-dg-fs-open");
+      const c = btn.querySelector(".ui-dg-fs-close");
+      if (o) o.hidden = on;
+      if (c) c.hidden = !on;
+    }
+  }
+  document.addEventListener("click", function (e) {
+    const fsBtn = e.target.closest("[data-ui-dg-fullscreen]");
+    if (!fsBtn) return;
+    const dg = document.getElementById(fsBtn.getAttribute("data-ui-dg-fullscreen"));
+    if (dg) setDataGridFullscreen(dg, !dg.classList.contains("is-fullscreen"));
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      document.querySelectorAll(".ui-datagrid.is-fullscreen").forEach(function (dg) {
+        setDataGridFullscreen(dg, false);
+      });
+    }
+  });
 
   // Reusable Draggable Floating Action Button (Pointer Events + Viewport Clamping + Persistence)
   document.querySelectorAll("[data-ui-draggable]").forEach(function (el) {
@@ -2237,20 +2318,15 @@
     const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
     wraps.forEach(function (wrap) {
       if (wrap.getAttribute("data-dg-fixed-maxh") === "1") return;
-      const rect = wrap.getBoundingClientRect();
-      if (rect.width === 0) return;
       const dg = wrap.closest(".ui-datagrid");
+      if (dg && dg.classList.contains("is-fullscreen")) return;
+      const rect = wrap.getBoundingClientRect();
+      if (!rect.width) return;
       const footer = dg ? dg.querySelector(".ui-dg-footer") : null;
-      const footerH = footer ? Math.ceil(footer.getBoundingClientRect().height) : 0;
-      const mainPane = wrap.closest(".ui-app-main");
-      let topOffset = rect.top;
-      if (mainPane && mainPane.scrollTop > 0) {
-        topOffset = rect.top + mainPane.scrollTop;
-      } else if (window.scrollY > 0) {
-        topOffset = rect.top + window.scrollY;
-      }
-      const avail = Math.floor(vh - topOffset - footerH - bottomReserve - 16);
-      wrap.style.maxHeight = Math.max(240, avail) + "px";
+      const fh = footer ? Math.ceil(footer.getBoundingClientRect().height) : 0;
+      const mp = wrap.closest(".ui-app-main");
+      const top = rect.top + (mp && mp.scrollTop > 0 ? mp.scrollTop : (window.scrollY > 0 ? window.scrollY : 0));
+      wrap.style.maxHeight = Math.max(240, Math.floor(vh - top - fh - bottomReserve - 16)) + "px";
     });
   }
   dgFitHeights();
