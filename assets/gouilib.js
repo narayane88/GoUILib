@@ -2062,4 +2062,69 @@
       });
     });
   });
+
+  // Reusable RBAC Role-Wise Menu Accessibility Matrix behavior
+  document.querySelectorAll(".ui-rbac-matrix").forEach(function (rootEl) {
+    rootEl.querySelectorAll(".ui-rbac-master").forEach(function (master) {
+      master.addEventListener("change", function () {
+        const row = master.closest("[data-ui-rbac-row]");
+        if (!row) return;
+        row.querySelectorAll(".ui-rbac-chk:not(:disabled)").forEach(function (cb) {
+          cb.checked = master.checked;
+        });
+      });
+    });
+    rootEl.querySelectorAll(".ui-rbac-chk").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        const row = cb.closest("[data-ui-rbac-row]");
+        if (!row) return;
+        const master = row.querySelector(".ui-rbac-master");
+        if (master) {
+          master.checked = Array.from(row.querySelectorAll(".ui-rbac-chk")).some(function (x) { return x.checked; });
+        }
+      });
+    });
+    rootEl.querySelectorAll("[data-ui-rbac-all]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const on = btn.getAttribute("data-ui-rbac-all") === "1";
+        rootEl.querySelectorAll(".ui-rbac-chk:not(:disabled), .ui-rbac-master:not(:disabled)").forEach(function (cb) {
+          cb.checked = on;
+        });
+      });
+    });
+  });
+
+  // Reusable Universal Print Picker Modal (Alt+P / Esc / Print Current Page)
+  const printModals = Array.from(document.querySelectorAll("[data-ui-print-modal]"));
+  if (printModals.length) {
+    const closePrintModal = function (m) { if (m) m.classList.remove("is-open"); };
+    document.querySelectorAll("[data-ui-print-open]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const m = document.getElementById(btn.getAttribute("data-ui-print-open"));
+        if (m) m.classList.add("is-open");
+      });
+    });
+    document.querySelectorAll("[data-ui-print-close]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        closePrintModal(document.getElementById(btn.getAttribute("data-ui-print-close")));
+      });
+    });
+    document.querySelectorAll("[data-ui-print-current]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        closePrintModal(document.getElementById(btn.getAttribute("data-ui-print-current")));
+        setTimeout(function () { window.print(); }, 80);
+      });
+    });
+    printModals.forEach(function (m) {
+      m.addEventListener("click", function (e) { if (e.target === m) closePrintModal(m); });
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.key.toLowerCase() === "p") {
+        e.preventDefault();
+        printModals[0].classList.toggle("is-open");
+      } else if (e.key === "Escape") {
+        printModals.forEach(closePrintModal);
+      }
+    });
+  }
 })();

@@ -2,6 +2,14 @@
 
 All notable changes to GoUILib are documented in this file.
 
+## [v4.7.0] - 2027-01-01
+
+### Added — Reusable RBAC Matrix, Print & PDF Export Engine (`printkit`), and Universal Print Picker Modal
+- **`components/rbac`**: Zero-dependency Role-Wise Menu Accessibility Matrix (`rbac.Matrix`, `rbac.DefaultActions`, `rbac.Module`, `rbac.PermCode`, `rbac.ExpandPermissions`) with role tabs, Role Name input, Select All / Clear All, master module checkboxes, expandable sub-category chips, and 7 color-coded pill toggle switches (`Read`, `Write`, `Edit`, `Delete`, `Print`, `Export`, `Share`).
+- **`printkit`**: Reusable HTML print preview & headless Chrome/Edge PDF export package (`printkit.OrgHeader`, `printkit.DocumentOptions`, `printkit.RenderHTML`, `printkit.Letterhead`, `printkit.FindBrowser`, `printkit.RenderPDF`, `printkit.ServeDocument`, `printkit.Esc`, `printkit.ReplaceQueryParam`) with bilingual preview toolbar (`EN` / `MR` / `Print` / `Export PDF` / `Close Esc`).
+- **`components/overlays/print_picker.go`**: Reusable header trigger button (`overlays.PrintPickerButton`) and modal (`overlays.PrintPickerModal`) with `"Print Current Page Now"`, responsive report card grid, and `Alt+P` / `Esc` wiring in `assets/gouilib.js`.
+- **`assets/css/components.css` & `assets/gouilib.js`**: Theme-token styles (`.ui-rbac-*`, `.ui-print-*`) and auto-bound toggle/modal handlers.
+
 ## [v4.5.0] - 2026-12-31
 
 ### Added — DataGrid Rows-Per-Page Selector, Scrollable Container & Numbered Pagination
