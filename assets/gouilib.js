@@ -1153,6 +1153,7 @@
     }
     dgRenderPager(dg, dgId, curPage, totalPages);
     dgSyncBulk(dgId);
+    if (typeof dgFitHeights === "function") dgFitHeights();
   }
 
   function dgSyncBulk(dgId) {
@@ -2215,4 +2216,49 @@
       }
     }, { passive: true });
   });
+
+  // Dynamic calculative DataGrid viewport height: accounts for page header, section header,
+  // banners, filter bars, DataGrid toolbar/footer, and fixed app footer / mobile BottomNav
+  // so pagination ALWAYS fits cleanly on screen without spilling below!
+  function dgFitHeights() {
+    const wraps = document.querySelectorAll(".ui-dg-wrap");
+    if (!wraps.length) return;
+    let bottomReserve = 20;
+    const bNav = document.querySelector(".ui-bottom-nav");
+    if (bNav && getComputedStyle(bNav).display !== "none") {
+      bottomReserve = Math.max(bottomReserve, Math.ceil(bNav.getBoundingClientRect().height) + 18);
+    }
+    document.querySelectorAll("footer, .bo-footer, [data-ui-fixed-footer]").forEach(function (ft) {
+      const cs = getComputedStyle(ft);
+      if (cs.display !== "none" && cs.position === "fixed") {
+        bottomReserve = Math.max(bottomReserve, Math.ceil(ft.getBoundingClientRect().height) + 22);
+      }
+    });
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    wraps.forEach(function (wrap) {
+      if (wrap.getAttribute("data-dg-fixed-maxh") === "1") return;
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dg = wrap.closest(".ui-datagrid");
+      const footer = dg ? dg.querySelector(".ui-dg-footer") : null;
+      const footerH = footer ? Math.ceil(footer.getBoundingClientRect().height) : 0;
+      const mainPane = wrap.closest(".ui-app-main");
+      let topOffset = rect.top;
+      if (mainPane && mainPane.scrollTop > 0) {
+        topOffset = rect.top + mainPane.scrollTop;
+      } else if (window.scrollY > 0) {
+        topOffset = rect.top + window.scrollY;
+      }
+      const avail = Math.floor(vh - topOffset - footerH - bottomReserve - 16);
+      wrap.style.maxHeight = Math.max(240, avail) + "px";
+    });
+  }
+  dgFitHeights();
+  setTimeout(dgFitHeights, 120);
+  window.addEventListener("load", dgFitHeights);
+  window.addEventListener("resize", dgFitHeights, { passive: true });
+  window.addEventListener("orientationchange", function () { setTimeout(dgFitHeights, 150); });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", dgFitHeights, { passive: true });
+  }
 })();

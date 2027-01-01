@@ -417,6 +417,7 @@ func DataGrid(p DataGridProps) core.Node {
 		wrapAttrs := core.Attrs{"class": "ui-table-wrap ui-dg-wrap"}
 		if p.MaxHeight != "" {
 			wrapAttrs["style"] = core.Style("max-height", p.MaxHeight)
+			wrapAttrs["data-dg-fixed-maxh"] = "1"
 		}
 		rootAttrs := core.Attrs{"id": id, "class": "ui-datagrid", "data-ui-datagrid": id}
 		if paginated {
